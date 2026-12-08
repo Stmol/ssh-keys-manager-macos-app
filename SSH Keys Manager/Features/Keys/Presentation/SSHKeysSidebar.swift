@@ -92,55 +92,29 @@ private struct SSHKeyFilterMenu: View {
     @Binding var selectedList: SSHKeyListKind
     let completePairCount: Int
     let otherKeyCount: Int
-    @State private var isPresented = false
 
     var body: some View {
-        Button {
-            isPresented.toggle()
+        Menu {
+            Toggle("Pairs (\(completePairCount))", isOn: listBinding(.completePairs))
+            Toggle("Other (\(otherKeyCount))", isOn: listBinding(.otherKeys))
         } label: {
             ToolbarIcon(systemName: "line.3.horizontal.decrease.circle")
         }
         .buttonStyle(AppToolbarButtonStyle())
         .frame(width: 28, height: 28)
-        .popover(isPresented: $isPresented, arrowEdge: .top) {
-            SSHKeyFilterPopover(
-                selectedList: $selectedList,
-                completePairCount: completePairCount,
-                otherKeyCount: otherKeyCount,
-                isPresented: $isPresented
-            )
-        }
         .help("Filter SSH keys")
         .accessibilityLabel("Filter SSH keys")
     }
-}
 
-private struct SSHKeyFilterPopover: View {
-    @Binding var selectedList: SSHKeyListKind
-    let completePairCount: Int
-    let otherKeyCount: Int
-    @Binding var isPresented: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            AppPopoverOptionButton(
-                title: "Pairs (\(completePairCount))",
-                isSelected: selectedList == .completePairs
-            ) {
-                selectedList = .completePairs
-                isPresented = false
+    private func listBinding(_ kind: SSHKeyListKind) -> Binding<Bool> {
+        Binding(
+            get: { selectedList == kind },
+            set: { isSelected in
+                if isSelected {
+                    selectedList = kind
+                }
             }
-
-            AppPopoverOptionButton(
-                title: "Other (\(otherKeyCount))",
-                isSelected: selectedList == .otherKeys
-            ) {
-                selectedList = .otherKeys
-                isPresented = false
-            }
-        }
-        .padding(.vertical, 6)
-        .frame(width: 190)
+        )
     }
 }
 

@@ -9,44 +9,28 @@ struct SortOrderMenu<Option: SortOrderOption>: View {
     let help: String
     let accessibilityLabel: String
 
-    @State private var isPresented = false
-
     var body: some View {
-        Button {
-            isPresented.toggle()
+        Menu {
+            ForEach(Array(Option.allCases)) { order in
+                Toggle(order.title, isOn: selectionBinding(for: order))
+            }
         } label: {
             Label(accessibilityLabel, systemImage: "arrow.up.arrow.down")
                 .labelStyle(.iconOnly)
         }
         .buttonStyle(.borderless)
         .frame(width: AppControlMetrics.iconButtonSize, height: AppControlMetrics.iconButtonSize)
-        .popover(isPresented: $isPresented, arrowEdge: .top) {
-            SortOrderOptionsPopover(
-                sortOrder: $sortOrder,
-                isPresented: $isPresented
-            )
-        }
         .help(help)
     }
-}
 
-private struct SortOrderOptionsPopover<Option: SortOrderOption>: View {
-    @Binding var sortOrder: Option
-    @Binding var isPresented: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            ForEach(Array(Option.allCases)) { order in
-                AppPopoverOptionButton(
-                    title: order.title,
-                    isSelected: sortOrder == order
-                ) {
+    private func selectionBinding(for order: Option) -> Binding<Bool> {
+        Binding(
+            get: { sortOrder == order },
+            set: { isSelected in
+                if isSelected {
                     sortOrder = order
-                    isPresented = false
                 }
             }
-        }
-        .padding(.vertical, 6)
-        .frame(width: 190)
+        )
     }
 }
