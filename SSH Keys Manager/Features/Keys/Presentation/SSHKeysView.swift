@@ -49,16 +49,11 @@ struct SSHKeysView: View {
             )
             .toolbar {
                 // Wide: [refresh][sort][filter][primary]. Narrow:
-                // [primary][...]. The items stay installed in both width
-                // modes and only their content swaps (owner round 4), so the
-                // mode change during a divider drag never rebuilds the item
-                // viewer hierarchy.
-                ToolbarItem(placement: .primaryAction) {
-                    if !showsSeparateActions {
-                        generateKeyButton
-                    }
-                }
-
+                // [...][primary] (owner decision, round 7: the primary is
+                // always the rightmost control). The items stay installed in
+                // both width modes and only their content swaps (owner round
+                // 4), so the mode change during a divider drag never rebuilds
+                // the item viewer hierarchy.
                 ToolbarItem(placement: .primaryAction) {
                     if showsSeparateActions {
                         Button {
@@ -124,6 +119,12 @@ struct SSHKeysView: View {
                         .menuIndicator(.hidden)
                         .font(.body.weight(.medium))
                         .help("Refresh, sort, and filter SSH keys")
+                    }
+                }
+
+                ToolbarItem(placement: .primaryAction) {
+                    if !showsSeparateActions {
+                        generateKeyButton
                     }
                 }
 
