@@ -6,7 +6,7 @@ enum SSHConfigMutation: Hashable, Sendable {
     case delete(entry: SSHConfigEntry)
 }
 
-protocol SSHConfigStorageManaging: Sendable {
+nonisolated protocol SSHConfigStorageManaging: Sendable {
     func loadEntries(from directoryPath: String) async throws -> [SSHConfigEntry]
     func apply(
         _ mutation: SSHConfigMutation,
@@ -24,7 +24,7 @@ protocol SSHConfigStorageManaging: Sendable {
 }
 
 extension SSHConfigStorageManaging {
-    func renameIdentityFileReferences(
+    nonisolated func renameIdentityFileReferences(
         _ replacements: [String: String],
         inDirectory directoryPath: String,
         propertyIndentation: SSHConfigHostPropertyIndentation,
