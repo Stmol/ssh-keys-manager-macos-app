@@ -179,7 +179,7 @@ private struct ReadOnlyModeSection: View {
                 isOn: $model.isReadOnlyModeEnabled
             )
         } header: {
-            Text("Read-only")
+            Text("File Protection")
         }
     }
 }
