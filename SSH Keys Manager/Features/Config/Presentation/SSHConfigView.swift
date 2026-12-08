@@ -12,8 +12,14 @@ struct SSHConfigView: View {
         model.configSidebarWidth >= AppModel.sidebarToolbarWideMinimumWidth
     }
 
+    /// Enforced full visibility (owner decision round 6): the binding ignores
+    /// every write, so even a programmatic collapse request cannot change it.
+    private var enforcedVisibility: Binding<NavigationSplitViewVisibility> {
+        Binding(get: { .all }, set: { _ in })
+    }
+
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: enforcedVisibility) {
             SSHConfigSidebar(
                 entries: model.displayedConfigEntries,
                 sshDirectoryPath: model.sshDirectoryPath,
@@ -157,6 +163,7 @@ struct SSHConfigView: View {
                 }
             )
         }
+        .toolbar(removing: .sidebarToggle)
         .task(id: model.sshDirectoryPath) {
             await model.loadConfigIfNeeded()
         }
