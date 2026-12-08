@@ -144,23 +144,15 @@ struct SidebarRefreshButton: View {
     let accessibilityLabel: String
     let action: () -> Void
 
-    @Environment(\.isEnabled) private var isEnabled
-    @State private var isHovered = false
-
     var body: some View {
         Button(action: action) {
-            ToolbarIcon(
-                systemName: "arrow.clockwise",
-                isHovered: isHovered && !isLoading
-            )
+            Label(accessibilityLabel, systemImage: "arrow.clockwise")
+                .labelStyle(.iconOnly)
         }
-        .buttonStyle(AppToolbarButtonStyle())
-        .frame(width: 28, height: 28)
-        .onHover { isHovered = isEnabled && !isLoading && $0 }
-        .opacity(isLoading ? 0.45 : 1)
+        .buttonStyle(.borderless)
+        .frame(width: AppControlMetrics.iconButtonSize, height: AppControlMetrics.iconButtonSize)
         .disabled(isLoading)
         .help(helpText)
-        .accessibilityLabel(accessibilityLabel)
     }
 }
 
