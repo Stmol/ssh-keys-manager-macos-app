@@ -101,6 +101,7 @@ private struct SSHKeyFilterMenu: View {
             ToolbarIcon(systemName: "line.3.horizontal.decrease.circle")
         }
         .buttonStyle(AppToolbarButtonStyle())
+        .menuIndicator(.hidden)
         .frame(width: 28, height: 28)
         .help("Filter SSH keys")
         .accessibilityLabel("Filter SSH keys")
