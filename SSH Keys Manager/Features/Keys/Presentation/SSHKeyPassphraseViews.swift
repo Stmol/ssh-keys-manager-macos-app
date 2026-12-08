@@ -11,12 +11,14 @@ struct ChangeSSHKeyPassphraseView: View {
     @State private var submitController = AsyncActionController()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            DetailTitle(
+        VStack(alignment: .leading, spacing: 0) {
+            SheetHeader(
                 title: "Change Passphrase",
                 subtitle: keyName,
                 systemImage: "key.horizontal"
             )
+
+            Divider()
 
             VStack(alignment: .leading, spacing: 12) {
                 AppFormTextField("Current passphrase", text: $oldPassphrase, inputMode: .secure)
@@ -31,6 +33,10 @@ struct ChangeSSHKeyPassphraseView: View {
                     FormErrorText(message: errorMessage)
                 }
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+
+            Divider()
 
             HStack {
                 if submitController.isPerforming {
@@ -48,8 +54,9 @@ struct ChangeSSHKeyPassphraseView: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canSave)
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 14)
         }
-        .padding(24)
         .frame(width: 460)
         .disabled(submitController.isPerforming)
         .onDisappear {
@@ -92,12 +99,14 @@ struct AddSSHKeyPassphraseView: View {
     @State private var submitController = AsyncActionController()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            DetailTitle(
+        VStack(alignment: .leading, spacing: 0) {
+            SheetHeader(
                 title: "Add Passphrase",
                 subtitle: keyName,
                 systemImage: "lock"
             )
+
+            Divider()
 
             VStack(alignment: .leading, spacing: 12) {
                 AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure)
@@ -111,6 +120,10 @@ struct AddSSHKeyPassphraseView: View {
                     FormErrorText(message: errorMessage)
                 }
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+
+            Divider()
 
             HStack {
                 if submitController.isPerforming {
@@ -128,8 +141,9 @@ struct AddSSHKeyPassphraseView: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canSave)
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 14)
         }
-        .padding(24)
         .frame(width: 460)
         .disabled(submitController.isPerforming)
         .onDisappear {

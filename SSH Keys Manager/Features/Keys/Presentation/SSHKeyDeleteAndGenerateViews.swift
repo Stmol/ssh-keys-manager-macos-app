@@ -8,35 +8,43 @@ struct DeleteSSHKeyConfirmationView: View {
     @State private var deleteController = AsyncActionController()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            DetailTitle(
+        VStack(alignment: .leading, spacing: 0) {
+            SheetHeader(
                 title: deleteTitle,
                 subtitle: key.name,
                 systemImage: "trash"
             )
 
-            Text(deleteDescription)
-                .appSheetSupportingText()
-                .foregroundStyle(.secondary)
+            Divider()
 
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(pathsToDelete, id: \.self) { path in
-                    Text(path)
-                        .font(.system(.body, design: .monospaced))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 8)
-                        .background(
-                            Color(nsColor: .controlBackgroundColor),
-                            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        )
+            VStack(alignment: .leading, spacing: 16) {
+                Text(deleteDescription)
+                    .appSheetSupportingText()
+                    .foregroundStyle(.secondary)
+
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(pathsToDelete, id: \.self) { path in
+                        Text(path)
+                            .font(.system(.body, design: .monospaced))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                            .background(
+                                Color(nsColor: .controlBackgroundColor),
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            )
+                    }
+                }
+
+                if let errorMessage = deleteController.errorMessage {
+                    FormErrorText(message: errorMessage)
                 }
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
 
-            if let errorMessage = deleteController.errorMessage {
-                FormErrorText(message: errorMessage)
-            }
+            Divider()
 
             HStack {
                 if deleteController.isPerforming {
@@ -54,8 +62,9 @@ struct DeleteSSHKeyConfirmationView: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(deleteController.isPerforming)
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 14)
         }
-        .padding(24)
         .frame(width: 460)
         .disabled(deleteController.isPerforming)
         .onDisappear {
@@ -133,12 +142,14 @@ struct GenerateSSHKeyView: View {
     @State private var suggestionTask: Task<Void, Never>?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            DetailTitle(
+        VStack(alignment: .leading, spacing: 0) {
+            SheetHeader(
                 title: "Generate New Key",
                 subtitle: sshDirectoryPath,
                 systemImage: "plus.circle.fill"
             )
+
+            Divider()
 
             VStack(alignment: .leading, spacing: 12) {
                 AppPopupPicker("Key type", selection: $keyType) {
@@ -179,6 +190,10 @@ struct GenerateSSHKeyView: View {
                     FormErrorText(message: errorMessage)
                 }
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+
+            Divider()
 
             HStack {
                 if submitController.isPerforming {
@@ -196,8 +211,9 @@ struct GenerateSSHKeyView: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canGenerate)
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 14)
         }
-        .padding(24)
         .frame(width: 460)
         .disabled(submitController.isPerforming)
         .task(id: sshDirectoryPath) {

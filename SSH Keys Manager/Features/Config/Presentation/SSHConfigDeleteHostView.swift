@@ -8,20 +8,28 @@ struct DeleteSSHConfigHostView: View {
     @State private var deleteController = AsyncActionController()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            DetailTitle(
+        VStack(alignment: .leading, spacing: 0) {
+            SheetHeader(
                 title: "Delete Host Entry",
                 subtitle: entry.host,
                 systemImage: "trash"
             )
 
-            Text("Only the selected Host block will be removed from the SSH config file.")
-                .appSheetSupportingText()
-                .foregroundStyle(.secondary)
+            Divider()
 
-            if let errorMessage = deleteController.errorMessage {
-                FormErrorText(message: errorMessage)
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Only the selected Host block will be removed from the SSH config file.")
+                    .appSheetSupportingText()
+                    .foregroundStyle(.secondary)
+
+                if let errorMessage = deleteController.errorMessage {
+                    FormErrorText(message: errorMessage)
+                }
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+
+            Divider()
 
             HStack {
                 if deleteController.isPerforming {
@@ -39,8 +47,9 @@ struct DeleteSSHConfigHostView: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(deleteController.isPerforming)
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 14)
         }
-        .padding(24)
         .frame(width: 420)
         .disabled(deleteController.isPerforming)
         .onDisappear {
