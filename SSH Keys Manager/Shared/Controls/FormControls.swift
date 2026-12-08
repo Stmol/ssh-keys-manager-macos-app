@@ -21,18 +21,26 @@ struct AppFormMenuPicker<SelectionValue: Hashable>: View {
     var help: String?
 
     var body: some View {
-        Picker(selection: $selection) {
+        Menu {
             ForEach(items) { item in
-                Text(item.title)
-                    .tag(item.value)
+                Toggle(item.title, isOn: selectionBinding(for: item.value))
             }
         } label: {
             Text(selectedTitle)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .pickerStyle(.menu)
-        .labelsHidden()
         .help(help ?? "")
-        .frame(maxWidth: .infinity)
+    }
+
+    private func selectionBinding(for value: SelectionValue) -> Binding<Bool> {
+        Binding(
+            get: { selection == value },
+            set: { isSelected in
+                if isSelected {
+                    selection = value
+                }
+            }
+        )
     }
 
     private var selectedTitle: String {
