@@ -173,9 +173,7 @@ private struct SSHConfigHostEditorView: View {
             .padding(.horizontal, -modalHorizontalPadding)
 
             if let errorMessage = submitController.errorMessage {
-                Text(errorMessage)
-                    .appSheetSupportingText()
-                    .foregroundStyle(.red)
+                FormErrorText(message: errorMessage)
             }
 
             HStack {
@@ -188,6 +186,7 @@ private struct SSHConfigHostEditorView: View {
 
                 AppButton("Cancel", action: dismiss.callAsFunction)
                     .disabled(submitController.isPerforming)
+                    .keyboardShortcut(.cancelAction)
 
                 AppButton(mode.saveTitle, tone: .primary, action: save)
                     .keyboardShortcut(.defaultAction)
