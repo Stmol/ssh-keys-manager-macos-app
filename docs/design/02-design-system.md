@@ -63,7 +63,7 @@ Ban list after migration: `.system(size:)` in controls (all 24 occurrences), cus
 | `AppButton(tone: .primary)` | `.buttonStyle(.glassProminent)` + `.buttonBorderShape(.capsule)` + `.controlSize(.large)` | one per view; accent background, label never tinted |
 | `AppButton(tone: .destructive)` | `Button(role: .destructive)` + `.buttonStyle(.bordered)` + `.buttonBorderShape(.capsule)` + `.controlSize(.large)` | red tint from role; in deliberate-delete sheets keep `.keyboardShortcut(.defaultAction)` (Return) but drop the red prominence — see M4 |
 | `AppInlineButton` | `.buttonStyle(.link)` | inline text action ("Use suggested name") |
-| `AppPopupPicker` / `AppFormMenuPicker` | `Picker` + `.pickerStyle(.menu)` | native pop-up button; keep wrapper for `help`/width |
+| `AppPopupPicker` / `AppFormMenuPicker` | `Picker` + `.pickerStyle(.menu)` | native pop-up button; keep wrapper for `help`/width; the button fills its proposed width (`AppFormMenuPicker` always, `AppPopupPicker` when `width`/`expands` is set) so fixed-width columns keep a uniform right edge |
 | `AppFormMenuButton` / `AppFormIconMenuButton` | `Menu` with label closure | pull-down pattern; ≥3 items (`pull-down-buttons.md › Best practices`) |
 | `AppFormMenuControlLabel`/`IconControlLabel`/`IconMenuControlLabel` | deleted | system draws pop-up chrome |
 | `AppFormTextField` | `TextField`/`SecureField`, default macOS style, **+ persistent label** | see phase 4; keep secure mode |

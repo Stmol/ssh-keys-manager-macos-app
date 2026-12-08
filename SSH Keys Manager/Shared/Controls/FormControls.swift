@@ -32,6 +32,7 @@ struct AppFormMenuPicker<SelectionValue: Hashable>: View {
         .pickerStyle(.menu)
         .labelsHidden()
         .help(help ?? "")
+        .frame(maxWidth: .infinity)
     }
 
     private var selectedTitle: String {
