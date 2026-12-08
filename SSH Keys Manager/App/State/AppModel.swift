@@ -11,8 +11,31 @@ final class AppModel {
     var selectedTab: AppTab = .keys
     /// Shared sidebar collapse state for both area split views (owner
     /// decision 2026-12-09, review round 3): one source of truth so the
-    /// sidebar is collapsed or shown identically on both tabs.
-    var isSidebarShown = true
+    /// sidebar is collapsed or shown identically on both tabs. Drives the
+    /// split-view column visibility immediately; the toolbar item content
+    /// follows the deferred `isSidebarToolbarContentShown` phase.
+    var isSidebarShown = true {
+        didSet {
+            guard isSidebarShown != oldValue else { return }
+            sidebarContentPhaseTask?.cancel()
+            sidebarContentPhaseTask = Task {
+                try? await Task.sleep(for: .milliseconds(400))
+                guard !Task.isCancelled else { return }
+                isSidebarToolbarContentShown = isSidebarShown
+            }
+        }
+    }
+    /// Deferred mirror of `isSidebarShown` for the six visibility-conditional
+    /// toolbar sites (owner decision 2026-12-09, review round 5, hunt
+    /// findings): the toolbar item content flips only after the column
+    /// animation has finished, so AppKit never tears down and re-creates the
+    /// sidebar toolbar section's item viewers mid-animation. The ~400 ms
+    /// delay sits past the measured ~354 ms animation end; cancel-and-replace
+    /// coalesces rapid toggles to the final state.
+    var isSidebarToolbarContentShown = true
+    /// Pending deferred-phase transition; cancelled and replaced on every
+    /// toggle so only the newest phase write lands.
+    @ObservationIgnored private var sidebarContentPhaseTask: Task<Void, Never>?
     var selectedKeyID: SSHKeyItem.ID?
     var selectedConfigEntryID: SSHConfigEntry.ID?
     var sshDirectoryPath: String
