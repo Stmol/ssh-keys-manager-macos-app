@@ -18,7 +18,6 @@ struct AppFormMenuPicker<SelectionValue: Hashable>: View {
     @Binding var selection: SelectionValue
 
     let items: [AppFormMenuItem<SelectionValue>]
-    var width: CGFloat?
     var help: String?
 
     @State private var isHovered = false
@@ -26,12 +25,10 @@ struct AppFormMenuPicker<SelectionValue: Hashable>: View {
     init(
         selection: Binding<SelectionValue>,
         items: [AppFormMenuItem<SelectionValue>],
-        width: CGFloat? = nil,
         help: String? = nil
     ) {
         _selection = selection
         self.items = items
-        self.width = width
         self.help = help
     }
 
@@ -57,7 +54,6 @@ struct AppFormMenuPicker<SelectionValue: Hashable>: View {
         .onHover { hovering in
             isHovered = hovering
         }
-        .frame(width: width, alignment: .trailing)
         .help(help ?? "")
     }
 
