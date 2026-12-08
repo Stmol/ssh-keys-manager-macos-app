@@ -33,16 +33,19 @@ struct AppButton: View {
             Button(action: action) { label }
                 .buttonStyle(.glassProminent)
                 .buttonBorderShape(.capsule)
+                .controlSize(.large)
                 .frame(maxWidth: expands ? .infinity : nil)
         case .secondary:
             Button(action: action) { label }
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
+                .controlSize(.large)
                 .frame(maxWidth: expands ? .infinity : nil)
         case .destructive:
             Button(role: .destructive, action: action) { label }
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
+                .controlSize(.large)
                 .frame(maxWidth: expands ? .infinity : nil)
         }
     }
