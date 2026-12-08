@@ -107,9 +107,9 @@ struct AppFormIconButton: View {
         Button(action: action) {
             Label(help ?? systemImage, systemImage: systemImage)
                 .labelStyle(.iconOnly)
+                .frame(minWidth: AppControlMetrics.minHitSize, minHeight: AppControlMetrics.minHitSize)
         }
         .buttonStyle(.borderless)
-        .frame(minWidth: AppControlMetrics.minHitSize, minHeight: AppControlMetrics.minHitSize)
         .help(help ?? "")
     }
 }
@@ -154,6 +154,9 @@ final class AsyncActionController {
     }
 }
 
+/// Borderless icon button with an enforced ≥20pt hit target: the frame must
+/// wrap the label *inside* the button, otherwise it only reserves layout
+/// space and the tappable area stays glyph-sized (audit C3).
 struct AppFormPlainIconButton: View {
     let systemImage: String
     var help: String?
@@ -163,9 +166,9 @@ struct AppFormPlainIconButton: View {
         Button(action: action) {
             Label(help ?? systemImage, systemImage: systemImage)
                 .labelStyle(.iconOnly)
+                .frame(minWidth: AppControlMetrics.minHitSize, minHeight: AppControlMetrics.minHitSize)
         }
         .buttonStyle(.borderless)
-        .frame(minWidth: AppControlMetrics.minHitSize, minHeight: AppControlMetrics.minHitSize)
         .help(help ?? "")
     }
 }
