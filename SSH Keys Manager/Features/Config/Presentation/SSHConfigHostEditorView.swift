@@ -86,6 +86,7 @@ private struct SSHConfigHostEditorView: View {
     let onSave: (SSHConfigHostSaveRequest) async throws -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var host: String
     @State private var properties: [SSHConfigHostPropertyValue]
     @State private var submitController = AsyncActionController()
@@ -185,8 +186,8 @@ private struct SSHConfigHostEditorView: View {
                 Spacer()
 
                 AppButton("Cancel", action: dismiss.callAsFunction)
-                    .disabled(submitController.isPerforming)
                     .keyboardShortcut(.cancelAction)
+                    .disabled(submitController.isPerforming)
 
                 AppButton(mode.saveTitle, tone: .primary, action: save)
                     .keyboardShortcut(.defaultAction)
@@ -209,8 +210,8 @@ private struct SSHConfigHostEditorView: View {
             && hasUniquePropertyNames
     }
 
-    private var propertyReorderAnimation: Animation {
-        .spring(response: 0.3, dampingFraction: 0.88)
+    private var propertyReorderAnimation: Animation? {
+        reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.88)
     }
 
     private var availablePropertyDefinitions: [SSHConfigHostPropertyDefinition] {
@@ -378,8 +379,10 @@ private struct AddSSHConfigPropertyMenu: View {
 
 private struct SSHConfigPropertyEditorRow: View {
     private let propertyPickerWidth: CGFloat = 190
-    private let moveControlsWidth: CGFloat = 12
     private let identityButtonWidth: CGFloat = 64
+    /// Centers the 20pt remove button on the 30pt control band that sits
+    /// below the caption labels, so it lines up with the picker and field.
+    private let removeButtonTopPadding: CGFloat = 24
 
     @Binding var property: SSHConfigHostPropertyValue
     let propertyDefinitions: [SSHConfigHostPropertyDefinition]
@@ -392,29 +395,34 @@ private struct SSHConfigPropertyEditorRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            HStack(alignment: .center, spacing: 8) {
-                SSHConfigPropertyMoveControls(
-                    canMoveUp: canMoveUp,
-                    canMoveDown: canMoveDown,
-                    onMoveUp: onMoveUp,
-                    onMoveDown: onMoveDown
-                )
-                .frame(width: moveControlsWidth)
+            VStack(alignment: .leading, spacing: AppFormControlMetrics.labelSpacing) {
+                AppFormFieldLabel(title: "Property")
 
-                AppFormMenuPicker(
-                    selection: $property.name,
-                    items: propertyMenuItems,
-                    help: "Select SSH config property"
-                )
-                .frame(width: propertyPickerWidth, alignment: .leading)
+                HStack(alignment: .center, spacing: 8) {
+                    SSHConfigPropertyMoveControls(
+                        canMoveUp: canMoveUp,
+                        canMoveDown: canMoveDown,
+                        onMoveUp: onMoveUp,
+                        onMoveDown: onMoveDown
+                    )
+
+                    AppFormMenuPicker(
+                        selection: $property.name,
+                        items: propertyMenuItems,
+                        help: "Select SSH config property"
+                    )
+                    .frame(width: propertyPickerWidth, alignment: .leading)
+                }
+                .frame(height: AppFormControlMetrics.height, alignment: .center)
             }
-            .frame(height: AppFormControlMetrics.height, alignment: .center)
 
-            VStack(alignment: .leading, spacing: 4) {
-                if SSHConfigHostPropertyDefinition.isIdentityFilePropertyName(property.name) {
-                    HStack(alignment: .top, spacing: 10) {
-                        AppFormTextField("Value", text: $property.value)
+            VStack(alignment: .leading, spacing: AppFormControlMetrics.labelSpacing) {
+                AppFormFieldLabel(title: "Value")
 
+                HStack(alignment: .center, spacing: 10) {
+                    AppFormTextField("Value", text: $property.value, showsLabel: false)
+
+                    if SSHConfigHostPropertyDefinition.isIdentityFilePropertyName(property.name) {
                         AppFormIconMenuButton(
                             leadingSystemImage: "key.horizontal",
                             items: identityFileMenuItems,
@@ -426,9 +434,8 @@ private struct SSHConfigPropertyEditorRow: View {
                         .frame(width: identityButtonWidth)
                         .disabled(identityFileOptions.isEmpty)
                     }
-                } else {
-                    AppFormTextField("Value", text: $property.value)
                 }
+                .frame(height: AppFormControlMetrics.height, alignment: .center)
 
                 Text(property.definition.comment)
                     .font(.caption)
@@ -441,7 +448,7 @@ private struct SSHConfigPropertyEditorRow: View {
                 help: "Remove property",
                 action: onDelete
             )
-            .padding(.top, 6)
+            .padding(.top, removeButtonTopPadding)
             .accessibilityLabel("Remove \(property.name)")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -496,6 +503,7 @@ private struct SSHConfigPropertyMoveControls: View {
                 action: onMoveDown
             )
         }
+        .frame(minWidth: 24)
     }
 
     @ViewBuilder
