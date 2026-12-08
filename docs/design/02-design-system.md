@@ -59,9 +59,9 @@ Ban list after migration: `.system(size:)` in controls (all 24 occurrences), cus
 
 | Component | New internals | Notes |
 | --- | --- | --- |
-| `AppButton(tone: .secondary)` | default button style (no explicit style) | system push button adopts glass |
-| `AppButton(tone: .primary)` | `.buttonStyle(.glassProminent)` | one per view; accent background, label never tinted |
-| `AppButton(tone: .destructive)` | `Button(role: .destructive)` + default style | red tint from role; in deliberate-delete sheets keep `.keyboardShortcut(.defaultAction)` (Return) but drop the red prominence — see M4 |
+| `AppButton(tone: .secondary)` | `.buttonStyle(.bordered)` + `.buttonBorderShape(.capsule)` | capsule is the app-wide button shape vocabulary (owner decision 2026-12-08) |
+| `AppButton(tone: .primary)` | `.buttonStyle(.glassProminent)` + `.buttonBorderShape(.capsule)` | one per view; accent background, label never tinted |
+| `AppButton(tone: .destructive)` | `Button(role: .destructive)` + `.buttonStyle(.bordered)` + `.buttonBorderShape(.capsule)` | red tint from role; in deliberate-delete sheets keep `.keyboardShortcut(.defaultAction)` (Return) but drop the red prominence — see M4 |
 | `AppInlineButton` | `.buttonStyle(.link)` | inline text action ("Use suggested name") |
 | `AppPopupPicker` / `AppFormMenuPicker` | `Picker` + `.pickerStyle(.menu)` | native pop-up button; keep wrapper for `help`/width |
 | `AppFormMenuButton` / `AppFormIconMenuButton` | `Menu` with label closure | pull-down pattern; ≥3 items (`pull-down-buttons.md › Best practices`) |
