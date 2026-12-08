@@ -19,6 +19,7 @@ struct SortOrderMenu<Option: SortOrderOption>: View {
                 .labelStyle(.iconOnly)
         }
         .buttonStyle(.borderless)
+        .menuIndicator(.hidden)
         .frame(width: AppControlMetrics.iconButtonSize, height: AppControlMetrics.iconButtonSize)
         .help(help)
     }
