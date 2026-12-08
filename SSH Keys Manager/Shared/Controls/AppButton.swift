@@ -180,6 +180,7 @@ struct AppPopupPicker<SelectionValue: Hashable, Content: View>: View {
     var body: some View {
         picker
             .pickerStyle(.menu)
+            .frame(maxWidth: width != nil || expands ? .infinity : nil)
             .frame(width: width, alignment: .leading)
             .frame(maxWidth: expands ? .infinity : nil, alignment: .leading)
     }
