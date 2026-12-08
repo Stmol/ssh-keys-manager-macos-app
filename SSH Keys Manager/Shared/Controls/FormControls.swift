@@ -173,9 +173,6 @@ struct AppFormPlainIconButton: View {
     }
 }
 
-struct AppFormTextField: View {
-    enum InputMode {
-        case text
 /// Persistent caption label naming a form field (phase 4, audit M1).
 /// Placeholder text vanishes on typing, so every field also carries a visible
 /// label naming it.
@@ -188,6 +185,9 @@ struct AppFormFieldLabel: View {
     }
 }
 
+struct AppFormTextField: View {
+    enum InputMode {
+        case text
         case secure
     }
 
@@ -206,10 +206,10 @@ struct AppFormFieldLabel: View {
     ) {
         self.label = label
         self.placeholder = placeholder
+        self.showsLabel = showsLabel
         self.inputMode = inputMode
         self._text = text
     }
-        self.showsLabel = showsLabel
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppFormControlMetrics.labelSpacing) {
