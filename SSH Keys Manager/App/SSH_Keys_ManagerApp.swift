@@ -26,17 +26,14 @@ struct SSH_Keys_ManagerApp: App {
         Window(SettingsView.windowTitle, id: "settings") {
             SettingsView(model: model)
         }
-        .defaultSize(
-            width: SettingsWindowMetrics.maxWidth,
-            height: SettingsWindowMetrics.idealHeight
-        )
     }
 }
 
 /// The SwiftUI Settings scene creates a fixed-size window whose style mask the
 /// scene reasserts (windowResizability and content size caps are ignored), so
-/// the settings window is a standard Window scene, resizable between the
-/// content size caps, opened through the App menu's Settings item.
+/// the settings window is a standard Window scene opened through the App menu's
+/// Settings item; the app delegate caps its width, persists its frame, and
+/// sizes a fresh window to about two thirds of the form content height.
 private struct SettingsCommands: Commands {
     @Environment(\.openWindow) private var openWindow
 
@@ -53,7 +50,7 @@ private struct SettingsCommands: Commands {
 private final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusMenuController: StatusMenuController?
     private weak var model: AppModel?
-    private var hasAppliedIdealSettingsWindowSize = false
+    private var hasConfiguredSettingsWindow = false
 
     func configureStatusItem(model: AppModel) {
         self.model = model
@@ -125,7 +122,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        enforceSettingsWindowSizeCaps(for: window)
+        capSettingsWindowWidth(window)
     }
 
     @objc private func windowDidBecomeKey(_ notification: Notification) {
@@ -144,46 +141,104 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         for window in NSApp.windows where window.title == SettingsView.windowTitle {
-            enforceSettingsWindowSizeCaps(for: window)
+            configureSettingsWindow(window)
         }
     }
 
-    /// Window scenes enforce the content's minimum size but reset the maximum to
-    /// unbounded on every layout pass; re-assert the settings caps after each
-    /// resize so drags stop at the cap, and clamp any over-cap size. A fresh
-    /// window (no autosaved frame yet) opens at the scene-derived minimum
-    /// height, so give it the standard settings proportions once.
-    private func enforceSettingsWindowSizeCaps(for window: NSWindow) {
-        window.contentMaxSize = NSSize(
-            width: SettingsWindowMetrics.maxWidth,
-            height: SettingsWindowMetrics.maxHeight
-        )
+    /// Window scenes leave frameAutosaveName empty and reset contentMaxSize to
+    /// unbounded on every layout pass. On the window's first appearance: apply
+    /// the width cap, turn on NSWindow frame autosaving (which also restores a
+    /// previously saved frame), and on a fresh window without a saved frame
+    /// size it to about two thirds of the form content height, clamped to the
+    /// visible screen. Later resizes only re-assert the width cap, because
+    /// re-calling setFrameAutosaveName mid-session would restore the last
+    /// saved frame and fight the user's drag.
+    private func configureSettingsWindow(_ window: NSWindow) {
+        capSettingsWindowWidth(window)
 
-        let autosaveName = window.frameAutosaveName
-        let hasSavedFrame = !autosaveName.isEmpty
-            && UserDefaults.standard.object(forKey: "NSWindow Frame \(autosaveName)") != nil
-
-        if !hasAppliedIdealSettingsWindowSize && !hasSavedFrame {
-            hasAppliedIdealSettingsWindowSize = true
-            window.setContentSize(
-                NSSize(
-                    width: SettingsWindowMetrics.maxWidth,
-                    height: SettingsWindowMetrics.idealHeight
-                )
-            )
+        guard !hasConfiguredSettingsWindow else {
             return
         }
 
+        hasConfiguredSettingsWindow = true
+
+        let autosaveKey = "NSWindow Frame \(SettingsWindowMetrics.frameAutosaveName)"
+        let hasSavedFrame = UserDefaults.standard.object(forKey: autosaveKey) != nil
+        window.setFrameAutosaveName(SettingsWindowMetrics.frameAutosaveName)
+
+        if hasSavedFrame {
+            return
+        }
+
+        applyInitialSettingsWindowSize(to: window)
+    }
+
+    private func applyInitialSettingsWindowSize(to window: NSWindow) {
+        guard let screen = window.screen else {
+            return
+        }
+
+        let frame = window.frame
+        let chromeHeight = frame.height - window.contentRect(forFrameRect: frame).height
+        let visibleContentHeight = screen.visibleFrame.height - chromeHeight
+        let formContentHeight = settingsFormContentHeight(in: window) ?? visibleContentHeight
+        let initialContentHeight = min(
+            (formContentHeight * SettingsWindowMetrics.initialHeightFraction).rounded(),
+            visibleContentHeight
+        )
+
+        window.setFrame(
+            NSRect(
+                x: frame.minX,
+                y: frame.maxY - (initialContentHeight + chromeHeight),
+                width: SettingsWindowMetrics.maxWidth,
+                height: initialContentHeight + chromeHeight
+            ),
+            display: true
+        )
+    }
+
+    /// The form is hosted in a scroll view; its document view's height is the
+    /// full form content height at the window's current width.
+    private func settingsFormContentHeight(in window: NSWindow) -> CGFloat? {
+        guard let contentView = window.contentView,
+              let scrollView = firstScrollView(in: contentView) else {
+            return nil
+        }
+
+        return scrollView.documentView?.frame.height
+    }
+
+    private func firstScrollView(in view: NSView) -> NSScrollView? {
+        if let scrollView = view as? NSScrollView {
+            return scrollView
+        }
+
+        for subview in view.subviews {
+            if let scrollView = firstScrollView(in: subview) {
+                return scrollView
+            }
+        }
+
+        return nil
+    }
+
+    /// Re-asserts the settings width cap; vertical resizing stays unlimited.
+    private func capSettingsWindowWidth(_ window: NSWindow) {
+        window.contentMaxSize = NSSize(
+            width: SettingsWindowMetrics.maxWidth,
+            height: .greatestFiniteMagnitude
+        )
+
         guard let contentSize = window.contentView?.frame.size,
-              contentSize.width > SettingsWindowMetrics.maxWidth
-                  || contentSize.height > SettingsWindowMetrics.maxHeight else {
+              contentSize.width > SettingsWindowMetrics.maxWidth else {
             return
         }
 
         window.setContentSize(
             NSSize(
-                width: min(contentSize.width, SettingsWindowMetrics.maxWidth),
-                height: min(contentSize.height, SettingsWindowMetrics.maxHeight)
+                width: SettingsWindowMetrics.maxWidth,
+                height: contentSize.height
             )
         )
     }

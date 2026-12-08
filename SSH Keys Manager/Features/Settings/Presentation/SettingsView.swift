@@ -30,9 +30,7 @@ struct SettingsView: View {
             minWidth: SettingsWindowMetrics.minWidth,
             idealWidth: SettingsWindowMetrics.maxWidth,
             maxWidth: SettingsWindowMetrics.maxWidth,
-            minHeight: SettingsWindowMetrics.minHeight,
-            idealHeight: SettingsWindowMetrics.idealHeight,
-            maxHeight: SettingsWindowMetrics.maxHeight
+            minHeight: SettingsWindowMetrics.minHeight
         )
         .onAppear {
             model.refreshSSHKeygenStatus()
@@ -43,15 +41,18 @@ struct SettingsView: View {
     }
 }
 
-/// Size caps for the settings window: user-resizable between min and max (the
-/// Form scrolls below its ideal height); proportions follow the system Settings
-/// window. Applied by the Window scene from the content frame below.
+/// Size rules for the settings window: user-resizable, width capped, height
+/// unlimited (edge to edge of the screen). A fresh window shows about two
+/// thirds of the form content height; the window frame persists across
+/// launches through NSWindow's frame autosave (set by the app delegate).
 enum SettingsWindowMetrics {
     static let minWidth: CGFloat = 480
     static let maxWidth: CGFloat = 720
     static let minHeight: CGFloat = 320
-    static let idealHeight: CGFloat = 560
-    static let maxHeight: CGFloat = 640
+    /// Portion of the form content height used for a fresh window's height.
+    static let initialHeightFraction: CGFloat = 2.0 / 3.0
+    /// NSWindow frame autosave name persisting the window frame across launches.
+    static let frameAutosaveName = "SettingsWindow"
 }
 
 /// Title plus secondary description shown under it — the label content of a settings row.
