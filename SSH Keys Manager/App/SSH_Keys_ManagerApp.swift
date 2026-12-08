@@ -10,7 +10,6 @@ import SwiftUI
 struct SSH_Keys_ManagerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel()
-    @FocusedBinding(\.appReadOnlyMode) private var isReadOnlyMode
 
     var body: some Scene {
         WindowGroup {
@@ -23,8 +22,8 @@ struct SSH_Keys_ManagerApp: App {
         .commands {
             SettingsCommands()
             NewWindowCommands()
-            KeysMenuCommands(model: model, isReadOnlyModeEnabled: isReadOnlyMode ?? false)
-            ConfigMenuCommands(model: model, isReadOnlyModeEnabled: isReadOnlyMode ?? false)
+            KeysMenuCommands(model: model)
+            ConfigMenuCommands(model: model)
             TabCommands(model: model)
         }
 
@@ -32,13 +31,6 @@ struct SSH_Keys_ManagerApp: App {
             SettingsView(model: model)
         }
     }
-}
-
-/// Read-only flag of the focused main window, published by AppShellView so the
-/// App body (and with it the menu commands) re-evaluates when it changes;
-/// Commands do not observe model state on their own.
-extension FocusedValues {
-    @Entry var appReadOnlyMode: Binding<Bool>? = nil
 }
 
 /// The SwiftUI Settings scene creates a fixed-size window whose style mask the
@@ -74,21 +66,19 @@ private struct NewWindowCommands: Commands {
     }
 }
 
-/// Keys app menu: the SSH keys area's commands. The read-only flag arrives
-/// from the App's focused binding; SwiftUI refreshes menu item state when a
-/// menu opens, so the gating is evaluated fresh at the moment of use.
+/// Keys app menu: the SSH keys area's commands. The read-only flag is read
+/// from the shared model on every menu evaluation, so the gating does not
+/// depend on which window or scene is focused.
 private struct KeysMenuCommands: Commands {
     let model: AppModel
-    let isReadOnlyModeEnabled: Bool
 
     var body: some Commands {
         CommandMenu("Keys") {
             Button("Generate New Key…") {
-                model.selectedTab = .keys
                 model.activeKeySheet = .generateKey
             }
             .keyboardShortcut("n", modifiers: .command)
-            .disabled(isReadOnlyModeEnabled)
+            .disabled(model.isReadOnlyModeEnabled)
 
             Button("Refresh Keys") {
                 model.loadKeys()
@@ -106,15 +96,13 @@ private struct KeysMenuCommands: Commands {
 /// Config app menu: the SSH config area's commands.
 private struct ConfigMenuCommands: Commands {
     let model: AppModel
-    let isReadOnlyModeEnabled: Bool
 
     var body: some Commands {
         CommandMenu("Config") {
             Button("Add Host Entry…") {
-                model.selectedTab = .config
                 model.activeConfigSheet = .add
             }
-            .disabled(isReadOnlyModeEnabled)
+            .disabled(model.isReadOnlyModeEnabled)
 
             Button("Refresh Config") {
                 model.loadConfig()
@@ -153,6 +141,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         self.model = model
         syncStatusItemWithPreference()
         installWindowDelegates()
+        ReadOnlyMenuValidation.installIfNeeded(model: model)
+        KeysShortcutRouter.installIfNeeded(model: model)
     }
 
     @MainActor
@@ -383,5 +373,110 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         hideWindowToMenuBar(window)
+    }
+}
+
+/// Keeps the closed-menu enable state of the read-only gated commands in sync
+/// with the model. SwiftUI Commands re-read their menu content only when a
+/// menu opens (or the scene graph rebuilds), so a closed menu item keeps the
+/// state of the last evaluation; this writes the live state instead. The model
+/// is shared by every window and scene, so this works regardless of which one
+/// is focused. Open menus and clicks keep using SwiftUI's own live evaluation.
+private final class ReadOnlyMenuValidation {
+    private static var isInstalled = false
+
+    private let model: AppModel
+
+    private init(model: AppModel) {
+        self.model = model
+    }
+
+    static func installIfNeeded(model: AppModel) {
+        guard !isInstalled else {
+            return
+        }
+
+        isInstalled = true
+        ReadOnlyMenuValidation(model: model).observe()
+    }
+
+    private func observe() {
+        withObservationTracking {
+            _ = model.isReadOnlyModeEnabled
+        } onChange: {
+            Task { @MainActor in
+                self.observe()
+                self.apply()
+            }
+        }
+        apply()
+    }
+
+    private func apply() {
+        let isEnabled = !model.isReadOnlyModeEnabled
+
+        for title in ["Generate New Key…", "Add Host Entry…"] {
+            firstMenuItem(titled: title)?.isEnabled = isEnabled
+        }
+    }
+
+    private func firstMenuItem(titled title: String, in menu: NSMenu? = NSApp.mainMenu) -> NSMenuItem? {
+        guard let menu else {
+            return nil
+        }
+
+        for item in menu.items {
+            if item.title == title {
+                return item
+            }
+
+            if item.hasSubmenu, let found = firstMenuItem(titled: title, in: item.submenu) {
+                return found
+            }
+        }
+
+        return nil
+    }
+}
+
+/// Routes the keyboard shortcuts of the Keys app menu at the application
+/// level. A SwiftUI CommandMenu registers its keyboard shortcuts only after
+/// the menu has been opened once, so on a freshly launched app the shortcuts
+/// of a never-opened menu do nothing — even though AppKit matches the closed
+/// items. The router reads the shared model directly, so the shortcuts work
+/// in every menu and window-focus state and honor read-only mode with the
+/// live value. The menu items keep their shortcuts for display, their
+/// open-menu state, and click dispatch.
+private final class KeysShortcutRouter {
+    private static var monitor: Any?
+
+    static func installIfNeeded(model: AppModel) {
+        guard monitor == nil else {
+            return
+        }
+
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+            guard modifiers == .command || modifiers == [.command, .shift],
+                  let character = event.charactersIgnoringModifiers?.lowercased() else {
+                return event
+            }
+
+            switch (modifiers, character) {
+            case (.command, "n"):
+                guard !model.isReadOnlyModeEnabled else {
+                    return nil
+                }
+                model.activeKeySheet = .generateKey
+            case (.command, "r"):
+                model.loadKeys()
+            case ([.command, .shift], "r"):
+                model.revealSSHDirectoryInFinder()
+            default:
+                return event
+            }
+
+            return nil
+        }
     }
 }

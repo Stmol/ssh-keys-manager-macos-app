@@ -48,37 +48,6 @@ struct SSHConfigView: View {
         .task(id: model.sshDirectoryPath) {
             await model.loadConfigIfNeeded()
         }
-        .toolbar {
-            ToolbarItem {
-                if model.isReadOnlyModeEnabled {
-                    ReadOnlyModeStatusBadge()
-                }
-            }
-        }
-        .sheet(item: $model.activeConfigSheet) { sheet in
-            switch sheet {
-            case .add:
-                AddSSHConfigHostView(
-                    configPath: SSHWorkspacePath.configDisplayPath(for: model.sshDirectoryPath),
-                    identityFileOptions: model.availableIdentityFileOptions,
-                    onSave: model.addConfigHost
-                )
-            case .edit(let entry):
-                EditSSHConfigHostView(
-                    entry: entry,
-                    configPath: SSHWorkspacePath.configDisplayPath(for: model.sshDirectoryPath),
-                    identityFileOptions: model.availableIdentityFileOptions,
-                    onSave: { request in
-                        try await model.updateConfigHost(entry, with: request)
-                    }
-                )
-            case .delete(let entry):
-                DeleteSSHConfigHostView(entry: entry) {
-                    model.selectedConfigEntryID = entry.id
-                    try await model.deleteSelectedConfigEntry()
-                }
-            }
-        }
     }
 
     private var configDetailEmptyState: AppEmptyStateContent {
