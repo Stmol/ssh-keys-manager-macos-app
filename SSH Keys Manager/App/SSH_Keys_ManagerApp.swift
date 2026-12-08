@@ -464,6 +464,52 @@ private final class ReadOnlyMenuValidation {
 /// by design. Re-asserted on split-view resizes and window focus, since the
 /// SwiftUI bridge may reconfigure its items when tabs switch or content
 /// re-renders.
+/// Transparent, cursor-only overlay pinned to the split divider. The
+/// SwiftUI-hosted NSSplitView never registers a divider cursor rect
+/// (measured on the real app: entering the divider delivers a cursorUpdate
+/// that leaves the arrow in place, and the resize cursor only appears via
+/// the divider's drag tracking after repeated micro-moves or a press), so
+/// a hover-and-stop over the divider showed no resize cursor until after
+/// the first click (owner remark, round 8). The overlay is
+/// event-transparent — hitTest returns nil, so divider dragging, hover
+/// tracking, and accessibility are untouched — and only provides the
+/// resize cursor through mouse-entered/exited tracking.
+private final class DividerCursorView: NSView {
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        // .inVisibleRect keeps the area covering the view as its frame is
+        // moved to follow the divider.
+        addTrackingArea(
+            NSTrackingArea(
+                rect: .zero,
+                options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                owner: self,
+                userInfo: nil
+            )
+        )
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("DividerCursorView is created in code only")
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        NSCursor.resizeLeftRight.set()
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        // Only downgrade our own cursor: a text field under the pointer may
+        // already have set its I-beam during the same transition.
+        if NSCursor.current === NSCursor.resizeLeftRight {
+            NSCursor.arrow.set()
+        }
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
+    }
+}
+
 private final class SidebarCollapseGuard {
     private static var observers: [NSObjectProtocol] = []
     private static var isApplying = false
@@ -535,6 +581,27 @@ private final class SidebarCollapseGuard {
                     if item.maximumThickness != AppModel.sidebarMaxColumnWidth {
                         item.maximumThickness = AppModel.sidebarMaxColumnWidth
                     }
+                }
+
+                // Keep a cursor-only overlay pinned to the divider (see
+                // DividerCursorView); its frame follows every divider move.
+                // The bridge reports dividerThickness as 1 and the divider
+                // line itself is half a point (measured via the AX splitter),
+                // so the band is centered on the sidebar column edge with
+                // the standard ~10pt AppKit divider hit width.
+                let sidebarMaxX = splitView.arrangedSubviews.first?.frame.maxX ?? 0
+                let dividerFrame = CGRect(
+                    x: sidebarMaxX - 5,
+                    y: 0,
+                    width: 10,
+                    height: splitView.bounds.height
+                )
+                if let overlay = splitView.subviews.compactMap({ $0 as? DividerCursorView }).first {
+                    if overlay.frame != dividerFrame {
+                        overlay.frame = dividerFrame
+                    }
+                } else {
+                    splitView.addSubview(DividerCursorView(frame: dividerFrame))
                 }
             }
         }
