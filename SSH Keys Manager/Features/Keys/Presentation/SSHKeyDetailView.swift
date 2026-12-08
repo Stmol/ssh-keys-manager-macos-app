@@ -12,6 +12,7 @@ struct SSHKeyDetailView: View {
     let onUpdateComment: (String) async throws -> Void
     let onChangePassphrase: (String, String) async throws -> Void
     let onDelete: () async throws -> Void
+    let onPresentSheet: (SSHKeyDetailSheet) -> Void
 
     var body: some View {
         ZStack {
@@ -26,7 +27,8 @@ struct SSHKeyDetailView: View {
                     onDuplicate: onDuplicate,
                     onUpdateComment: onUpdateComment,
                     onChangePassphrase: onChangePassphrase,
-                    onDelete: onDelete
+                    onDelete: onDelete,
+                    onPresentSheet: onPresentSheet
                 )
             } else {
                 AppEmptyStateView(content: emptyState)

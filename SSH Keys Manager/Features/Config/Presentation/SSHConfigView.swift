@@ -2,7 +2,6 @@ import SwiftUI
 
 struct SSHConfigView: View {
     @Bindable var model: AppModel
-    @State private var activeSheet: SSHConfigSheet?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -23,7 +22,7 @@ struct SSHConfigView: View {
                     model.checkConfigHostReachability()
                 },
                 onAddHost: {
-                    activeSheet = .add
+                    model.activeConfigSheet = .add
                 },
                 isCheckingHosts: model.isCheckingConfigHosts,
                 hostStatuses: model.configHostStatuses,
@@ -38,10 +37,10 @@ struct SSHConfigView: View {
                 entry: model.selectedConfigEntry,
                 emptyState: configDetailEmptyState,
                 onEdit: { entry in
-                    activeSheet = .edit(entry)
+                    model.activeConfigSheet = .edit(entry)
                 },
                 onDelete: { entry in
-                    activeSheet = .delete(entry)
+                    model.activeConfigSheet = .delete(entry)
                 }
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -49,7 +48,14 @@ struct SSHConfigView: View {
         .task(id: model.sshDirectoryPath) {
             await model.loadConfigIfNeeded()
         }
-        .sheet(item: $activeSheet) { sheet in
+        .toolbar {
+            ToolbarItem {
+                if model.isReadOnlyModeEnabled {
+                    ReadOnlyModeStatusBadge()
+                }
+            }
+        }
+        .sheet(item: $model.activeConfigSheet) { sheet in
             switch sheet {
             case .add:
                 AddSSHConfigHostView(
@@ -124,22 +130,5 @@ struct SSHConfigView: View {
             message: "Choose a host entry to inspect its SSH config fields.",
             systemImage: "server.rack"
         )
-    }
-}
-
-private enum SSHConfigSheet: Identifiable {
-    case add
-    case edit(SSHConfigEntry)
-    case delete(SSHConfigEntry)
-
-    var id: String {
-        switch self {
-        case .add:
-            return "add"
-        case .edit(let entry):
-            return "edit:\(entry.id)"
-        case .delete(let entry):
-            return "delete:\(entry.id)"
-        }
     }
 }

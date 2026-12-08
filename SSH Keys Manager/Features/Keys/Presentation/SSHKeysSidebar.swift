@@ -10,13 +10,11 @@ struct SSHKeysSidebar: View {
     let canRevealSSHDirectory: Bool
     let onRevealDirectory: () -> Void
     let onRefresh: () -> Void
-    let onGenerateKey: (SSHKeyGenerationRequest) async throws -> Void
-    let availableKeyName: (String) async -> String?
+    let onGenerateKeyRequest: () -> Void
     @Binding var selectedList: SSHKeyListKind
     @Binding var sortOrder: SSHKeySortOrder
     @Binding var selectedKeyID: SSHKeyItem.ID?
     @Binding var searchText: String
-    @State private var activeSheet: SSHKeysSidebarSheet?
 
     var body: some View {
         AppSidebarPanel(
@@ -63,23 +61,10 @@ struct SSHKeysSidebar: View {
                     helpText: "Generate a new private and public SSH key pair",
                     isDisabled: isLoading
                 ) {
-                    activeSheet = .generateKey
+                    onGenerateKeyRequest()
                 }
             }
         )
-        .sheet(item: $activeSheet, content: sheetContent)
-    }
-
-    @ViewBuilder
-    private func sheetContent(_ sheet: SSHKeysSidebarSheet) -> some View {
-        switch sheet {
-        case .generateKey:
-            GenerateSSHKeyView(
-                sshDirectoryPath: sshDirectoryPath,
-                availableKeyName: availableKeyName,
-                onGenerate: onGenerateKey
-            )
-        }
     }
 
     private var keyCountTitle: String {
@@ -117,13 +102,5 @@ private struct SSHKeyFilterMenu: View {
                 }
             }
         )
-    }
-}
-
-private enum SSHKeysSidebarSheet: String, Identifiable {
-    case generateKey
-
-    var id: String {
-        rawValue
     }
 }

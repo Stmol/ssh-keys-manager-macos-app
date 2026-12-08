@@ -104,6 +104,9 @@ final class AppModel {
     var isCheckingConfigHosts = false
     var isChangingSSHDirectory = false
     var notification: AppNotification?
+    var activeKeySheet: SSHKeysSheet?
+    var activeConfigSheet: SSHConfigSheet?
+    var activeKeyDetailSheet: SSHKeyDetailSheet?
     var configHostStatuses: [SSHConfigEntry.ID: SSHConfigHostReachabilityStatus] = [:]
 
     var originalConfigEntries: [SSHConfigEntry]
@@ -227,5 +230,46 @@ final class AppModel {
         }
 
         return isDirectory.boolValue
+    }
+}
+
+/// Key-area sheet presented at the keys area root.
+enum SSHKeysSheet: String, Identifiable {
+    case generateKey
+
+    var id: String {
+        rawValue
+    }
+}
+
+/// Config-area sheets presented at the config area root.
+enum SSHConfigSheet: Identifiable {
+    case add
+    case edit(SSHConfigEntry)
+    case delete(SSHConfigEntry)
+
+    var id: String {
+        switch self {
+        case .add:
+            return "add"
+        case .edit(let entry):
+            return "edit:\(entry.id)"
+        case .delete(let entry):
+            return "delete:\(entry.id)"
+        }
+    }
+}
+
+/// Key-detail sheets presented at the keys area root.
+enum SSHKeyDetailSheet: String, Identifiable {
+    case editComment
+    case changePassphrase
+    case addPassphrase
+    case rename
+    case duplicate
+    case delete
+
+    var id: String {
+        rawValue
     }
 }
