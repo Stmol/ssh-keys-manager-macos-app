@@ -1,0 +1,23 @@
+# Phase 4 — Sheets & forms: labels, native fields, deliberate-delete styling
+
+Goal: every modal flow uses native form vocabulary — persistent field labels, system fields, correct confirmation styling — with the wrapper APIs unchanged from phase 1.
+
+Depends on: phase 1 (control internals).
+Design refs: [02-design-system.md](../02-design-system.md) §2, §6, §7. Audit: M1, M4, C3 (move controls), M5.
+
+## Tasks
+
+1. **Persistent field labels.** Every `AppFormTextField` call site gains a visible label: field label above the field (`.font(.headline)`-weight caption per form rows) or `LabeledContent` in form layouts; the existing string becomes the label, and the placeholder (if kept) hints format only (`text-fields.md › Best practices`: "Placeholder text vanishes on typing — also provide a separate persistent label naming the field").
+   Files: `SSHKeyNameEditorView` (Key file name), `EditSSHKeyCommentView` (Comment), `SSHKeyPassphraseViews` ×2 (current/new/confirm passphrase), `GenerateSSHKeyView` (Key file name, Comment, Passphrase, Confirm), `SSHConfigHostEditorView` (Host alias, per-property Value fields).
+2. **Deliberate-delete styling.** In `DeleteSSHKeyConfirmationView` and `DeleteSSHConfigHostView`: the delete button keeps `.keyboardShortcut(.defaultAction)` and its role for the VoiceOver trait, but drops any custom red-tinted prominence — a deliberate delete is a normal default button ("Delete" / "Delete Both"), per `alerts.md › Buttons` ("Use the destructive style … people didn't deliberately choose"). Cancel stays non-default, Esc works (verify).
+3. **Host editor rows.** `SSHConfigPropertyEditorRow`: move controls (`SSHConfigPropertyMoveControls`) get ≥20pt hit targets and a visible ≥24pt column (delete the 12pt width, SSHConfigHostEditorView.swift:382-403); remove-property icon button gets the same. Property picker + value field + identity menu come from phase-1 native internals — verify alignment at 30pt rows, no cropped chrome. Keep the nested ScrollView height band (220–320) and reorder spring, now gated by `accessibilityReduceMotion`.
+4. **Validation copy.** Keep inline errors adjacent to their fields; error text switches `.foregroundStyle(.red)` → semantic destructive/` .red` system color via a small `FormErrorText` helper so the pattern is one component (wording already follows `writing.md › Best practices`).
+5. **Sheet buttons.** Confirm every sheet: Cancel = `.cancelAction`, primary = `.glassProminent` + `.defaultAction`, spinner shows in the leading slot while performing (already true; re-verify after style swap). One prominent button per sheet (Generate/Save/Add) — "Copy Public Key" style content buttons are plain.
+6. **Generate suggestion row.** `AppInlineButton` (now `.link`) keeps its inline placement next to the warning icon; verify the orange icon is `.orange` system and the row reads correctly in dark mode.
+
+## Acceptance
+
+- [ ] Typing in any field never removes its label; VoiceOver reads "Key file name, edit text" (V3 row 9).
+- [ ] Delete confirmations: Return performs delete, Esc cancels, no red-tinted default, VoiceOver announces the button as destructive via role.
+- [ ] Move/remove controls operable at 20pt+; no clipped hover.
+- [ ] V1, V2, V3 (rows 1–5, 8–10 on all sheets), V4 clean for touched files (allow-list until phase 6: `NotificationBanner.swift` hand-mixed colors).

@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "apple-design": {
+      "commit": "f3379aca87f2c25ce934a121aefc7c1d2e8b0cdb",
+      "computedHash": "b07cb0678be61fb2943327d539d0d2549220579677f261ddce149ac5394aceee",
+      "skillPath": "SKILL.md",
+      "source": "dickwu/apple-design-skill",
+      "sourceType": "github"
+    },
+    "swiftui-liquid-glass": {
+      "commit": "05ba982bfeb0d77d3c97d4542b0ee15034d05f84",
+      "computedHash": "873b95095a16fb2acfa6dfbf0a5aa3fa24916b9bc2228829352b4c98554d8da4",
+      "skillPath": "swiftui-liquid-glass/SKILL.md",
+      "source": "Dimillian/Skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
