@@ -14,6 +14,12 @@ Design refs: [02-design-system.md](../02-design-system.md) §5 (glass), §7 (mot
 5. **Command parity sweep.** Build the parity table: every context-menu item ↔ menu bar command ↔ in-view action. Fill gaps found (e.g., Copy Fingerprint context menu needs a Keys-menu counterpart or an explicit decision that the detail view hosts it — record in PR).
 6. **Repo docs.** Refresh `assets/screenshots/*` from the new UI (keys tab, config tab, settings window, a sheet); update README feature copy: Settings via ⌘,, menu bar commands, macOS 26.0 requirement. Add a note to the Download section that macOS 26+ is required.
 7. **Release readiness.** Run V5 in full (Release build, DMG smoke, Accessibility Inspector audit on both windows, both appearances).
+8. **Deferred from phase 2 (owner decision 2026-12-08): ⌘N/⌘R area semantics.** Two agent rounds closed probes green but failed the owner's real-app review; the third round's fixes were also rejected, so the owner deferred this to after the main run. Spec (behavior is the contract):
+   - ⌘R refreshes the ACTIVE area: Keys tab → `model.loadKeys()`, Config tab → `model.loadConfig()`. Always enabled (read-only-safe).
+   - ⌘N is "New" for the ACTIVE area: Keys tab → Generate New Key sheet (ALLOWED in read-only — new file creation, `requiresWriteAccess: false`); Config tab → Add Host Entry sheet (BLOCKED in read-only — config write is `requiresWriteAccess: true`: shortcut inert, menu item disabled). Never switches tabs; sheets stay at the `AppShellView` root.
+   - Menu states live: Generate New Key… never disabled by read-only; Add Host Entry… disabled in read-only; correct in closed AND open menus after toggling read-only from the settings window (different scene).
+   - Known traps from the failed rounds: custom `CommandMenu` shortcuts don't dispatch until the menu has been opened once (hence the `KeysShortcutRouter` NSEvent local monitor); closed-menu `.disabled()` items are inert until first open (hence `ReadOnlyMenuValidation`). Any replacement must handle both.
+   - **Verification for this task: the OWNER's manual test on their own Xcode build is the gate.** Implement, push, have the owner run the exact path (fresh launch → Config tab ⌘N/⌘R → settings ⌘, read-only ON → Keys ⌘N opens Generate, Config ⌘N inert). Runtime probes are supporting evidence only; three rounds of green probes were wrong.
 
 ## Acceptance
 

@@ -14,6 +14,7 @@ Design refs: [02-design-system.md](../02-design-system.md) §2, §6, §7. Audit:
 4. **Validation copy.** Keep inline errors adjacent to their fields; error text switches `.foregroundStyle(.red)` → semantic destructive/` .red` system color via a small `FormErrorText` helper so the pattern is one component (wording already follows `writing.md › Best practices`).
 5. **Sheet buttons.** Confirm every sheet: Cancel = `.cancelAction`, primary = `.glassProminent` + `.defaultAction`, spinner shows in the leading slot while performing (already true; re-verify after style swap). One prominent button per sheet (Generate/Save/Add) — "Copy Public Key" style content buttons are plain.
 6. **Generate suggestion row.** `AppInlineButton` (now `.link`) keeps its inline placement next to the warning icon; verify the orange icon is `.orange` system and the row reads correctly in dark mode.
+7. **Read-only coherence (owner decision 2026-12-08).** Phase 3 gates the entry points to blocked mutations; sheets stay reachable through allowed flows only. Inside every sheet, a mutation blocked by read-only still surfaces the model guard toast (no double-gating of individual fields); no sheet may dead-end: Cancel/Esc always works, and a mutation rejected by the guard leaves the sheet state intact for the user to cancel. Verify after phase 3's gating: no blocked-mutation sheet is reachable without a disabled entry point, and the Generate sheet (allowed in read-only) works fully — generate, refresh, select.
 
 ## Acceptance
 
