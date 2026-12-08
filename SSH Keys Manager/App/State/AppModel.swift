@@ -9,6 +9,10 @@ extension Notification.Name {
 @Observable
 final class AppModel {
     var selectedTab: AppTab = .keys
+    /// Shared sidebar collapse state for both area split views (owner
+    /// decision 2026-12-09, review round 3): one source of truth so the
+    /// sidebar is collapsed or shown identically on both tabs.
+    var isSidebarShown = true
     var selectedKeyID: SSHKeyItem.ID?
     var selectedConfigEntryID: SSHConfigEntry.ID?
     var sshDirectoryPath: String
