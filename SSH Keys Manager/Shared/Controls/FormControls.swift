@@ -3,6 +3,7 @@ import SwiftUI
 
 enum AppFormControlMetrics {
     static let height: CGFloat = 30
+    static let labelSpacing: CGFloat = 6
 }
 
 struct AppFormMenuItem<SelectionValue: Hashable>: Identifiable {
@@ -172,29 +173,59 @@ struct AppFormPlainIconButton: View {
 struct AppFormTextField: View {
     enum InputMode {
         case text
+/// Persistent caption label naming a form field (phase 4, audit M1).
+/// Placeholder text vanishes on typing, so every field also carries a visible
+/// label naming it.
+struct AppFormFieldLabel: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+    }
+}
+
         case secure
     }
 
-    private let placeholder: String
+    private let label: String
+    private let placeholder: String?
+    private let showsLabel: Bool
     private let inputMode: InputMode
     @Binding private var text: String
 
-    init(_ placeholder: String, text: Binding<String>, inputMode: InputMode = .text) {
+    init(
+        _ label: String,
+        placeholder: String? = nil,
+        text: Binding<String>,
+        inputMode: InputMode = .text,
+        showsLabel: Bool = true
+    ) {
+        self.label = label
         self.placeholder = placeholder
         self.inputMode = inputMode
         self._text = text
     }
+        self.showsLabel = showsLabel
 
     var body: some View {
-        inputField
+        VStack(alignment: .leading, spacing: AppFormControlMetrics.labelSpacing) {
+            if showsLabel {
+                AppFormFieldLabel(title: label)
+            }
+
+            inputField
+        }
     }
 
     @ViewBuilder private var inputField: some View {
         switch inputMode {
         case .text:
-            TextField(placeholder, text: $text)
+            TextField(placeholder ?? "", text: $text)
+                .accessibilityLabel(label)
         case .secure:
-            SecureField(placeholder, text: $text)
+            SecureField(placeholder ?? "", text: $text)
+                .accessibilityLabel(label)
         }
     }
 }
