@@ -44,7 +44,8 @@ struct AppFormMenuPicker<SelectionValue: Hashable>: View {
         .pickerStyle(.menu)
         .buttonStyle(.borderless)
         .labelsHidden()
-        .padding(.horizontal, 8)
+        .padding(.leading, 11)
+        .padding(.trailing, 8)
         .padding(.vertical, 4)
         .background {
             if isHovered {
