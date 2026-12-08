@@ -43,6 +43,7 @@ struct AppFormMenuPicker<SelectionValue: Hashable>: View {
                 .lineLimit(1)
                 .frame(width: width, alignment: .leading)
         }
+        .buttonStyle(.borderless)
         .help(help ?? "")
     }
 
