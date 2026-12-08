@@ -18,7 +18,20 @@ struct AppFormMenuPicker<SelectionValue: Hashable>: View {
     @Binding var selection: SelectionValue
 
     let items: [AppFormMenuItem<SelectionValue>]
+    var width: CGFloat?
     var help: String?
+
+    init(
+        selection: Binding<SelectionValue>,
+        items: [AppFormMenuItem<SelectionValue>],
+        width: CGFloat? = nil,
+        help: String? = nil
+    ) {
+        _selection = selection
+        self.items = items
+        self.width = width
+        self.help = help
+    }
 
     var body: some View {
         Menu {
@@ -27,7 +40,8 @@ struct AppFormMenuPicker<SelectionValue: Hashable>: View {
             }
         } label: {
             Text(selectedTitle)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .lineLimit(1)
+                .frame(width: width, alignment: .leading)
         }
         .help(help ?? "")
     }

@@ -407,7 +407,7 @@ private struct SSHConfigPropertyEditorRow: View {
                     items: propertyMenuItems,
                     help: "Select SSH config property"
                 )
-                .frame(width: propertyPickerWidth)
+                .frame(width: propertyPickerWidth, alignment: .leading)
             }
             .frame(height: AppFormControlMetrics.height, alignment: .center)
 
