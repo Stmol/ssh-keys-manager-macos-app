@@ -2,9 +2,17 @@ import SwiftUI
 
 struct SSHConfigView: View {
     @Bindable var model: AppModel
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+
+    /// Hidden lists have nothing to control: the sidebar actions render only
+    /// while the sidebar column is shown; the primary action stays reachable
+    /// in the toolbar in both states (owner decision 2026-12-09, round 2).
+    private var isSidebarShown: Bool {
+        columnVisibility != .detailOnly
+    }
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columnVisibility) {
             SSHConfigSidebar(
                 entries: model.displayedConfigEntries,
                 sshDirectoryPath: model.sshDirectoryPath,
@@ -15,54 +23,51 @@ struct SSHConfigView: View {
                     model.revealConfigInFinder()
                 },
                 hostStatuses: model.configHostStatuses,
+                searchText: $model.configSearchText,
                 rowActions: configRowActions,
                 selectedEntryID: $model.selectedConfigEntryID
             )
             .navigationSplitViewColumnWidth(min: 200, ideal: 320, max: 480)
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    SortOrderMenu(
-                        sortOrder: $model.configSortOrder,
-                        help: "Sort SSH config hosts",
-                        accessibilityLabel: "Sort SSH config hosts"
-                    )
-                }
-
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        model.loadConfig()
-                    } label: {
-                        Label("Refresh Config", systemImage: "arrow.clockwise")
-                    }
-                    .disabled(model.isLoadingConfig)
-                    .help("Refresh SSH config from disk")
-                }
-
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        model.checkConfigHostReachability()
-                    } label: {
-                        Label(
-                            "Check SSH host reachability",
-                            systemImage: "dot.radiowaves.left.and.right"
+                if isSidebarShown {
+                    ToolbarItem(placement: .primaryAction) {
+                        SortOrderMenu(
+                            sortOrder: $model.configSortOrder,
+                            help: "Sort SSH config hosts",
+                            accessibilityLabel: "Sort SSH config hosts"
                         )
                     }
-                    .disabled(model.isCheckingConfigHosts)
-                    .help(
-                        model.isCheckingConfigHosts
-                            ? "Checking SSH host reachability"
-                            : "Check SSH host reachability"
-                    )
-                }
 
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        model.activeConfigSheet = .add
-                    } label: {
-                        Label("Add Host Entry", systemImage: "plus")
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            model.loadConfig()
+                        } label: {
+                            Label("Refresh Config", systemImage: "arrow.clockwise")
+                        }
+                        .disabled(model.isLoadingConfig)
+                        .help("Refresh SSH config from disk")
                     }
-                    .disabled(model.isConfigFileMissing || model.isReadOnlyModeEnabled)
-                    .help(addHostHelp)
+
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            model.checkConfigHostReachability()
+                        } label: {
+                            Label(
+                                "Check SSH host reachability",
+                                systemImage: "dot.radiowaves.left.and.right"
+                            )
+                        }
+                        .disabled(model.isCheckingConfigHosts)
+                        .help(
+                            model.isCheckingConfigHosts
+                                ? "Checking SSH host reachability"
+                                : "Check SSH host reachability"
+                        )
+                    }
+
+                    ToolbarItem(placement: .primaryAction) {
+                        addHostEntryButton
+                    }
                 }
             }
         } detail: {
@@ -78,14 +83,31 @@ struct SSHConfigView: View {
                 }
             )
         }
-        .searchable(
-            text: $model.configSearchText,
-            placement: .toolbar,
-            prompt: "Search hosts"
-        )
+        .toolbar {
+            if !isSidebarShown {
+                ToolbarItem(placement: .navigation) {
+                    addHostEntryButton
+                }
+            }
+        }
         .task(id: model.sshDirectoryPath) {
             await model.loadConfigIfNeeded()
         }
+    }
+
+    /// Primary action of the config area. Attached to the sidebar column while
+    /// it is shown (leading cluster above the list); attached to the split
+    /// view at the leading edge when the sidebar is collapsed, so it is the
+    /// one action that survives collapsing (owner decision 2026-12-09).
+    /// Stays disabled — never hidden — in read-only mode.
+    private var addHostEntryButton: some View {
+        Button {
+            model.activeConfigSheet = .add
+        } label: {
+            Label("Add Host Entry", systemImage: "plus")
+        }
+        .disabled(model.isConfigFileMissing || model.isReadOnlyModeEnabled)
+        .help(addHostHelp)
     }
 
     private var addHostHelp: String {

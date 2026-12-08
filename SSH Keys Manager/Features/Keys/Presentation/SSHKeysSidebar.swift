@@ -7,6 +7,7 @@ struct SSHKeysSidebar: View {
     let errorMessage: String?
     let canRevealSSHDirectory: Bool
     let onRevealDirectory: () -> Void
+    @Binding var searchText: String
     let rowActions: SSHKeyRowActions
     @Binding var selectedKeyID: SSHKeyItem.ID?
 
@@ -34,6 +35,12 @@ struct SSHKeysSidebar: View {
                 rowActions: rowActions,
                 selectedKeyID: $selectedKeyID
             )
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                SidebarSearchField(text: $searchText, placeholder: "Search keys")
+                    .padding(.horizontal, 12)
+                    .padding(.top, 8)
+                    .padding(.bottom, 10)
+            }
         }
     }
 
