@@ -35,18 +35,22 @@ struct DeleteSSHKeyConfirmationView: View {
             }
 
             if let errorMessage = deleteController.errorMessage {
-                Text(errorMessage)
-                    .appSheetSupportingText()
-                    .foregroundStyle(.red)
+                FormErrorText(message: errorMessage)
             }
 
             HStack {
+                if deleteController.isPerforming {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+
                 Spacer()
 
                 AppButton("Cancel", action: dismiss.callAsFunction)
+                    .keyboardShortcut(.cancelAction)
                     .disabled(deleteController.isPerforming)
 
-                AppButton(deleteActionTitle, tone: .destructive, action: delete)
+                AppButton(deleteActionTitle, tone: .destructive, deliberate: true, action: delete)
                     .keyboardShortcut(.defaultAction)
                     .disabled(deleteController.isPerforming)
             }

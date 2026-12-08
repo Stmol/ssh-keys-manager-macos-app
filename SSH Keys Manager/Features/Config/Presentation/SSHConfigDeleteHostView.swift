@@ -20,9 +20,7 @@ struct DeleteSSHConfigHostView: View {
                 .foregroundStyle(.secondary)
 
             if let errorMessage = deleteController.errorMessage {
-                Text(errorMessage)
-                    .appSheetSupportingText()
-                    .foregroundStyle(.red)
+                FormErrorText(message: errorMessage)
             }
 
             HStack {
@@ -34,9 +32,10 @@ struct DeleteSSHConfigHostView: View {
                 Spacer()
 
                 AppButton("Cancel", action: dismiss.callAsFunction)
+                    .keyboardShortcut(.cancelAction)
                     .disabled(deleteController.isPerforming)
 
-                AppButton("Delete Entry", systemImage: "trash", tone: .destructive, action: delete)
+                AppButton("Delete Entry", systemImage: "trash", tone: .destructive, deliberate: true, action: delete)
                     .keyboardShortcut(.defaultAction)
                     .disabled(deleteController.isPerforming)
             }
