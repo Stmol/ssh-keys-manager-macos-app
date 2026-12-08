@@ -24,8 +24,13 @@ enum AppTab: String, CaseIterable, Identifiable {
         }
     }
 
-    var accessibilityLabel: String {
-        "\(title) tab"
+    var windowTitle: String {
+        switch self {
+        case .keys:
+            "SSH Keys"
+        case .config:
+            "SSH Config"
+        }
     }
 
     var keyboardShortcut: KeyEquivalent {

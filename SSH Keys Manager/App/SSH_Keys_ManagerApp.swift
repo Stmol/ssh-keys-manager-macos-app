@@ -10,6 +10,7 @@ import SwiftUI
 struct SSH_Keys_ManagerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel()
+    @FocusedBinding(\.appReadOnlyMode) private var isReadOnlyMode
 
     var body: some Scene {
         WindowGroup {
@@ -21,12 +22,23 @@ struct SSH_Keys_ManagerApp: App {
         .defaultSize(width: 960, height: 660)
         .commands {
             SettingsCommands()
+            NewWindowCommands()
+            KeysMenuCommands(model: model, isReadOnlyModeEnabled: isReadOnlyMode ?? false)
+            ConfigMenuCommands(model: model, isReadOnlyModeEnabled: isReadOnlyMode ?? false)
+            TabCommands(model: model)
         }
 
         Window(SettingsView.windowTitle, id: "settings") {
             SettingsView(model: model)
         }
     }
+}
+
+/// Read-only flag of the focused main window, published by AppShellView so the
+/// App body (and with it the menu commands) re-evaluates when it changes;
+/// Commands do not observe model state on their own.
+extension FocusedValues {
+    @Entry var appReadOnlyMode: Binding<Bool>? = nil
 }
 
 /// The SwiftUI Settings scene creates a fixed-size window whose style mask the
@@ -43,6 +55,91 @@ private struct SettingsCommands: Commands {
                 openWindow(id: "settings")
             }
             .keyboardShortcut(",", modifiers: .command)
+        }
+    }
+}
+
+/// The system File > New Window item owns ⌘N by default; this phase assigns
+/// ⌘N to Keys > Generate New Key…, so the File menu item is re-created here
+/// without a shortcut, keeping the command in the menu.
+private struct NewWindowCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {
+            Button("New Window") {
+                openWindow(id: "AppWindow")
+            }
+        }
+    }
+}
+
+/// Keys app menu: the SSH keys area's commands. The read-only flag arrives
+/// from the App's focused binding; SwiftUI refreshes menu item state when a
+/// menu opens, so the gating is evaluated fresh at the moment of use.
+private struct KeysMenuCommands: Commands {
+    let model: AppModel
+    let isReadOnlyModeEnabled: Bool
+
+    var body: some Commands {
+        CommandMenu("Keys") {
+            Button("Generate New Key…") {
+                model.selectedTab = .keys
+                model.activeKeySheet = .generateKey
+            }
+            .keyboardShortcut("n", modifiers: .command)
+            .disabled(isReadOnlyModeEnabled)
+
+            Button("Refresh Keys") {
+                model.loadKeys()
+            }
+            .keyboardShortcut("r", modifiers: .command)
+
+            Button("Reveal SSH Directory") {
+                model.revealSSHDirectoryInFinder()
+            }
+            .keyboardShortcut("r", modifiers: [.command, .shift])
+        }
+    }
+}
+
+/// Config app menu: the SSH config area's commands.
+private struct ConfigMenuCommands: Commands {
+    let model: AppModel
+    let isReadOnlyModeEnabled: Bool
+
+    var body: some Commands {
+        CommandMenu("Config") {
+            Button("Add Host Entry…") {
+                model.selectedTab = .config
+                model.activeConfigSheet = .add
+            }
+            .disabled(isReadOnlyModeEnabled)
+
+            Button("Refresh Config") {
+                model.loadConfig()
+            }
+
+            Button("Check Host Reachability") {
+                model.checkConfigHostReachability()
+            }
+        }
+    }
+}
+
+/// Numbered window-area commands in the View menu (system Show Toolbar and
+/// tab bar items stay untouched above them).
+private struct TabCommands: Commands {
+    let model: AppModel
+
+    var body: some Commands {
+        CommandGroup(after: .toolbar) {
+            ForEach(AppTab.allCases) { tab in
+                Button("Show \(tab.title)") {
+                    model.selectedTab = tab
+                }
+                .keyboardShortcut(tab.keyboardShortcut, modifiers: .command)
+            }
         }
     }
 }
