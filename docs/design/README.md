@@ -45,7 +45,7 @@ Task: refresh the app's pre-Liquid Glass UI to Apple's current design language a
 | 2 App shell | not started | — |
 | 3 Lists & sidebars | not started | — |
 | 4 Sheets & forms | not started | — |
-| 5 Settings window | not started | — |
+| 5 Settings window | merged | [#12](https://github.com/Stmol/ssh-keys-manager-macos-app/pull/12) |
 | 6 Polish & release | not started | — |
 
 Update this table when a phase PR merges.
