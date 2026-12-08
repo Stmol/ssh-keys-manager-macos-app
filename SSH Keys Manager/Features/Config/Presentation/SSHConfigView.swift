@@ -33,26 +33,36 @@ struct SSHConfigView: View {
             .toolbar {
                 // Unified order across both areas (owner decision round 3):
                 // [refresh] [sort] [area-specific: reachability] [add/primary].
-                if model.isSidebarShown {
-                    ToolbarItem(placement: .primaryAction) {
+                // The items stay installed in both collapse states and only
+                // their content empties while the sidebar is hidden —
+                // reinstalling the item hierarchy mid-animation was the
+                // expand-transition hitch (owner round 4, profiled).
+                ToolbarItem(placement: .primaryAction) {
+                    if model.isSidebarShown {
                         Button {
                             model.loadConfig()
                         } label: {
                             Label("Refresh Config", systemImage: "arrow.clockwise")
                         }
+                        .font(.body.weight(.medium))
                         .disabled(model.isLoadingConfig)
                         .help("Refresh SSH config from disk")
                     }
+                }
 
-                    ToolbarItem(placement: .primaryAction) {
+                ToolbarItem(placement: .primaryAction) {
+                    if model.isSidebarShown {
                         SortOrderMenu(
                             sortOrder: $model.configSortOrder,
                             help: "Sort SSH config hosts",
                             accessibilityLabel: "Sort SSH config hosts"
                         )
+                        .font(.body.weight(.medium))
                     }
+                }
 
-                    ToolbarItem(placement: .primaryAction) {
+                ToolbarItem(placement: .primaryAction) {
+                    if model.isSidebarShown {
                         Button {
                             model.checkConfigHostReachability()
                         } label: {
@@ -61,6 +71,7 @@ struct SSHConfigView: View {
                                 systemImage: "dot.radiowaves.left.and.right"
                             )
                         }
+                        .font(.body.weight(.medium))
                         .disabled(model.isCheckingConfigHosts)
                         .help(
                             model.isCheckingConfigHosts
@@ -68,8 +79,10 @@ struct SSHConfigView: View {
                                 : "Check SSH host reachability"
                         )
                     }
+                }
 
-                    ToolbarItem(placement: .primaryAction) {
+                ToolbarItem(placement: .primaryAction) {
+                    if model.isSidebarShown {
                         addHostEntryButton
                     }
                 }
@@ -88,8 +101,8 @@ struct SSHConfigView: View {
             )
         }
         .toolbar {
-            if !model.isSidebarShown {
-                ToolbarItem(placement: .navigation) {
+            ToolbarItem(placement: .navigation) {
+                if !model.isSidebarShown {
                     addHostEntryButton
                 }
             }
@@ -104,12 +117,14 @@ struct SSHConfigView: View {
     /// view at the leading edge when the sidebar is collapsed, so it is the
     /// one action that survives collapsing (owner decision 2026-12-09).
     /// Stays disabled — never hidden — in read-only mode.
+    /// One symbol weight (medium) across every toolbar action (round 4).
     private var addHostEntryButton: some View {
         Button {
             model.activeConfigSheet = .add
         } label: {
             Label("Add Host Entry", systemImage: "plus")
         }
+        .font(.body.weight(.medium))
         .disabled(model.isConfigFileMissing || model.isReadOnlyModeEnabled)
         .help(addHostHelp)
     }

@@ -57,13 +57,14 @@ private struct AppSheetSupportingTextModifier: ViewModifier {
     }
 }
 
-/// Pinned sidebar search field (owner decision 2026-12-09, review rounds 2–3),
+/// Pinned sidebar search field (owner decision 2026-12-09, review rounds 2–4),
 /// replacing `.searchable` and its trailing toolbar button. Matches the system
 /// search field anatomy — leading Search icon, placeholder text, Clear button
-/// — in a capsule with a light neutral system fill: the icon and placeholder
-/// keep the standard secondary/placeholder label colors and there is no
-/// added circle or heavy fill (round 3; HIG color: use dynamic system colors
-/// as intended, never a label color as a background). Live filtering, system
+/// — in a capsule filled with the opaque system control-surface color
+/// (round 4: an opaque semantic fill renders pixel-identical in both areas
+/// regardless of the material sampled beneath; a translucent fill could
+/// composite differently per area). The icon and placeholder keep the
+/// standard secondary/placeholder label colors. Live filtering, system
 /// focus ring; hides together with the sidebar when the column collapses.
 struct SidebarSearchField: View {
     @Binding var text: String
@@ -94,7 +95,7 @@ struct SidebarSearchField: View {
         .padding(.leading, 10)
         .padding(.trailing, 10)
         .padding(.vertical, 8)
-        .background(Capsule().fill(.quaternary))
+        .background(Capsule().fill(Color(nsColor: .controlBackgroundColor)))
     }
 }
 

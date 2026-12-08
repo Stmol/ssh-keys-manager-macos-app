@@ -32,34 +32,47 @@ struct SSHKeysView: View {
             .toolbar {
                 // Unified order across both areas (owner decision round 3):
                 // [refresh] [sort] [area-specific: filter] [add/primary].
-                if model.isSidebarShown {
-                    ToolbarItem(placement: .primaryAction) {
+                // The items stay installed in both collapse states and only
+                // their content empties while the sidebar is hidden —
+                // reinstalling the item hierarchy mid-animation was the
+                // expand-transition hitch (owner round 4, profiled).
+                ToolbarItem(placement: .primaryAction) {
+                    if model.isSidebarShown {
                         Button {
                             model.loadKeys()
                         } label: {
                             Label("Refresh Keys", systemImage: "arrow.clockwise")
                         }
+                        .font(.body.weight(.medium))
                         .disabled(model.isLoadingKeys)
                         .help("Refresh SSH keys from the selected directory")
                     }
+                }
 
-                    ToolbarItem(placement: .primaryAction) {
+                ToolbarItem(placement: .primaryAction) {
+                    if model.isSidebarShown {
                         SortOrderMenu(
                             sortOrder: $model.keySortOrder,
                             help: "Sort SSH keys",
                             accessibilityLabel: "Sort SSH keys"
                         )
+                        .font(.body.weight(.medium))
                     }
+                }
 
-                    ToolbarItem(placement: .primaryAction) {
+                ToolbarItem(placement: .primaryAction) {
+                    if model.isSidebarShown {
                         SSHKeyFilterMenu(
                             selectedList: $model.selectedKeyList,
                             completePairCount: model.keys.count,
                             otherKeyCount: model.otherKeys.count
                         )
+                        .font(.body.weight(.medium))
                     }
+                }
 
-                    ToolbarItem(placement: .primaryAction) {
+                ToolbarItem(placement: .primaryAction) {
+                    if model.isSidebarShown {
                         generateKeyButton
                     }
                 }
@@ -105,8 +118,8 @@ struct SSHKeysView: View {
             )
         }
         .toolbar {
-            if !model.isSidebarShown {
-                ToolbarItem(placement: .navigation) {
+            ToolbarItem(placement: .navigation) {
+                if !model.isSidebarShown {
                     generateKeyButton
                 }
             }
@@ -120,12 +133,14 @@ struct SSHKeysView: View {
     /// it is shown (leading cluster above the list); attached to the split
     /// view at the leading edge when the sidebar is collapsed, so it is the
     /// one action that survives collapsing (owner decision 2026-12-09).
+    /// One symbol weight (medium) across every toolbar action (round 4).
     private var generateKeyButton: some View {
         Button {
             model.activeKeySheet = .generateKey
         } label: {
             Label("Generate New Key", systemImage: "plus")
         }
+        .font(.body.weight(.medium))
         .disabled(model.isLoadingKeys)
         .help("Generate a new private and public SSH key pair")
     }
