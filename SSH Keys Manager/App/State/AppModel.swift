@@ -9,33 +9,21 @@ extension Notification.Name {
 @Observable
 final class AppModel {
     var selectedTab: AppTab = .keys
-    /// Shared sidebar collapse state for both area split views (owner
-    /// decision 2026-12-09, review round 3): one source of truth so the
-    /// sidebar is collapsed or shown identically on both tabs. Drives the
-    /// split-view column visibility immediately; the toolbar item content
-    /// follows the deferred `isSidebarToolbarContentShown` phase.
-    var isSidebarShown = true {
-        didSet {
-            guard isSidebarShown != oldValue else { return }
-            sidebarContentPhaseTask?.cancel()
-            sidebarContentPhaseTask = Task {
-                try? await Task.sleep(for: .milliseconds(400))
-                guard !Task.isCancelled else { return }
-                isSidebarToolbarContentShown = isSidebarShown
-            }
-        }
-    }
-    /// Deferred mirror of `isSidebarShown` for the six visibility-conditional
-    /// toolbar sites (owner decision 2026-12-09, review round 5, hunt
-    /// findings): the toolbar item content flips only after the column
-    /// animation has finished, so AppKit never tears down and re-creates the
-    /// sidebar toolbar section's item viewers mid-animation. The ~400 ms
-    /// delay sits past the measured ~354 ms animation end; cancel-and-replace
-    /// coalesces rapid toggles to the final state.
-    var isSidebarToolbarContentShown = true
-    /// Pending deferred-phase transition; cancelled and replaced on every
-    /// toggle so only the newest phase write lands.
-    @ObservationIgnored private var sidebarContentPhaseTask: Task<Void, Never>?
+    /// Width of the keys sidebar column, observed from the sidebar content
+    /// (owner decision 2026-12-09, round 6: the sidebar is a non-collapsible
+    /// content column). Drives the width-responsive toolbar: wide columns
+    /// show the separate action buttons, narrow ones collapse the secondary
+    /// actions into the "..." pull-down.
+    var keysSidebarWidth: CGFloat = 320
+    /// Width of the config sidebar column (same role as `keysSidebarWidth`).
+    var configSidebarWidth: CGFloat = 320
+    /// Column width below which the full action set no longer fits above the
+    /// sidebar and the toolbar switches to the Mail-style "..." pull-down
+    /// (owner decision, round 6). Both areas share it: the button sets are
+    /// identical in size and order.
+    static let sidebarToolbarWideMinimumWidth: CGFloat = 280
+    static let sidebarMinColumnWidth: CGFloat = 200
+    static let sidebarMaxColumnWidth: CGFloat = 480
     var selectedKeyID: SSHKeyItem.ID?
     var selectedConfigEntryID: SSHConfigEntry.ID?
     var sshDirectoryPath: String

@@ -3,18 +3,17 @@ import SwiftUI
 struct SSHConfigView: View {
     @Bindable var model: AppModel
 
-    /// Shared sidebar visibility (owner decision 2026-12-09, round 3): one
-    /// model-owned source of truth drives both area split views, so the
-    /// sidebar collapses and restores in sync across tabs.
-    private var sidebarVisibility: Binding<NavigationSplitViewVisibility> {
-        Binding(
-            get: { model.isSidebarShown ? .all : .detailOnly },
-            set: { model.isSidebarShown = $0 != .detailOnly }
-        )
+    /// Width-responsive toolbar (owner decision 2026-12-09, round 6): the
+    /// sidebar is a non-collapsible content column. While it is wide enough
+    /// the area actions render as separate buttons [refresh][sort][ping]
+    /// with the primary last; when they no longer fit, the secondary actions
+    /// collapse into the "..." pull-down and the primary leads.
+    private var showsSeparateActions: Bool {
+        model.configSidebarWidth >= AppModel.sidebarToolbarWideMinimumWidth
     }
 
     var body: some View {
-        NavigationSplitView(columnVisibility: sidebarVisibility) {
+        NavigationSplitView {
             SSHConfigSidebar(
                 entries: model.displayedConfigEntries,
                 sshDirectoryPath: model.sshDirectoryPath,
@@ -29,17 +28,37 @@ struct SSHConfigView: View {
                 rowActions: configRowActions,
                 selectedEntryID: $model.selectedConfigEntryID
             )
-            .navigationSplitViewColumnWidth(min: 200, ideal: 320, max: 480)
+            .navigationSplitViewColumnWidth(min: AppModel.sidebarMinColumnWidth, ideal: 320, max: AppModel.sidebarMaxColumnWidth)
+            // Content column, not a navigation sidebar (owner decision
+            // round 6): no collapse path exists. The default sidebar toggle
+            // is removed; the divider only resizes within [min, max].
+            .toolbar(removing: .sidebarToggle)
+            .background(
+                GeometryReader { geo in
+                    // A background reader, not onGeometryChange on the
+                    // sidebar content: the latter stops divider dragging
+                    // (measured on this bridge).
+                    Color.clear
+                        .onAppear { model.configSidebarWidth = geo.size.width }
+                        .onChange(of: geo.size.width) { _, newValue in
+                            model.configSidebarWidth = newValue
+                        }
+                }
+            )
             .toolbar {
-                // Unified order across both areas (owner decision round 3):
-                // [refresh] [sort] [area-specific: reachability] [add/primary].
-                // The items stay installed in both collapse states and only
-                // their content empties (owner round 4). The emptiness
-                // follows the DEFERRED toolbar-content phase so AppKit never
-                // rebuilds the section's item viewers inside the column
-                // animation (owner round 5, hunt findings).
+                // Wide: [refresh][sort][reachability][primary]. Narrow:
+                // [primary][...]. The items stay installed in both width
+                // modes and only their content swaps (owner round 4), so the
+                // mode change during a divider drag never rebuilds the item
+                // viewer hierarchy.
                 ToolbarItem(placement: .primaryAction) {
-                    if model.isSidebarToolbarContentShown {
+                    if !showsSeparateActions {
+                        addHostEntryButton
+                    }
+                }
+
+                ToolbarItem(placement: .primaryAction) {
+                    if showsSeparateActions {
                         Button {
                             model.loadConfig()
                         } label: {
@@ -52,7 +71,7 @@ struct SSHConfigView: View {
                 }
 
                 ToolbarItem(placement: .primaryAction) {
-                    if model.isSidebarToolbarContentShown {
+                    if showsSeparateActions {
                         SortOrderMenu(
                             sortOrder: $model.configSortOrder,
                             help: "Sort SSH config hosts",
@@ -63,7 +82,7 @@ struct SSHConfigView: View {
                 }
 
                 ToolbarItem(placement: .primaryAction) {
-                    if model.isSidebarToolbarContentShown {
+                    if showsSeparateActions {
                         Button {
                             model.checkConfigHostReachability()
                         } label: {
@@ -83,7 +102,43 @@ struct SSHConfigView: View {
                 }
 
                 ToolbarItem(placement: .primaryAction) {
-                    if model.isSidebarToolbarContentShown {
+                    if !showsSeparateActions {
+                        Menu {
+                            Button {
+                                model.loadConfig()
+                            } label: {
+                                Label("Refresh Config", systemImage: "arrow.clockwise")
+                            }
+                            .disabled(model.isLoadingConfig)
+
+                            SortOrderMenu(
+                                sortOrder: $model.configSortOrder,
+                                help: "Sort SSH config hosts",
+                                accessibilityLabel: "Sort SSH config hosts",
+                                showsIconOnlyLabel: false
+                            )
+
+                            Button {
+                                model.checkConfigHostReachability()
+                            } label: {
+                                Label(
+                                    "Check SSH host reachability",
+                                    systemImage: "dot.radiowaves.left.and.right"
+                                )
+                            }
+                            .disabled(model.isCheckingConfigHosts)
+                        } label: {
+                            Label("More Actions", systemImage: "ellipsis")
+                                .labelStyle(.iconOnly)
+                        }
+                        .menuIndicator(.hidden)
+                        .font(.body.weight(.medium))
+                        .help("Refresh, sort, and check SSH host reachability")
+                    }
+                }
+
+                ToolbarItem(placement: .primaryAction) {
+                    if showsSeparateActions {
                         addHostEntryButton
                     }
                 }
@@ -101,26 +156,15 @@ struct SSHConfigView: View {
                 }
             )
         }
-        .toolbar {
-            // The primary action survives collapsing (owner round 2). Its
-            // visibility follows the same deferred phase as the sidebar-
-            // column items, so it stays on screen through the column
-            // animation instead of swapping at the press (owner round 5).
-            ToolbarItem(placement: .navigation) {
-                if !model.isSidebarToolbarContentShown {
-                    addHostEntryButton
-                }
-            }
-        }
         .task(id: model.sshDirectoryPath) {
             await model.loadConfigIfNeeded()
         }
     }
 
-    /// Primary action of the config area. Attached to the sidebar column while
-    /// it is shown (leading cluster above the list); attached to the split
-    /// view at the leading edge when the sidebar is collapsed, so it is the
-    /// one action that survives collapsing (owner decision 2026-12-09).
+    /// Primary action of the config area, visible at every column width
+    /// above the sidebar (owner decision round 6): last in the wide cluster
+    /// [refresh][sort][reachability][primary], first in the narrow cluster
+    /// [primary][...].
     /// Stays disabled — never hidden — in read-only mode.
     /// One symbol weight (medium) across every toolbar action (round 4).
     private var addHostEntryButton: some View {

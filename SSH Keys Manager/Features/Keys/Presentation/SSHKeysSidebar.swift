@@ -56,16 +56,23 @@ struct SSHKeyFilterMenu: View {
     @Binding var selectedList: SSHKeyListKind
     let completePairCount: Int
     let otherKeyCount: Int
+    /// `false` renders a text label for use as a submenu inside the
+    /// narrow-column "..." pull-down (owner decision, round 6).
+    var showsIconOnlyLabel = true
 
     var body: some View {
         Menu {
             Toggle("Pairs (\(completePairCount))", isOn: listBinding(.completePairs))
             Toggle("Other (\(otherKeyCount))", isOn: listBinding(.otherKeys))
         } label: {
-            Label("Filter SSH keys", systemImage: "line.3.horizontal.decrease.circle")
-                .labelStyle(.iconOnly)
+            if showsIconOnlyLabel {
+                Label("Filter SSH keys", systemImage: "line.3.horizontal.decrease.circle")
+                    .labelStyle(.iconOnly)
+            } else {
+                Label("Filter SSH keys", systemImage: "line.3.horizontal.decrease.circle")
+            }
         }
-        .menuIndicator(.hidden)
+        .menuIndicator(showsIconOnlyLabel ? .hidden : .automatic)
         .help("Filter SSH keys")
     }
 

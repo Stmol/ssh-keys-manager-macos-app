@@ -3,18 +3,23 @@ import SwiftUI
 struct SSHKeysView: View {
     @Bindable var model: AppModel
 
-    /// Shared sidebar visibility (owner decision 2026-12-09, round 3): one
-    /// model-owned source of truth drives both area split views, so the
-    /// sidebar collapses and restores in sync across tabs.
-    private var sidebarVisibility: Binding<NavigationSplitViewVisibility> {
-        Binding(
-            get: { model.isSidebarShown ? .all : .detailOnly },
-            set: { model.isSidebarShown = $0 != .detailOnly }
-        )
+    /// Width-responsive toolbar (owner decision 2026-12-09, round 6): the
+    /// sidebar is a non-collapsible content column. While it is wide enough
+    /// the area actions render as separate buttons [refresh][sort][filter]
+    /// with the primary last; when they no longer fit, the secondary actions
+    /// collapse into the "..." pull-down and the primary leads.
+    private var showsSeparateActions: Bool {
+        model.keysSidebarWidth >= AppModel.sidebarToolbarWideMinimumWidth
+    }
+
+    /// Enforced full visibility (owner decision round 6): the binding ignores
+    /// every write, so even a programmatic collapse request cannot change it.
+    private var enforcedVisibility: Binding<NavigationSplitViewVisibility> {
+        Binding(get: { .all }, set: { _ in })
     }
 
     var body: some View {
-        NavigationSplitView(columnVisibility: sidebarVisibility) {
+        NavigationSplitView(columnVisibility: enforcedVisibility) {
             SSHKeysSidebar(
                 keys: model.displayedKeys,
                 sshDirectoryPath: model.sshDirectoryPath,
@@ -28,17 +33,34 @@ struct SSHKeysView: View {
                 rowActions: keyRowActions,
                 selectedKeyID: $model.selectedKeyID
             )
-            .navigationSplitViewColumnWidth(min: 200, ideal: 320, max: 480)
+            .navigationSplitViewColumnWidth(min: AppModel.sidebarMinColumnWidth, ideal: 320, max: AppModel.sidebarMaxColumnWidth)
+            .toolbar(removing: .sidebarToggle)
+            .background(
+                GeometryReader { geo in
+                    // A background reader, not onGeometryChange on the
+                    // sidebar content: the latter stops divider dragging
+                    // (measured on this bridge).
+                    Color.clear
+                        .onAppear { model.keysSidebarWidth = geo.size.width }
+                        .onChange(of: geo.size.width) { _, newValue in
+                            model.keysSidebarWidth = newValue
+                        }
+                }
+            )
             .toolbar {
-                // Unified order across both areas (owner decision round 3):
-                // [refresh] [sort] [area-specific: filter] [add/primary].
-                // The items stay installed in both collapse states and only
-                // their content empties (owner round 4). The emptiness
-                // follows the DEFERRED toolbar-content phase so AppKit never
-                // rebuilds the section's item viewers inside the column
-                // animation (owner round 5, hunt findings).
+                // Wide: [refresh][sort][filter][primary]. Narrow:
+                // [primary][...]. The items stay installed in both width
+                // modes and only their content swaps (owner round 4), so the
+                // mode change during a divider drag never rebuilds the item
+                // viewer hierarchy.
                 ToolbarItem(placement: .primaryAction) {
-                    if model.isSidebarToolbarContentShown {
+                    if !showsSeparateActions {
+                        generateKeyButton
+                    }
+                }
+
+                ToolbarItem(placement: .primaryAction) {
+                    if showsSeparateActions {
                         Button {
                             model.loadKeys()
                         } label: {
@@ -51,7 +73,7 @@ struct SSHKeysView: View {
                 }
 
                 ToolbarItem(placement: .primaryAction) {
-                    if model.isSidebarToolbarContentShown {
+                    if showsSeparateActions {
                         SortOrderMenu(
                             sortOrder: $model.keySortOrder,
                             help: "Sort SSH keys",
@@ -62,7 +84,7 @@ struct SSHKeysView: View {
                 }
 
                 ToolbarItem(placement: .primaryAction) {
-                    if model.isSidebarToolbarContentShown {
+                    if showsSeparateActions {
                         SSHKeyFilterMenu(
                             selectedList: $model.selectedKeyList,
                             completePairCount: model.keys.count,
@@ -73,7 +95,40 @@ struct SSHKeysView: View {
                 }
 
                 ToolbarItem(placement: .primaryAction) {
-                    if model.isSidebarToolbarContentShown {
+                    if !showsSeparateActions {
+                        Menu {
+                            Button {
+                                model.loadKeys()
+                            } label: {
+                                Label("Refresh Keys", systemImage: "arrow.clockwise")
+                            }
+                            .disabled(model.isLoadingKeys)
+
+                            SortOrderMenu(
+                                sortOrder: $model.keySortOrder,
+                                help: "Sort SSH keys",
+                                accessibilityLabel: "Sort SSH keys",
+                                showsIconOnlyLabel: false
+                            )
+
+                            SSHKeyFilterMenu(
+                                selectedList: $model.selectedKeyList,
+                                completePairCount: model.keys.count,
+                                otherKeyCount: model.otherKeys.count,
+                                showsIconOnlyLabel: false
+                            )
+                        } label: {
+                            Label("More Actions", systemImage: "ellipsis")
+                                .labelStyle(.iconOnly)
+                        }
+                        .menuIndicator(.hidden)
+                        .font(.body.weight(.medium))
+                        .help("Refresh, sort, and filter SSH keys")
+                    }
+                }
+
+                ToolbarItem(placement: .primaryAction) {
+                    if showsSeparateActions {
                         generateKeyButton
                     }
                 }
@@ -118,26 +173,16 @@ struct SSHKeysView: View {
                 }
             )
         }
-        .toolbar {
-            // The primary action survives collapsing (owner round 2). Its
-            // visibility follows the same deferred phase as the sidebar-
-            // column items, so it stays on screen through the column
-            // animation instead of swapping at the press (owner round 5).
-            ToolbarItem(placement: .navigation) {
-                if !model.isSidebarToolbarContentShown {
-                    generateKeyButton
-                }
-            }
-        }
+        .toolbar(removing: .sidebarToggle)
         .task(id: model.sshDirectoryPath) {
             await model.loadKeysIfNeeded()
         }
     }
 
-    /// Primary action of the keys area. Attached to the sidebar column while
-    /// it is shown (leading cluster above the list); attached to the split
-    /// view at the leading edge when the sidebar is collapsed, so it is the
-    /// one action that survives collapsing (owner decision 2026-12-09).
+    /// Primary action of the keys area, visible at every column width above
+    /// the sidebar (owner decision round 6): last in the wide cluster
+    /// [refresh][sort][filter][primary], first in the narrow cluster
+    /// [primary][...].
     /// One symbol weight (medium) across every toolbar action (round 4).
     private var generateKeyButton: some View {
         Button {
