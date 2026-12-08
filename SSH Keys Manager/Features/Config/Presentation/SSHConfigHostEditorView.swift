@@ -110,72 +110,81 @@ private struct SSHConfigHostEditorView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            DetailTitle(
+        VStack(alignment: .leading, spacing: 0) {
+            SheetHeader(
                 title: mode.title,
                 subtitle: configPath,
                 systemImage: "server.rack"
             )
 
-            VStack(alignment: .leading, spacing: 12) {
-                AppFormTextField("Host alias", text: $host)
-
-                Text(mode.helperText)
-                    .appSheetSupportingText()
-                    .foregroundStyle(.secondary)
-            }
-
             Divider()
 
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .center) {
-                    Text("Properties")
-                        .font(.headline)
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 12) {
+                    AppFormTextField("Host alias", text: $host)
 
-                    Spacer()
-
-                    AddSSHConfigPropertyMenu(
-                        definitions: availablePropertyDefinitions
-                    ) { definition in
-                        properties.append(.init(name: definition.name))
-                    }
-                    .disabled(submitController.isPerforming || availablePropertyDefinitions.isEmpty)
+                    Text(mode.helperText)
+                        .appSheetSupportingText()
+                        .foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, modalHorizontalPadding)
 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(Array(properties.enumerated()), id: \.element.id) { index, property in
-                            let moveAvailability = moveAvailability(for: property.id, at: index)
-                            SSHConfigPropertyEditorRow(
-                                property: binding(for: property),
-                                propertyDefinitions: propertyDefinitions(for: property),
-                                identityFileOptions: identityFileOptions,
-                                canMoveUp: moveAvailability.canMoveUp,
-                                canMoveDown: moveAvailability.canMoveDown,
-                                onMoveUp: {
-                                    moveProperty(withID: property.id, direction: .up)
-                                },
-                                onMoveDown: {
-                                    moveProperty(withID: property.id, direction: .down)
-                                },
-                                onDelete: {
-                                    removeProperty(withID: property.id)
-                                }
-                            )
+                Divider()
+
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .center) {
+                        Text("Properties")
+                            .font(.headline)
+
+                        Spacer()
+
+                        AddSSHConfigPropertyMenu(
+                            definitions: availablePropertyDefinitions
+                        ) { definition in
+                            properties.append(.init(name: definition.name))
                         }
+                        .disabled(submitController.isPerforming || availablePropertyDefinitions.isEmpty)
                     }
                     .padding(.horizontal, modalHorizontalPadding)
-                    .padding(.vertical, 2)
-                    .animation(propertyReorderAnimation, value: properties.map(\.id))
-                }
-                .frame(minHeight: 220, maxHeight: 320)
-            }
-            .padding(.horizontal, -modalHorizontalPadding)
 
-            if let errorMessage = submitController.errorMessage {
-                FormErrorText(message: errorMessage)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 10) {
+                            ForEach(Array(properties.enumerated()), id: \.element.id) { index, property in
+                                let moveAvailability = moveAvailability(for: property.id, at: index)
+                                SSHConfigPropertyEditorRow(
+                                    property: binding(for: property),
+                                    propertyDefinitions: propertyDefinitions(for: property),
+                                    identityFileOptions: identityFileOptions,
+                                    canMoveUp: moveAvailability.canMoveUp,
+                                    canMoveDown: moveAvailability.canMoveDown,
+                                    onMoveUp: {
+                                        moveProperty(withID: property.id, direction: .up)
+                                    },
+                                    onMoveDown: {
+                                        moveProperty(withID: property.id, direction: .down)
+                                    },
+                                    onDelete: {
+                                        removeProperty(withID: property.id)
+                                    }
+                                )
+                            }
+                        }
+                        .padding(.horizontal, modalHorizontalPadding)
+                        .padding(.vertical, 2)
+                        .animation(propertyReorderAnimation, value: properties.map(\.id))
+                    }
+                    .frame(minHeight: 220, maxHeight: 320)
+                }
+                .padding(.horizontal, -modalHorizontalPadding)
+
+                if let errorMessage = submitController.errorMessage {
+                    FormErrorText(message: errorMessage)
+                        .padding(.horizontal, modalHorizontalPadding)
+                }
             }
+            .padding(.vertical, 16)
+
+            Divider()
 
             HStack {
                 if submitController.isPerforming {
@@ -193,8 +202,9 @@ private struct SSHConfigHostEditorView: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canSave)
             }
+            .padding(.horizontal, modalHorizontalPadding)
+            .padding(.vertical, 14)
         }
-        .padding(modalHorizontalPadding)
         .frame(width: 660)
         .disabled(submitController.isPerforming)
         .onDisappear {

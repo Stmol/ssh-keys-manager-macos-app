@@ -17,22 +17,30 @@ struct SSHKeyNameEditorView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            DetailTitle(
+        VStack(alignment: .leading, spacing: 0) {
+            SheetHeader(
                 title: mode.title,
                 subtitle: key.name,
                 systemImage: mode.systemImage
             )
 
-            AppFormTextField(mode.textFieldPrompt, text: $name)
+            Divider()
 
-            Text(mode.description(for: key))
-                .appSheetSupportingText()
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 12) {
+                AppFormTextField(mode.textFieldPrompt, text: $name)
 
-            if let errorMessage = submitController.errorMessage {
-                FormErrorText(message: errorMessage)
+                Text(mode.description(for: key))
+                    .appSheetSupportingText()
+                    .foregroundStyle(.secondary)
+
+                if let errorMessage = submitController.errorMessage {
+                    FormErrorText(message: errorMessage)
+                }
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+
+            Divider()
 
             HStack {
                 if submitController.isPerforming {
@@ -50,8 +58,9 @@ struct SSHKeyNameEditorView: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canSave)
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 14)
         }
-        .padding(24)
         .frame(width: 420)
         .disabled(submitController.isPerforming)
         .onDisappear {
@@ -94,18 +103,26 @@ struct EditSSHKeyCommentView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            DetailTitle(
+        VStack(alignment: .leading, spacing: 0) {
+            SheetHeader(
                 title: "Edit Comment",
                 subtitle: keyName,
                 systemImage: "text.cursor"
             )
 
-            AppFormTextField("Comment", text: $comment)
+            Divider()
 
-            if let errorMessage = submitController.errorMessage {
-                FormErrorText(message: errorMessage)
+            VStack(alignment: .leading, spacing: 12) {
+                AppFormTextField("Comment", text: $comment)
+
+                if let errorMessage = submitController.errorMessage {
+                    FormErrorText(message: errorMessage)
+                }
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+
+            Divider()
 
             HStack {
                 if submitController.isPerforming {
@@ -123,8 +140,9 @@ struct EditSSHKeyCommentView: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(submitController.isPerforming)
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 14)
         }
-        .padding(24)
         .frame(width: 420)
         .disabled(submitController.isPerforming)
         .onDisappear {
