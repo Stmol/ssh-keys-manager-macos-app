@@ -34,8 +34,6 @@ struct InfoCard<Content: View>: View {
 struct SecondarySurfaceBackground: View {
     let cornerRadius: CGFloat?
 
-    @Environment(\.colorScheme) private var colorScheme
-
     init(cornerRadius: CGFloat? = nil) {
         self.cornerRadius = cornerRadius
     }
@@ -44,27 +42,11 @@ struct SecondarySurfaceBackground: View {
         Group {
             if let cornerRadius {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(backgroundColor)
+                    .fill(.quaternary)
             } else {
                 Rectangle()
-                    .fill(backgroundColor)
+                    .fill(.quaternary)
             }
-        }
-    }
-
-    private var backgroundColor: Color {
-        switch colorScheme {
-        case .dark:
-            return Color(nsColor: .controlBackgroundColor)
-        default:
-            return Color(
-                nsColor: NSColor(
-                    calibratedRed: 0.965,
-                    green: 0.971,
-                    blue: 0.980,
-                    alpha: 1
-                )
-            )
         }
     }
 }

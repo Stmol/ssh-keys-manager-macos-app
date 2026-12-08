@@ -9,19 +9,17 @@ struct SortOrderMenu<Option: SortOrderOption>: View {
     let help: String
     let accessibilityLabel: String
 
-    @Environment(\.isEnabled) private var isEnabled
-    @State private var isHovered = false
     @State private var isPresented = false
 
     var body: some View {
         Button {
             isPresented.toggle()
         } label: {
-            ToolbarIcon(systemName: "arrow.up.arrow.down", isHovered: isHovered)
+            Label(accessibilityLabel, systemImage: "arrow.up.arrow.down")
+                .labelStyle(.iconOnly)
         }
-        .buttonStyle(AppToolbarButtonStyle())
-        .frame(width: 28, height: 28)
-        .onHover { isHovered = isEnabled && $0 }
+        .buttonStyle(.borderless)
+        .frame(width: AppControlMetrics.iconButtonSize, height: AppControlMetrics.iconButtonSize)
         .popover(isPresented: $isPresented, arrowEdge: .top) {
             SortOrderOptionsPopover(
                 sortOrder: $sortOrder,
@@ -29,7 +27,6 @@ struct SortOrderMenu<Option: SortOrderOption>: View {
             )
         }
         .help(help)
-        .accessibilityLabel(accessibilityLabel)
     }
 }
 

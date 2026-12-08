@@ -92,22 +92,16 @@ private struct SSHKeyFilterMenu: View {
     @Binding var selectedList: SSHKeyListKind
     let completePairCount: Int
     let otherKeyCount: Int
-    @Environment(\.isEnabled) private var isEnabled
-    @State private var isHovered = false
     @State private var isPresented = false
 
     var body: some View {
         Button {
             isPresented.toggle()
         } label: {
-            ToolbarIcon(
-                systemName: "line.3.horizontal.decrease.circle",
-                isHovered: isHovered
-            )
+            ToolbarIcon(systemName: "line.3.horizontal.decrease.circle")
         }
         .buttonStyle(AppToolbarButtonStyle())
         .frame(width: 28, height: 28)
-        .onHover { isHovered = isEnabled && $0 }
         .popover(isPresented: $isPresented, arrowEdge: .top) {
             SSHKeyFilterPopover(
                 selectedList: $selectedList,
