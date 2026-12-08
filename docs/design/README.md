@@ -26,6 +26,8 @@ Task: refresh the app's pre-Liquid Glass UI to Apple's current design language a
    - [phases/phase-5-settings-window.md](phases/phase-5-settings-window.md) — Settings scene, labeled toggles, status-item toggle
    - [phases/phase-6-polish.md](phases/phase-6-polish.md) — glass banner, motion sweep, parity, docs, V5
 
+   **Execution order (owner decision 2026-12-08): 1 → 5 → 2 → 3 → 4 → 6.** The settings window moved ahead of the shell phases: the owner wants the canonical system settings look (Settings scene + system Form rows, custom cards removed) verified first. Phase files keep their numbering.
+
 ## Agent protocol (how to run a phase)
 
 1. One phase per agent session. **Base:** first merge `pr-9` into `master` (its commits contain the audited code), settle the uncommitted `project.pbxproj` version bump, and land the plan itself there in a single `docs: add Liquid Glass migration plan` commit (include `docs/design/`; include `.agents/` + `skills-lock.json` if you want the skills available on phase branches). All line numbers in these docs refer to `fe76ca6` (pr-9 HEAD) and may drift after that merge — locate code by symbol name. Branch `vibe/phase-<n>-<slug>` from that updated `master`. Work only the phase's task list; anything adjacent you must touch goes into the PR description with a reason.
@@ -39,7 +41,7 @@ Task: refresh the app's pre-Liquid Glass UI to Apple's current design language a
 
 | Phase | Status | PR |
 | --- | --- | --- |
-| 1 Foundations | in progress — branch `vibe/phase-1-foundations` | — |
+| 1 Foundations | merged | [#10](https://github.com/Stmol/ssh-keys-manager-macos-app/pull/10) |
 | 2 App shell | not started | — |
 | 3 Lists & sidebars | not started | — |
 | 4 Sheets & forms | not started | — |
