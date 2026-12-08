@@ -3,12 +3,18 @@ import SwiftUI
 struct SSHConfigDetailView: View {
     let entry: SSHConfigEntry?
     let emptyState: AppEmptyStateContent
+    let isReadOnlyModeEnabled: Bool
     let onEdit: (SSHConfigEntry) -> Void
     let onDelete: (SSHConfigEntry) -> Void
 
     var body: some View {
         if let entry {
-            SSHConfigDetailForm(entry: entry, onEdit: onEdit, onDelete: onDelete)
+            SSHConfigDetailForm(
+                entry: entry,
+                isReadOnlyModeEnabled: isReadOnlyModeEnabled,
+                onEdit: onEdit,
+                onDelete: onDelete
+            )
         } else {
             AppEmptyStateView(content: emptyState)
         }
@@ -19,6 +25,7 @@ private struct SSHConfigDetailForm: View {
     private let contentSpacing: CGFloat = 14
 
     let entry: SSHConfigEntry
+    let isReadOnlyModeEnabled: Bool
     let onEdit: (SSHConfigEntry) -> Void
     let onDelete: (SSHConfigEntry) -> Void
 
@@ -27,7 +34,12 @@ private struct SSHConfigDetailForm: View {
             VStack(alignment: .leading, spacing: contentSpacing) {
                 SSHConfigTitleSection(entry: entry)
                 SSHConfigFieldsSection(entry: entry)
-                SSHConfigActionsSection(entry: entry, onEdit: onEdit, onDelete: onDelete)
+                SSHConfigActionsSection(
+                    entry: entry,
+                    isReadOnlyModeEnabled: isReadOnlyModeEnabled,
+                    onEdit: onEdit,
+                    onDelete: onDelete
+                )
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -76,8 +88,10 @@ private struct SSHConfigFieldsSection: View {
 
 private struct SSHConfigActionsSection: View {
     private let itemSpacing: CGFloat = 10
+    private let readOnlyHelp = "Unavailable in read-only mode"
 
     let entry: SSHConfigEntry
+    let isReadOnlyModeEnabled: Bool
     let onEdit: (SSHConfigEntry) -> Void
     let onDelete: (SSHConfigEntry) -> Void
 
@@ -87,10 +101,14 @@ private struct SSHConfigActionsSection: View {
                 AppButton("Edit Entry", systemImage: "pencil", expands: true) {
                     onEdit(entry)
                 }
+                .disabled(isReadOnlyModeEnabled)
+                .help(isReadOnlyModeEnabled ? readOnlyHelp : "Edit this host entry.")
 
                 AppButton("Delete Entry", systemImage: "trash", tone: .destructive, expands: true) {
                     onDelete(entry)
                 }
+                .disabled(isReadOnlyModeEnabled)
+                .help(isReadOnlyModeEnabled ? readOnlyHelp : "Delete this host entry.")
             }
         }
     }

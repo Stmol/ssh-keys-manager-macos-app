@@ -3,6 +3,7 @@ import SwiftUI
 struct SSHKeyDetailView: View {
     let key: SSHKeyItem?
     let emptyState: AppEmptyStateContent
+    let isReadOnlyModeEnabled: Bool
     let onReveal: () -> Void
     let onCopyPublicKey: () async -> Void
     let onCopyPrivateKey: () async -> Void
@@ -19,6 +20,7 @@ struct SSHKeyDetailView: View {
             if let key {
                 SSHKeyDetailContent(
                     key: key,
+                    isReadOnlyModeEnabled: isReadOnlyModeEnabled,
                     onReveal: onReveal,
                     onCopyPublicKey: onCopyPublicKey,
                     onCopyPrivateKey: onCopyPrivateKey,

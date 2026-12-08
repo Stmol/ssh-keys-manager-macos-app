@@ -1,12 +1,18 @@
 import SwiftUI
 
+/// Action buttons for the selected key. Mutations of existing files (Rename,
+/// Edit Comment, Change/Add Passphrase, Delete) disable — never hide — in
+/// read-only mode, with a help tooltip naming the reason; creating files
+/// (Duplicate), copying, and revealing stay available.
 struct SSHKeyActionsView: View {
+    private let readOnlyHelp = "Unavailable in read-only mode"
     private let cardSpacing: CGFloat = 14
     private let itemSpacing: CGFloat = 10
 
     let canCopyPublicKey: Bool
     let canCopyPrivateKey: Bool
     let canEditComment: Bool
+    let isReadOnlyModeEnabled: Bool
     let hasPrivateKey: Bool
     let isPassphraseProtected: Bool
     let onReveal: () -> Void
@@ -48,15 +54,16 @@ struct SSHKeyActionsView: View {
                         systemImage: "pencil",
                         action: onRename
                     )
-                    .help("Rename key files and update matching SSH config references.")
+                    .disabled(isReadOnlyModeEnabled)
+                    .help(renameHelp)
 
                     SSHKeyActionButton(
                         title: "Edit Comment",
                         systemImage: "text.cursor",
                         action: onEditComment
                     )
-                    .disabled(!canEditComment)
-                    .help(canEditComment ? "Edit public key comment" : "A public key is required to edit the comment.")
+                    .disabled(!canEditComment || isReadOnlyModeEnabled)
+                    .help(editCommentHelp)
 
                     if hasPrivateKey {
                         SSHKeyActionButton(
@@ -64,11 +71,8 @@ struct SSHKeyActionsView: View {
                             systemImage: "key.horizontal",
                             action: onChangePassphrase
                         )
-                        .help(
-                            isPassphraseProtected
-                                ? "Change the private key passphrase."
-                                : "Add a passphrase to the private key."
-                        )
+                        .disabled(isReadOnlyModeEnabled)
+                        .help(passphraseHelp)
                     }
                 }
             }
@@ -94,9 +98,33 @@ struct SSHKeyActionsView: View {
                         tone: .destructive,
                         action: onDeleteRequest
                     )
+                    .disabled(isReadOnlyModeEnabled)
+                    .help(isReadOnlyModeEnabled ? readOnlyHelp : "Delete this key's files.")
                 }
             }
         }
+    }
+
+    private var renameHelp: String {
+        isReadOnlyModeEnabled ? readOnlyHelp : "Rename key files and update matching SSH config references."
+    }
+
+    private var editCommentHelp: String {
+        if isReadOnlyModeEnabled {
+            return readOnlyHelp
+        }
+
+        return canEditComment ? "Edit public key comment" : "A public key is required to edit the comment."
+    }
+
+    private var passphraseHelp: String {
+        if isReadOnlyModeEnabled {
+            return readOnlyHelp
+        }
+
+        return isPassphraseProtected
+            ? "Change the private key passphrase."
+            : "Add a passphrase to the private key."
     }
 }
 
