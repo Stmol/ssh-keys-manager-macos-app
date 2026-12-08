@@ -24,15 +24,11 @@ struct ChangeSSHKeyPassphraseView: View {
                 AppFormTextField("Confirm new passphrase", text: $confirmNewPassphrase, inputMode: .secure)
 
                 if !newPassphrasesMatch {
-                    Text("Passphrases do not match.")
-                        .appSheetSupportingText()
-                        .foregroundStyle(.red)
+                    FormErrorText(message: "Passphrases do not match.")
                 }
 
                 if let errorMessage = submitController.errorMessage {
-                    Text(errorMessage)
-                        .appSheetSupportingText()
-                        .foregroundStyle(.red)
+                    FormErrorText(message: errorMessage)
                 }
             }
 
@@ -45,6 +41,7 @@ struct ChangeSSHKeyPassphraseView: View {
                 Spacer()
 
                 AppButton("Cancel", action: dismiss.callAsFunction)
+                    .keyboardShortcut(.cancelAction)
                     .disabled(submitController.isPerforming)
 
                 AppButton("Change", tone: .primary, action: save)
@@ -107,15 +104,11 @@ struct AddSSHKeyPassphraseView: View {
                 AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure)
 
                 if !passphrasesMatch {
-                    Text("Passphrases do not match.")
-                        .appSheetSupportingText()
-                        .foregroundStyle(.red)
+                    FormErrorText(message: "Passphrases do not match.")
                 }
 
                 if let errorMessage = submitController.errorMessage {
-                    Text(errorMessage)
-                        .appSheetSupportingText()
-                        .foregroundStyle(.red)
+                    FormErrorText(message: errorMessage)
                 }
             }
 
@@ -128,6 +121,7 @@ struct AddSSHKeyPassphraseView: View {
                 Spacer()
 
                 AppButton("Cancel", action: dismiss.callAsFunction)
+                    .keyboardShortcut(.cancelAction)
                     .disabled(submitController.isPerforming)
 
                 AppButton("Add", tone: .primary, action: save)

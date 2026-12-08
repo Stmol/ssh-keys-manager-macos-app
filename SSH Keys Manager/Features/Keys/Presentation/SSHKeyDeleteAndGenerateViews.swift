@@ -170,19 +170,13 @@ struct GenerateSSHKeyView: View {
                 AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure)
 
                 if !isFileNameValid {
-                    Text("Use a file name without path separators or .pub extension.")
-                        .appSheetSupportingText()
-                        .foregroundStyle(.red)
+                    FormErrorText(message: "Use a file name without path separators or .pub extension.")
                 } else if !passphrasesMatch {
-                    Text("Passphrases do not match.")
-                        .appSheetSupportingText()
-                        .foregroundStyle(.red)
+                    FormErrorText(message: "Passphrases do not match.")
                 }
 
                 if let errorMessage = submitController.errorMessage {
-                    Text(errorMessage)
-                        .appSheetSupportingText()
-                        .foregroundStyle(.red)
+                    FormErrorText(message: errorMessage)
                 }
             }
 
@@ -195,6 +189,7 @@ struct GenerateSSHKeyView: View {
                 Spacer()
 
                 AppButton("Cancel", action: dismiss.callAsFunction)
+                    .keyboardShortcut(.cancelAction)
                     .disabled(submitController.isPerforming)
 
                 AppButton("Generate", tone: .primary, action: generate)

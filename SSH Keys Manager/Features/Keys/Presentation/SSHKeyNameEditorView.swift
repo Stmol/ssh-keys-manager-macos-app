@@ -31,15 +31,19 @@ struct SSHKeyNameEditorView: View {
                 .foregroundStyle(.secondary)
 
             if let errorMessage = submitController.errorMessage {
-                Text(errorMessage)
-                    .appSheetSupportingText()
-                    .foregroundStyle(.red)
+                FormErrorText(message: errorMessage)
             }
 
             HStack {
+                if submitController.isPerforming {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+
                 Spacer()
 
                 AppButton("Cancel", action: dismiss.callAsFunction)
+                    .keyboardShortcut(.cancelAction)
                     .disabled(submitController.isPerforming)
 
                 AppButton(mode.actionTitle, tone: .primary, action: save)
@@ -100,15 +104,19 @@ struct EditSSHKeyCommentView: View {
             AppFormTextField("Comment", text: $comment)
 
             if let errorMessage = submitController.errorMessage {
-                Text(errorMessage)
-                    .appSheetSupportingText()
-                    .foregroundStyle(.red)
+                FormErrorText(message: errorMessage)
             }
 
             HStack {
+                if submitController.isPerforming {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+
                 Spacer()
 
                 AppButton("Cancel", action: dismiss.callAsFunction)
+                    .keyboardShortcut(.cancelAction)
                     .disabled(submitController.isPerforming)
 
                 AppButton("Save", tone: .primary, action: save)
