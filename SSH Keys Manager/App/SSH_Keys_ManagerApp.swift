@@ -464,16 +464,22 @@ private final class ReadOnlyMenuValidation {
 /// by design. Re-asserted on split-view resizes and window focus, since the
 /// SwiftUI bridge may reconfigure its items when tabs switch or content
 /// re-renders.
-/// Transparent, cursor-only overlay pinned to the split divider. The
-/// SwiftUI-hosted NSSplitView never registers a divider cursor rect
-/// (measured on the real app: entering the divider delivers a cursorUpdate
-/// that leaves the arrow in place, and the resize cursor only appears via
-/// the divider's drag tracking after repeated micro-moves or a press), so
-/// a hover-and-stop over the divider showed no resize cursor until after
-/// the first click (owner remark, round 8). The overlay is
-/// event-transparent — hitTest returns nil, so divider dragging, hover
-/// tracking, and accessibility are untouched — and only provides the
-/// resize cursor through mouse-entered/exited tracking.
+/// Transparent, cursor-only overlay pinned to the split divider — the
+/// second, tracking-area-based resize-cursor channel.
+///
+/// On this OS the native divider's resize cursor comes through AppKit's
+/// per-window cursor-rect channel, which SwiftUI-hosted windows only
+/// rebuild on a mouseDown, a key-window change, or an explicit
+/// invalidateCursorRects (the known macOS 15+ case: the hosting view
+/// manages the pointer itself, so content that attaches later has a dead
+/// AppKit-rect cursor until the first click — SO 79774260, ghostty #3257,
+/// nsh #1512). The collapse guard covers that gap with its reassert timer
+/// and invalidateCursorRects calls; this overlay adds a channel that is
+/// immune to the rect race entirely — mouseEntered sets the cursor
+/// through AppKit tracking, no cursor rects involved.
+///
+/// The overlay is event-transparent — hitTest returns nil, so divider
+/// dragging, hover tracking, and accessibility are untouched.
 private final class DividerCursorView: NSView {
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -505,6 +511,26 @@ private final class DividerCursorView: NSView {
         }
     }
 
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        // The tracking area can (re)register while the mouse already sits
+        // inside the band; no mouseEntered fires for it, so re-assert the
+        // resize cursor (the nsh remember-and-re-assert pattern).
+        if window?.isKeyWindow == true,
+           NSCursor.current !== NSCursor.resizeLeftRight,
+           mouseInside() {
+            NSCursor.resizeLeftRight.set()
+        }
+    }
+
+    private func mouseInside() -> Bool {
+        guard let window else {
+            return false
+        }
+        let inWindow = window.convertPoint(fromScreen: NSEvent.mouseLocation)
+        return NSPointInRect(inWindow, visibleRect)
+    }
+
     override func hitTest(_ point: NSPoint) -> NSView? {
         nil
     }
@@ -513,12 +539,21 @@ private final class DividerCursorView: NSView {
 private final class SidebarCollapseGuard {
     private static var observers: [NSObjectProtocol] = []
     private static var isApplying = false
+    private static var reassertTimer: Timer?
+    private static var observedWidths: [ObjectIdentifier: CGFloat] = [:]
+    private static var attachmentSignatures: [ObjectIdentifier: String] = [:]
 
     static func install() {
         guard observers.isEmpty else {
             return
         }
 
+        reassertTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { _ in
+            apply(settledOnly: true)
+        }
+        if let reassertTimer {
+            RunLoop.main.add(reassertTimer, forMode: .common)
+        }
         apply()
         let center = NotificationCenter.default
         observers.append(center.addObserver(
@@ -544,7 +579,7 @@ private final class SidebarCollapseGuard {
     /// items. Reasserted on resize and window activation in case the bridge
     /// recreates items; guarded against reentry because uncollapsing an
     /// item posts resize notifications synchronously.
-    static func apply() {
+    static func apply(settledOnly: Bool = false) {
         guard !isApplying else {
             return
         }
@@ -553,6 +588,8 @@ private final class SidebarCollapseGuard {
             isApplying = false
         }
 
+        var seenSignatures: [ObjectIdentifier: String] = [:]
+        var seenWidths: [ObjectIdentifier: CGFloat] = [:]
         for window in NSApp.windows {
             guard let contentView = window.contentView else {
                 continue
@@ -563,12 +600,29 @@ private final class SidebarCollapseGuard {
                     continue
                 }
 
+                // Timer passes touch only trees whose sidebar width has
+                // stopped moving: newly attached trees (inactive-tab splits)
+                // first report a pre-layout width, and writing item
+                // properties in that window races the bridge's own layout
+                // and pins the column at the wrong width (measured round 9:
+                // Config restored at 200 instead of 320). Notification
+                // passes fire after a resize completes, so they are always
+                // safe and refresh the observed width.
+                let splitID = ObjectIdentifier(splitView)
+                let currentWidth = splitView.arrangedSubviews.first?.frame.width ?? 0
+                if settledOnly, observedWidths[splitID] != currentWidth {
+                    seenWidths[splitID] = currentWidth
+                    continue
+                }
+                seenWidths[splitID] = currentWidth
+
                 for item in controller.splitViewItems where item.behavior == .sidebar {
-                    // Write only when a value differs. These notifications
-                    // also fire during divider drags, and unconditional
-                    // NSSplitViewItem property writes re-run AppKit layout
-                    // on the main thread at every drag tick (owner remark,
-                    // round 7); a steady-state read-only pass costs nothing.
+                    // Write only when a value differs. The reassert timer
+                    // calls this pass twice a second and notifications fire
+                    // during divider drags; unconditional NSSplitViewItem
+                    // property writes re-run AppKit layout on the main
+                    // thread at every tick (owner remark, round 7), so a
+                    // steady-state pass must be read-only.
                     if item.isCollapsed {
                         item.isCollapsed = false
                     }
@@ -582,7 +636,6 @@ private final class SidebarCollapseGuard {
                         item.maximumThickness = AppModel.sidebarMaxColumnWidth
                     }
                 }
-
                 // Keep a cursor-only overlay pinned to the divider (see
                 // DividerCursorView); its frame follows every divider move.
                 // The bridge reports dividerThickness as 1 and the divider
@@ -596,15 +649,36 @@ private final class SidebarCollapseGuard {
                     width: 10,
                     height: splitView.bounds.height
                 )
+                // The split trees of inactive tabs attach offscreen and
+                // later re-attach without firing any notification this guard
+                // observes (hunt finding, round 9), so per pass compare an
+                // attachment signature and force-register the native
+                // divider's cursor rect when it changes — the window's
+                // AppKit cursor rects are otherwise click-armed only.
+                let id = ObjectIdentifier(splitView)
+                let signature = "\(splitView.window != nil)-\(splitView.subviews.count)"
+                let signatureChanged = attachmentSignatures[id] != signature
+                var createdOverlay = false
                 if let overlay = splitView.subviews.compactMap({ $0 as? DividerCursorView }).first {
                     if overlay.frame != dividerFrame {
                         overlay.frame = dividerFrame
                     }
                 } else {
                     splitView.addSubview(DividerCursorView(frame: dividerFrame))
+                    createdOverlay = true
                 }
+                if signatureChanged || createdOverlay {
+                    for subview in splitView.subviews {
+                        splitView.window?.invalidateCursorRects(for: subview)
+                    }
+                }
+                seenSignatures[id] = signature
             }
         }
+
+        // Drop entries whose split tree went away; keep the rest.
+        attachmentSignatures = seenSignatures
+        observedWidths = seenWidths
     }
 
     private static func splitViews(in view: NSView) -> [NSSplitView] {
