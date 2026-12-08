@@ -34,11 +34,12 @@ struct SSHConfigView: View {
                 // Unified order across both areas (owner decision round 3):
                 // [refresh] [sort] [area-specific: reachability] [add/primary].
                 // The items stay installed in both collapse states and only
-                // their content empties while the sidebar is hidden —
-                // reinstalling the item hierarchy mid-animation was the
-                // expand-transition hitch (owner round 4, profiled).
+                // their content empties (owner round 4). The emptiness
+                // follows the DEFERRED toolbar-content phase so AppKit never
+                // rebuilds the section's item viewers inside the column
+                // animation (owner round 5, hunt findings).
                 ToolbarItem(placement: .primaryAction) {
-                    if model.isSidebarShown {
+                    if model.isSidebarToolbarContentShown {
                         Button {
                             model.loadConfig()
                         } label: {
@@ -51,7 +52,7 @@ struct SSHConfigView: View {
                 }
 
                 ToolbarItem(placement: .primaryAction) {
-                    if model.isSidebarShown {
+                    if model.isSidebarToolbarContentShown {
                         SortOrderMenu(
                             sortOrder: $model.configSortOrder,
                             help: "Sort SSH config hosts",
@@ -62,7 +63,7 @@ struct SSHConfigView: View {
                 }
 
                 ToolbarItem(placement: .primaryAction) {
-                    if model.isSidebarShown {
+                    if model.isSidebarToolbarContentShown {
                         Button {
                             model.checkConfigHostReachability()
                         } label: {
@@ -82,7 +83,7 @@ struct SSHConfigView: View {
                 }
 
                 ToolbarItem(placement: .primaryAction) {
-                    if model.isSidebarShown {
+                    if model.isSidebarToolbarContentShown {
                         addHostEntryButton
                     }
                 }
@@ -101,8 +102,12 @@ struct SSHConfigView: View {
             )
         }
         .toolbar {
+            // The primary action survives collapsing (owner round 2). Its
+            // visibility follows the same deferred phase as the sidebar-
+            // column items, so it stays on screen through the column
+            // animation instead of swapping at the press (owner round 5).
             ToolbarItem(placement: .navigation) {
-                if !model.isSidebarShown {
+                if !model.isSidebarToolbarContentShown {
                     addHostEntryButton
                 }
             }
