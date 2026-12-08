@@ -21,6 +21,8 @@ struct AppFormMenuPicker<SelectionValue: Hashable>: View {
     var width: CGFloat?
     var help: String?
 
+    @State private var isHovered = false
+
     init(
         selection: Binding<SelectionValue>,
         items: [AppFormMenuItem<SelectionValue>],
@@ -34,28 +36,29 @@ struct AppFormMenuPicker<SelectionValue: Hashable>: View {
     }
 
     var body: some View {
-        Menu {
+        Picker(selection: $selection) {
             ForEach(items) { item in
-                Toggle(item.title, isOn: selectionBinding(for: item.value))
+                Text(item.title)
+                    .tag(item.value)
             }
         } label: {
             Text(selectedTitle)
-                .lineLimit(1)
-                .frame(width: width, alignment: .leading)
         }
+        .pickerStyle(.menu)
         .buttonStyle(.borderless)
-        .help(help ?? "")
-    }
-
-    private func selectionBinding(for value: SelectionValue) -> Binding<Bool> {
-        Binding(
-            get: { selection == value },
-            set: { isSelected in
-                if isSelected {
-                    selection = value
-                }
+        .labelsHidden()
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background {
+            if isHovered {
+                Capsule().fill(.quaternary)
             }
-        )
+        }
+        .onHover { hovering in
+            isHovered = hovering
+        }
+        .frame(width: width, alignment: .trailing)
+        .help(help ?? "")
     }
 
     private var selectedTitle: String {
