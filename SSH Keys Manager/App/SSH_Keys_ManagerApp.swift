@@ -148,6 +148,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         installWindowDelegates()
         ReadOnlyMenuValidation.installIfNeeded(model: model)
         KeysShortcutRouter.installIfNeeded(model: model)
+        SidebarCollapseGuard.install()
     }
 
     @MainActor
@@ -453,13 +454,102 @@ private final class ReadOnlyMenuValidation {
     }
 }
 
+/// Blocks the sidebar item's AppKit collapse path (owner decision 2026-12-09,
+/// round 6: the sidebar is a permanent content column, not a navigation
+/// sidebar). The SwiftUI layer removes the toolbar toggle and the shortcut
+/// router swallows the system sidebar shortcut; this guard closes the last
+/// remaining path — dragging the divider past the minimum width, which
+/// NSSplitViewController treats as a collapse request. Without it the column
+/// could be collapsed with no way back, because the restore toggle is gone
+/// by design. Re-asserted on split-view resizes and window focus, since the
+/// SwiftUI bridge may reconfigure its items when tabs switch or content
+/// re-renders.
+private final class SidebarCollapseGuard {
+    private static var observers: [NSObjectProtocol] = []
+    private static var isApplying = false
+
+    static func install() {
+        guard observers.isEmpty else {
+            return
+        }
+
+        apply()
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(
+            forName: NSSplitView.didResizeSubviewsNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            apply()
+        })
+        observers.append(center.addObserver(
+            forName: NSWindow.didBecomeKeyNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            apply()
+        })
+    }
+
+    /// The sidebars are content columns (Mail message-list pattern), never
+    /// navigation sidebars, so they must not be collapsible. SwiftUI's
+    /// NavigationSplitView exposes no API to forbid collapsing, so this walks
+    /// the bridged NSSplitViews and turns off collapse on their AppKit
+    /// items. Reasserted on resize and window activation in case the bridge
+    /// recreates items; guarded against reentry because uncollapsing an
+    /// item posts resize notifications synchronously.
+    static func apply() {
+        guard !isApplying else {
+            return
+        }
+        isApplying = true
+        defer {
+            isApplying = false
+        }
+
+        for window in NSApp.windows {
+            guard let contentView = window.contentView else {
+                continue
+            }
+
+            for splitView in Self.splitViews(in: contentView) {
+                guard let controller = splitView.delegate as? NSSplitViewController else {
+                    continue
+                }
+
+                for item in controller.splitViewItems where item.behavior == .sidebar {
+                    item.isCollapsed = false
+                    item.canCollapse = false
+                    item.minimumThickness = AppModel.sidebarMinColumnWidth
+                    item.maximumThickness = AppModel.sidebarMaxColumnWidth
+                }
+            }
+        }
+    }
+
+    private static func splitViews(in view: NSView) -> [NSSplitView] {
+        var out: [NSSplitView] = []
+        if let split = view as? NSSplitView {
+            out.append(split)
+        }
+
+        for subview in view.subviews {
+            out.append(contentsOf: splitViews(in: subview))
+        }
+
+        return out
+    }
+}
+
 /// Routes the keyboard shortcuts of the app menus at the application level.
 /// A SwiftUI CommandMenu registers its keyboard shortcuts only after the menu
 /// has been opened once, so on a freshly launched app the shortcuts of a
 /// never-opened menu do nothing — even though AppKit matches the closed
 /// items. The router reads the shared model directly, so the shortcuts work
 /// in every menu and window-focus state (including while the settings window
-/// is key) with the live values.
+/// is key) with the live values. ⌥⌘S (the system sidebar-collapse shortcut)
+/// is swallowed here: the sidebar never hides (owner decision, round 6), so
+/// the shortcut has no action and AppKit's collapse path is blocked.
 ///
 /// ⌘N and ⌘R act on the ACTIVE area, matching the menu items that display
 /// them on both areas: ⌘N opens the active area's "New" command — Generate
@@ -478,6 +568,23 @@ private final class KeysShortcutRouter {
 
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+
+            // The sidebar is a permanent content column (owner decision
+            // 2026-12-09, round 6): the system sidebar-collapse shortcut
+            // (⌥⌘S) is swallowed so no collapse path remains. The toggle
+            // button is removed and no menu item exists, so this shortcut is
+            // the only remaining delivery path. Matched on the modifier
+            // SUBSET plus the PHYSICAL key code: device-dependent bits (e.g.
+            // nonCoalesced) ride along on some key events, and the option
+            // modifier changes the reported character on some keyboard
+            // layouts (e.g. "ы" on the Russian layout), so the character
+            // string cannot be trusted here.
+            if modifiers.contains(.command), modifiers.contains(.option),
+               event.keyCode == 1, // kVK_ANSI_S
+               !modifiers.contains(.shift), !modifiers.contains(.control) {
+                return nil
+            }
+
             guard modifiers == .command || modifiers == [.command, .shift],
                   let character = event.charactersIgnoringModifiers?.lowercased() else {
                 return event
