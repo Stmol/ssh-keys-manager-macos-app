@@ -43,7 +43,8 @@ struct SSHConfigSidebar: View {
             },
             content: {
                 VStack(alignment: .leading, spacing: 10) {
-                    SearchField(text: $configSearchText, placeholder: "Search hosts...")
+                    TextField("Search hosts...", text: $configSearchText)
+                        .textFieldStyle(.roundedBorder)
 
                     SSHConfigEntryList(
                         entries: entries,

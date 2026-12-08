@@ -26,8 +26,6 @@ private struct SelectedTabContentView: View {
                 SSHKeysView(model: model)
             case .config:
                 SSHConfigView(model: model)
-            case .settings:
-                SettingsView(model: model)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

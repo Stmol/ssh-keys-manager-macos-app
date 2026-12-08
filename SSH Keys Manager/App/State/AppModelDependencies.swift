@@ -118,6 +118,10 @@ private struct AppPreferencesWithPrivateKeyCopyConfirmer: AppPreferencesManaging
         preferences.isMinimizeToMenuBarEnabled
     }
 
+    var showsMenuBarItem: Bool {
+        preferences.showsMenuBarItem
+    }
+
     var clipboardClearSeconds: Int {
         preferences.clipboardClearSeconds
     }
@@ -160,6 +164,10 @@ private struct AppPreferencesWithPrivateKeyCopyConfirmer: AppPreferencesManaging
 
     func setMinimizeToMenuBarEnabled(_ isEnabled: Bool) {
         preferences.setMinimizeToMenuBarEnabled(isEnabled)
+    }
+
+    func setShowsMenuBarItem(_ isEnabled: Bool) {
+        preferences.setShowsMenuBarItem(isEnabled)
     }
 
     func setClipboardClearSeconds(_ seconds: Int) {

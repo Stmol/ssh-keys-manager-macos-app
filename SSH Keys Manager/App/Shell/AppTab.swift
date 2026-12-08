@@ -3,7 +3,6 @@ import SwiftUI
 enum AppTab: String, CaseIterable, Identifiable {
     case keys
     case config
-    case settings
 
     var id: Self { self }
 
@@ -13,8 +12,6 @@ enum AppTab: String, CaseIterable, Identifiable {
             "Keys"
         case .config:
             "Config"
-        case .settings:
-            "Settings"
         }
     }
 
@@ -24,8 +21,6 @@ enum AppTab: String, CaseIterable, Identifiable {
             "key.horizontal"
         case .config:
             "doc.text.magnifyingglass"
-        case .settings:
-            "gearshape"
         }
     }
 
@@ -39,8 +34,6 @@ enum AppTab: String, CaseIterable, Identifiable {
             "1"
         case .config:
             "2"
-        case .settings:
-            "3"
         }
     }
 }

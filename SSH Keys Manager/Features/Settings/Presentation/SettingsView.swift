@@ -1,35 +1,48 @@
 import AppKit
 import SwiftUI
 
-private enum SettingsViewMetrics {
-    static let sectionContentPadding: CGFloat = 22
-    static let sectionInnerSpacing: CGFloat = 22
-}
-
 struct SettingsView: View {
     @Bindable var model: AppModel
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                ReadOnlyModeCard(model: model)
-                ClipboardSafetyCard(model: model)
-                MinimizeToMenuBarCard(model: model)
-                SSHConfigFormattingCard(model: model)
-                SSHConfigBackupsCard(model: model)
-                SSHDirectoryCard(model: model)
-                ExternalToolsCard(model: model)
+        Form {
+            ReadOnlyModeSection(model: model)
+            ClipboardSafetySection(model: model)
+            MenuBarSection(model: model)
+            SSHDirectorySection(model: model)
+            SSHConfigFormattingSection(model: model)
+            SSHConfigBackupsSection(model: model)
+            ExternalToolsSection(model: model)
+
+            Section {
                 HStack {
                     Spacer()
                     SettingsFooterAttribution()
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .padding(28)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .formStyle(.grouped)
+        .navigationTitle("SSH Keys Manager Settings")
         .onAppear {
             model.refreshSSHKeygenStatus()
+        }
+        .task {
+            await model.refreshAvailableSubfolders()
+        }
+    }
+}
+
+/// Title plus secondary description shown under it — the label content of a settings row.
+private struct SettingsRowLabel: View {
+    let title: String
+    let description: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+            Text(description)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
         }
     }
 }
@@ -102,121 +115,56 @@ private struct SettingsFooterAttribution: View {
     }
 }
 
-private struct MinimizeToMenuBarCard: View {
+private struct ReadOnlyModeSection: View {
     @Bindable var model: AppModel
 
     var body: some View {
-        InfoCard(padding: SettingsViewMetrics.sectionContentPadding) {
-            HStack(alignment: .top, spacing: 14) {
-                MinimizeToMenuBarIcon()
-                MinimizeToMenuBarContent(model: model)
+        Section {
+            Toggle(isOn: $model.isReadOnlyModeEnabled) {
+                SettingsRowLabel(
+                    title: "Read-only",
+                    description: "Prevents editing, overwriting, renaming, or deleting existing SSH files."
+                )
             }
+            .toggleStyle(.switch)
+            .help("Allow viewing, copying, and creating new key files while blocking destructive file changes.")
+        } header: {
+            Text("Read-only")
         }
     }
 }
 
-private struct MinimizeToMenuBarIcon: View {
-    var body: some View {
-        Image(systemName: "menubar.dock.rectangle")
-            .font(.title2)
-            .foregroundStyle(.tint)
-            .frame(width: 32)
-    }
-}
-
-private struct MinimizeToMenuBarContent: View {
+private struct ClipboardSafetySection: View {
     @Bindable var model: AppModel
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Minimize to Menu Bar")
-                    .font(.headline)
-                Text("Hides the Dock icon and keeps the app available from the menu bar when the yellow window button is clicked.")
-                    .foregroundStyle(.secondary)
+        Section {
+            LabeledContent("Clear delay") {
+                AppFormMenuPicker(
+                    selection: $model.clipboardClearSeconds,
+                    items: AppPreferences.allowedClipboardClearSeconds.map {
+                        AppFormMenuItem(title: clipboardClearTitle(for: $0), value: $0)
+                    },
+                    help: "Choose when private key clipboard copies are cleared"
+                )
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
 
-            Toggle("", isOn: $model.isMinimizeToMenuBarEnabled)
-                .toggleStyle(.switch)
-                .labelsHidden()
-                .help("Hide the app in the menu bar instead of minimizing it to the Dock")
-        }
-    }
-}
-
-private struct ReadOnlyModeCard: View {
-    @Bindable var model: AppModel
-
-    var body: some View {
-        InfoCard(padding: SettingsViewMetrics.sectionContentPadding) {
-            HStack(alignment: .top, spacing: 14) {
-                ReadOnlyModeIcon()
-                ReadOnlyModeContent(model: model)
+            Toggle(isOn: $model.confirmPrivateKeyCopy) {
+                SettingsRowLabel(
+                    title: "Confirm before copying private keys",
+                    description: "Show a confirmation dialog before placing a private key in the clipboard."
+                )
             }
-        }
-    }
-}
-
-private struct ReadOnlyModeIcon: View {
-    var body: some View {
-        Image(systemName: "shield")
-            .font(.title2)
-            .foregroundStyle(.tint)
-            .frame(width: 32)
-    }
-}
-
-private struct ReadOnlyModeContent: View {
-    @Bindable var model: AppModel
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Read-only")
-                    .font(.headline)
-                Text("Prevents editing, overwriting, renaming, or deleting existing SSH files.")
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Toggle("", isOn: $model.isReadOnlyModeEnabled)
-                .toggleStyle(.switch)
-                .labelsHidden()
-                .help("Allow viewing, copying, and creating new key files while blocking destructive file changes.")
-        }
-    }
-}
-
-private struct ClipboardSafetyCard: View {
-    @Bindable var model: AppModel
-
-    var body: some View {
-        InfoCard(padding: SettingsViewMetrics.sectionContentPadding) {
-            HStack(alignment: .top, spacing: 14) {
-                ClipboardSafetyIcon()
-                ClipboardSafetyContent(model: model)
-            }
-        }
-    }
-}
-
-private struct ClipboardSafetyIcon: View {
-    var body: some View {
-        Image(systemName: "clipboard")
-            .font(.title2)
-            .foregroundStyle(.tint)
-            .frame(width: 32)
-    }
-}
-
-private struct ClipboardSafetyContent: View {
-    @Bindable var model: AppModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SettingsViewMetrics.sectionInnerSpacing) {
-            ClipboardClearDelayRow(model: model, clipboardClearTitle: clipboardClearTitle)
-            PrivateKeyCopyConfirmationRow(model: model)
+            .toggleStyle(.switch)
+            .help("Show a confirmation dialog before placing a private key in the clipboard.")
+        } header: {
+            Text("Clipboard Safety")
+        } footer: {
+            Text(
+                "Private key copies are cleared from the clipboard after this delay, "
+                    + "unless you've already copied something else. If you quit the app before "
+                    + "the timer fires, the clipboard will not be cleared."
+            )
         }
     }
 
@@ -238,147 +186,69 @@ private struct ClipboardSafetyContent: View {
     }
 }
 
-private struct ClipboardClearDelayRow: View {
+private struct MenuBarSection: View {
     @Bindable var model: AppModel
-    let clipboardClearTitle: (Int) -> String
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Clipboard Safety")
-                    .font(.headline)
-                Text("Private key copies are cleared from the clipboard after this delay, unless you've already copied something else. If you quit the app before the timer fires, the clipboard will not be cleared.")
-                    .foregroundStyle(.secondary)
+        Section {
+            Toggle(isOn: $model.showsMenuBarItem) {
+                SettingsRowLabel(
+                    title: "Show in Menu Bar",
+                    description: "Show the app's icon in the menu bar with quick access to your recent keys."
+                )
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .toggleStyle(.switch)
+            .help("Show or hide the app's menu bar icon")
 
-            AppFormMenuPicker(
-                selection: $model.clipboardClearSeconds,
-                items: AppPreferences.allowedClipboardClearSeconds.map {
-                    AppFormMenuItem(title: clipboardClearTitle($0), value: $0)
-                },
-                help: "Choose when private key clipboard copies are cleared"
-            )
+            Toggle(isOn: $model.isMinimizeToMenuBarEnabled) {
+                SettingsRowLabel(
+                    title: "Minimize to Menu Bar",
+                    description: "Hides the Dock icon and keeps the app available from the menu bar when the yellow window button is clicked."
+                )
+            }
+            .toggleStyle(.switch)
+            .help("Hide the app in the menu bar instead of minimizing it to the Dock")
+        } header: {
+            Text("Menu Bar")
         }
     }
 }
 
-private struct PrivateKeyCopyConfirmationRow: View {
+private struct SSHDirectorySection: View {
     @Bindable var model: AppModel
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Confirm before copying private keys")
-                    .font(.headline)
-                Text("Show a confirmation dialog before placing a private key in the clipboard.")
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Toggle("", isOn: $model.confirmPrivateKeyCopy)
-                .toggleStyle(.switch)
-                .labelsHidden()
-                .help("Show a confirmation dialog before placing a private key in the clipboard.")
-        }
-    }
-}
-
-private struct SSHDirectoryCard: View {
-    @Bindable var model: AppModel
-
-    var body: some View {
-        InfoCard(padding: SettingsViewMetrics.sectionContentPadding) {
-            HStack(alignment: .top, spacing: 14) {
-                SSHDirectoryIcon()
-                SSHDirectoryContent(model: model)
-            }
-        }
-    }
-}
-
-private struct SSHDirectoryIcon: View {
-    var body: some View {
-        Image(systemName: "folder.badge.gearshape")
-            .font(.title2)
-            .foregroundStyle(.tint)
-            .frame(width: 32)
-    }
-}
-
-private struct SSHDirectoryContent: View {
-    @Bindable var model: AppModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SettingsViewMetrics.sectionInnerSpacing) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("SSH Keys Directory")
-                    .font(.headline)
-                Text("The app lists and manages SSH keys from this directory.")
-                    .foregroundStyle(.secondary)
-            }
-
+        Section {
             SSHDirectoryPathRow(model: model)
 
-            Divider()
-
-            SSHSubfolderInclusionRow(model: model)
+            Toggle(isOn: $model.includeSubfolders) {
+                SettingsRowLabel(
+                    title: "Include Subfolders",
+                    description: "Also list SSH keys stored in folders nested inside the SSH keys directory."
+                )
+            }
+            .toggleStyle(.switch)
+            .help("List keys from subfolders of the SSH keys directory")
 
             if model.includeSubfolders {
-                SSHSubfolderScopeRow(model: model)
+                LabeledContent("Subfolders to include") {
+                    AppFormMenuPicker(
+                        selection: $model.subfolderScope,
+                        items: SSHSubfolderScope.allCases.map {
+                            AppFormMenuItem(title: $0.title, value: $0)
+                        },
+                        help: "Choose whether to include all subfolders or only selected ones"
+                    )
+                }
 
                 if model.subfolderScope == .selectedFolders {
                     SSHSubfolderSelectionRow(model: model)
                 }
             }
-        }
-        .task {
-            await model.refreshAvailableSubfolders()
-        }
-    }
-}
-
-private struct SSHSubfolderInclusionRow: View {
-    @Bindable var model: AppModel
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Include Subfolders")
-                    .font(.headline)
-                Text("Also list SSH keys stored in folders nested inside the SSH keys directory.")
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Toggle("", isOn: $model.includeSubfolders)
-                .toggleStyle(.switch)
-                .labelsHidden()
-                .help("List keys from subfolders of the SSH keys directory")
-        }
-    }
-}
-
-private struct SSHSubfolderScopeRow: View {
-    @Bindable var model: AppModel
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Subfolders to Include")
-                    .font(.headline)
-                Text("Scan every nested folder, or choose specific folders to include.")
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            AppFormMenuPicker(
-                selection: $model.subfolderScope,
-                items: SSHSubfolderScope.allCases.map {
-                    AppFormMenuItem(title: $0.title, value: $0)
-                },
-                help: "Choose whether to include all subfolders or only selected ones"
-            )
+        } header: {
+            Text("SSH Keys Directory")
+        } footer: {
+            Text("The app lists and manages SSH keys from this directory.")
         }
     }
 }
@@ -389,13 +259,8 @@ private struct SSHSubfolderSelectionRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Selected Folders")
-                    .font(.headline)
-                Text(summary)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            SettingsRowLabel(title: "Selected Folders", description: summary)
+            Spacer(minLength: 0)
 
             AppButton("Choose...", systemImage: "checklist") {
                 isSelectionSheetPresented = true
@@ -451,7 +316,8 @@ private struct SSHSubfolderSelectionSheet: View {
             )
 
             HStack(spacing: 8) {
-                SearchField(text: $searchText, placeholder: "Search folders...")
+                TextField("Search folders", text: $searchText)
+                    .textFieldStyle(.roundedBorder)
 
                 AppButton("Select All", action: selectAllFiltered)
                     .disabled(filteredFolders.allSatisfy(selection.contains))
@@ -641,94 +507,46 @@ private struct ChooseFolderButton: View {
     }
 }
 
-private struct SSHConfigFormattingCard: View {
+private struct SSHConfigFormattingSection: View {
     @Bindable var model: AppModel
 
     var body: some View {
-        InfoCard(padding: SettingsViewMetrics.sectionContentPadding) {
-            HStack(alignment: .top, spacing: 14) {
-                SSHConfigFormattingIcon()
-                SSHConfigFormattingContent(model: model)
+        Section {
+            LabeledContent("Indentation") {
+                AppFormMenuPicker(
+                    selection: $model.hostPropertyIndentation,
+                    items: SSHConfigHostPropertyIndentation.allCases.map {
+                        AppFormMenuItem(title: $0.title, value: $0)
+                    },
+                    help: "Choose whether Host properties are written with 2 or 4 leading spaces"
+                )
             }
+        } header: {
+            Text("SSH Config Formatting")
+        } footer: {
+            Text("Choose the indentation used for properties inside Host blocks.")
         }
     }
 }
 
-private struct SSHConfigFormattingIcon: View {
-    var body: some View {
-        Image(systemName: "text.alignleft")
-            .font(.title2)
-            .foregroundStyle(.tint)
-            .frame(width: 32)
-    }
-}
-
-private struct SSHConfigFormattingContent: View {
+private struct SSHConfigBackupsSection: View {
     @Bindable var model: AppModel
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("SSH Config Formatting")
-                    .font(.headline)
-                Text("Choose the indentation used for properties inside Host blocks.")
-                    .foregroundStyle(.secondary)
+        Section {
+            LabeledContent("Backups kept") {
+                AppFormMenuPicker(
+                    selection: $model.configBackupLimit,
+                    items: (SSHConfigBackupLimit.minimum...SSHConfigBackupLimit.maximum).map {
+                        AppFormMenuItem(title: backupLimitTitle(for: $0), value: $0)
+                    },
+                    help: "Choose how many config backups to keep"
+                )
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            AppFormMenuPicker(
-                selection: $model.hostPropertyIndentation,
-                items: SSHConfigHostPropertyIndentation.allCases.map {
-                    AppFormMenuItem(title: $0.title, value: $0)
-                },
-                help: "Choose whether Host properties are written with 2 or 4 leading spaces"
-            )
-        }
-    }
-}
-
-private struct SSHConfigBackupsCard: View {
-    @Bindable var model: AppModel
-
-    var body: some View {
-        InfoCard(padding: SettingsViewMetrics.sectionContentPadding) {
-            HStack(alignment: .top, spacing: 14) {
-                SSHConfigBackupsIcon()
-                SSHConfigBackupsContent(model: model)
-            }
-        }
-    }
-}
-
-private struct SSHConfigBackupsIcon: View {
-    var body: some View {
-        Image(systemName: "clock.arrow.circlepath")
-            .font(.title2)
-            .foregroundStyle(.tint)
-            .frame(width: 32)
-    }
-}
-
-private struct SSHConfigBackupsContent: View {
-    @Bindable var model: AppModel
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("SSH Config Backups")
-                    .font(.headline)
-                Text("Keep incremental copies next to the config file before each overwrite.")
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            AppFormMenuPicker(
-                selection: $model.configBackupLimit,
-                items: (SSHConfigBackupLimit.minimum...SSHConfigBackupLimit.maximum).map {
-                    AppFormMenuItem(title: backupLimitTitle(for: $0), value: $0)
-                },
-                help: "Choose how many config backups to keep"
-            )
+        } header: {
+            Text("SSH Config Backups")
+        } footer: {
+            Text("Keep incremental copies next to the config file before each overwrite.")
         }
     }
 
@@ -737,63 +555,33 @@ private struct SSHConfigBackupsContent: View {
     }
 }
 
-private struct ExternalToolsCard: View {
+private struct ExternalToolsSection: View {
     @Bindable var model: AppModel
 
     var body: some View {
-        InfoCard(padding: SettingsViewMetrics.sectionContentPadding) {
-            HStack(alignment: .top, spacing: 14) {
-                ExternalToolsIcon()
-                ExternalToolsContent(model: model)
+        Section {
+            LabeledContent("SSH Keygen Binary") {
+                ExternalToolStatusBadge(status: model.sshKeygenStatus)
             }
-        }
-    }
-}
 
-private struct ExternalToolsIcon: View {
-    var body: some View {
-        Image(systemName: "terminal")
-            .font(.title2)
-            .foregroundStyle(.tint)
-            .frame(width: 32)
-    }
-}
-
-private struct ExternalToolsContent: View {
-    @Bindable var model: AppModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: SettingsViewMetrics.sectionInnerSpacing) {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .center, spacing: 12) {
-                        Text("SSH Keygen Binary")
-                            .font(.headline)
-
-                        ExternalToolStatusBadge(status: model.sshKeygenStatus)
-
-                        Spacer(minLength: 0)
+            ExternalToolRow(
+                tool: .sshKeygen,
+                path: model.sshKeygenPath,
+                onChoose: chooseSSHKeygen,
+                onReset: {
+                    Task {
+                        await model.resetSSHKeygenPath()
                     }
-
-                    Text("Choose the binaries used for SSH operations when they are not available at the default system path.")
-                        .foregroundStyle(.secondary)
                 }
-
-                ExternalToolRow(
-                    tool: .sshKeygen,
-                    path: model.sshKeygenPath,
-                    onChoose: chooseSSHKeygen,
-                    onReset: {
-                        Task {
-                            await model.resetSSHKeygenPath()
-                        }
-                    }
-                )
-            }
+            )
 
             if let warningMessage = model.sshKeygenStatus.warningMessage {
                 ExternalToolWarning(message: warningMessage)
             }
+        } header: {
+            Text("External Tools")
+        } footer: {
+            Text("Choose the binaries used for SSH operations when they are not available at the default system path.")
         }
     }
 
@@ -825,15 +613,13 @@ private struct ExternalToolRow: View {
     let onReset: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center, spacing: 12) {
-                SSHDirectoryPathLabel(path: ExternalToolPath.displayPath(for: path))
-                AppButton("Choose...", systemImage: "folder", action: onChoose)
-                    .help("Choose the ssh-keygen binary")
-                AppButton("Reset", systemImage: "arrow.counterclockwise", action: onReset)
-                    .disabled(path == tool.defaultPath)
-                    .help("Reset to the default system path")
-            }
+        HStack(alignment: .center, spacing: 12) {
+            SSHDirectoryPathLabel(path: ExternalToolPath.displayPath(for: path))
+            AppButton("Choose...", systemImage: "folder", action: onChoose)
+                .help("Choose the ssh-keygen binary")
+            AppButton("Reset", systemImage: "arrow.counterclockwise", action: onReset)
+                .disabled(path == tool.defaultPath)
+                .help("Reset to the default system path")
         }
     }
 }
@@ -843,7 +629,7 @@ private struct ExternalToolStatusBadge: View {
 
     var body: some View {
         Label(status.title, systemImage: systemImage)
-            .font(.system(size: 12, weight: .semibold))
+            .font(.callout.weight(.semibold))
             .foregroundStyle(foregroundColor)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
@@ -870,12 +656,12 @@ private struct ExternalToolWarning: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.body.weight(.semibold))
                 .foregroundStyle(.orange)
                 .frame(width: 18)
 
             Text(message)
-                .font(.system(size: 13))
+                .font(.body)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -10,6 +10,7 @@ protocol AppPreferencesManaging {
     var configBackupLimit: Int { get }
     var isReadOnlyModeEnabled: Bool { get }
     var isMinimizeToMenuBarEnabled: Bool { get }
+    var showsMenuBarItem: Bool { get }
     var clipboardClearSeconds: Int { get }
     var confirmPrivateKeyCopy: Bool { get }
     func setSSHDirectoryPath(_ path: String)
@@ -21,6 +22,7 @@ protocol AppPreferencesManaging {
     func setConfigBackupLimit(_ limit: Int)
     func setReadOnlyModeEnabled(_ isEnabled: Bool)
     func setMinimizeToMenuBarEnabled(_ isEnabled: Bool)
+    func setShowsMenuBarItem(_ isEnabled: Bool)
     func setClipboardClearSeconds(_ seconds: Int)
     func setConfirmPrivateKeyCopy(_ isEnabled: Bool)
 }
@@ -39,6 +41,7 @@ struct AppPreferences: AppPreferencesManaging {
         static let configBackupLimit = "configBackupLimit"
         static let isReadOnlyModeEnabled = "isReadOnlyModeEnabled"
         static let isMinimizeToMenuBarEnabled = "isMinimizeToMenuBarEnabled"
+        static let showsMenuBarItem = "showsMenuBarItem"
         static let clipboardClearSeconds = "clipboardClearSeconds"
         static let confirmPrivateKeyCopy = "confirmPrivateKeyCopy"
     }
@@ -92,6 +95,10 @@ struct AppPreferences: AppPreferencesManaging {
 
     var isMinimizeToMenuBarEnabled: Bool {
         userDefaults.bool(forKey: Keys.isMinimizeToMenuBarEnabled)
+    }
+
+    var showsMenuBarItem: Bool {
+        userDefaults.object(forKey: Keys.showsMenuBarItem) as? Bool ?? true
     }
 
     var clipboardClearSeconds: Int {
@@ -149,6 +156,10 @@ struct AppPreferences: AppPreferencesManaging {
 
     func setMinimizeToMenuBarEnabled(_ isEnabled: Bool) {
         userDefaults.set(isEnabled, forKey: Keys.isMinimizeToMenuBarEnabled)
+    }
+
+    func setShowsMenuBarItem(_ isEnabled: Bool) {
+        userDefaults.set(isEnabled, forKey: Keys.showsMenuBarItem)
     }
 
     func setClipboardClearSeconds(_ seconds: Int) {
