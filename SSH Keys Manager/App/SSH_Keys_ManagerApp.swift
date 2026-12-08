@@ -66,9 +66,10 @@ private struct NewWindowCommands: Commands {
     }
 }
 
-/// Keys app menu: the SSH keys area's commands. The read-only flag is read
-/// from the shared model on every menu evaluation, so the gating does not
-/// depend on which window or scene is focused.
+/// Keys app menu: the SSH keys area's commands. Generating a new key file
+/// stays available in read-only mode: it creates a new file instead of
+/// modifying an existing one (`AppModel.generateKey` runs a key mutation
+/// that does not require write access). Refresh and Reveal are read-only-safe.
 private struct KeysMenuCommands: Commands {
     let model: AppModel
 
@@ -78,7 +79,6 @@ private struct KeysMenuCommands: Commands {
                 model.activeKeySheet = .generateKey
             }
             .keyboardShortcut("n", modifiers: .command)
-            .disabled(model.isReadOnlyModeEnabled)
 
             Button("Refresh Keys") {
                 model.loadKeys()
@@ -93,7 +93,10 @@ private struct KeysMenuCommands: Commands {
     }
 }
 
-/// Config app menu: the SSH config area's commands.
+/// Config app menu: the SSH config area's commands. Adding a host entry
+/// writes to the existing config file, so it stays disabled in read-only
+/// mode (`AppModel.addConfigHost` runs a config mutation that requires
+/// write access). Refresh and reachability checks are read-only-safe.
 private struct ConfigMenuCommands: Commands {
     let model: AppModel
 
@@ -102,11 +105,13 @@ private struct ConfigMenuCommands: Commands {
             Button("Add Host Entry…") {
                 model.activeConfigSheet = .add
             }
+            .keyboardShortcut("n", modifiers: .command)
             .disabled(model.isReadOnlyModeEnabled)
 
             Button("Refresh Config") {
                 model.loadConfig()
             }
+            .keyboardShortcut("r", modifiers: .command)
 
             Button("Check Host Reachability") {
                 model.checkConfigHostReachability()
@@ -382,6 +387,12 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 /// state of the last evaluation; this writes the live state instead. The model
 /// is shared by every window and scene, so this works regardless of which one
 /// is focused. Open menus and clicks keep using SwiftUI's own live evaluation.
+///
+/// The gating follows the model's mutation rules, not the old phase-2 note:
+/// generating a new key file is allowed in read-only mode (it creates a new
+/// file; `generateKey` runs without write access), so "Generate New Key…" is
+/// always enabled. "Add Host Entry…" mutates the existing config file, so it
+/// tracks the read-only flag.
 private final class ReadOnlyMenuValidation {
     private static var isInstalled = false
 
@@ -413,9 +424,12 @@ private final class ReadOnlyMenuValidation {
     }
 
     private func apply() {
-        let isEnabled = !model.isReadOnlyModeEnabled
+        let canMutateExistingFiles = !model.isReadOnlyModeEnabled
 
-        for title in ["Generate New Key…", "Add Host Entry…"] {
+        for (title, isEnabled) in [
+            ("Generate New Key…", true),
+            ("Add Host Entry…", canMutateExistingFiles),
+        ] {
             firstMenuItem(titled: title)?.isEnabled = isEnabled
         }
     }
@@ -439,14 +453,21 @@ private final class ReadOnlyMenuValidation {
     }
 }
 
-/// Routes the keyboard shortcuts of the Keys app menu at the application
-/// level. A SwiftUI CommandMenu registers its keyboard shortcuts only after
-/// the menu has been opened once, so on a freshly launched app the shortcuts
-/// of a never-opened menu do nothing — even though AppKit matches the closed
+/// Routes the keyboard shortcuts of the app menus at the application level.
+/// A SwiftUI CommandMenu registers its keyboard shortcuts only after the menu
+/// has been opened once, so on a freshly launched app the shortcuts of a
+/// never-opened menu do nothing — even though AppKit matches the closed
 /// items. The router reads the shared model directly, so the shortcuts work
-/// in every menu and window-focus state and honor read-only mode with the
-/// live value. The menu items keep their shortcuts for display, their
-/// open-menu state, and click dispatch.
+/// in every menu and window-focus state (including while the settings window
+/// is key) with the live values.
+///
+/// ⌘N and ⌘R act on the ACTIVE area, matching the menu items that display
+/// them on both areas: ⌘N opens the active area's "New" command — Generate
+/// New Key on the Keys tab, Add Host Entry on the Config tab — and never
+/// switches tabs; in read-only mode the key-area sheet still opens (creating
+/// a new key file is allowed), while the config command is inert because
+/// adding a host writes to the existing config file. ⌘R reloads the active
+/// area's data; both loads are read-only-safe. ⇧⌘R reveals the SSH directory.
 private final class KeysShortcutRouter {
     private static var monitor: Any?
 
@@ -464,12 +485,22 @@ private final class KeysShortcutRouter {
 
             switch (modifiers, character) {
             case (.command, "n"):
-                guard !model.isReadOnlyModeEnabled else {
-                    return nil
+                switch model.selectedTab {
+                case .keys:
+                    model.activeKeySheet = .generateKey
+                case .config:
+                    guard !model.isReadOnlyModeEnabled else {
+                        return nil
+                    }
+                    model.activeConfigSheet = .add
                 }
-                model.activeKeySheet = .generateKey
             case (.command, "r"):
-                model.loadKeys()
+                switch model.selectedTab {
+                case .keys:
+                    model.loadKeys()
+                case .config:
+                    model.loadConfig()
+                }
             case ([.command, .shift], "r"):
                 model.revealSSHDirectoryInFinder()
             default:

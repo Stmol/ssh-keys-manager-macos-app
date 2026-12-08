@@ -4,23 +4,22 @@ struct AppShellView: View {
     @Bindable var model: AppModel
 
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            TabView(selection: $model.selectedTab) {
-                Tab(AppTab.keys.title, systemImage: AppTab.keys.systemImage, value: AppTab.keys) {
-                    SSHKeysView(model: model)
-                        .navigationTitle(AppTab.keys.windowTitle)
-                }
-
-                Tab(AppTab.config.title, systemImage: AppTab.config.systemImage, value: AppTab.config) {
-                    SSHConfigView(model: model)
-                        .navigationTitle(AppTab.config.windowTitle)
-                }
+        TabView(selection: $model.selectedTab) {
+            Tab(AppTab.keys.title, systemImage: AppTab.keys.systemImage, value: AppTab.keys) {
+                SSHKeysView(model: model)
+                    .navigationTitle(AppTab.keys.windowTitle)
             }
 
+            Tab(AppTab.config.title, systemImage: AppTab.config.systemImage, value: AppTab.config) {
+                SSHConfigView(model: model)
+                    .navigationTitle(AppTab.config.windowTitle)
+            }
+        }
+        .toolbar {
             if model.isReadOnlyModeEnabled {
-                ReadOnlyModeStatusBadge()
-                    .padding(.top, 10)
-                    .padding(.trailing, 12)
+                ToolbarItem(placement: .status) {
+                    ReadOnlyModeStatusBadge()
+                }
             }
         }
         .notificationOverlay($model.notification)
@@ -137,13 +136,18 @@ struct AppShellView: View {
     }
 }
 
-/// Status chip shown over the tab content while the app runs in read-only
-/// mode. It reports state; it is not an action.
+/// Status chip in the window toolbar while the app runs in read-only mode.
+/// It rides the system's status placement at the shell level, so the toolbar
+/// — the same bar that hosts the tab bar — frames it on both tabs instead of
+/// the chip floating over content. It reports state; it is not an action.
+/// The toolbar renders plain Labels icon-only, so the title-and-icon style
+/// keeps the chip's text visible.
 struct ReadOnlyModeStatusBadge: View {
     var body: some View {
         Label("Read-only", systemImage: "checkmark.circle.fill")
             .font(.caption)
             .foregroundStyle(.secondary)
+            .labelStyle(.titleAndIcon)
             .accessibilityLabel("Read-only mode is enabled")
     }
 }
