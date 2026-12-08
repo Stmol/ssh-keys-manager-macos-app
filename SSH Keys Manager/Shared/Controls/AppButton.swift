@@ -72,7 +72,6 @@ struct AppPopoverOptionButton: View {
     let action: () -> Void
 
     @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.colorScheme) private var colorScheme
     @State private var isHovered = false
 
     var body: some View {
@@ -87,11 +86,16 @@ struct AppPopoverOptionButton: View {
 
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(foregroundStyle)
+            .foregroundStyle(isEnabled ? Color.primary : Color.secondary)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
-            .background(backgroundColor, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .background {
+                if isEnabled && isHovered {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(.quaternary)
+                }
+            }
             .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -102,30 +106,6 @@ struct AppPopoverOptionButton: View {
         .animation(AppControlMetrics.stateAnimation, value: isHovered)
         .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-    }
-
-    private var foregroundStyle: Color {
-        guard isEnabled else {
-            return .secondary
-        }
-
-        return isSelected ? Color(nsColor: .controlAccentColor) : .primary
-    }
-
-    private var backgroundColor: Color {
-        guard isEnabled else {
-            return .clear
-        }
-
-        if isHovered {
-            return Color(nsColor: .controlAccentColor).opacity(colorScheme == .dark ? 0.22 : 0.14)
-        }
-
-        if isSelected {
-            return Color(nsColor: .controlAccentColor).opacity(colorScheme == .dark ? 0.14 : 0.08)
-        }
-
-        return .clear
     }
 }
 
