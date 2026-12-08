@@ -2,6 +2,9 @@ import AppKit
 import SwiftUI
 
 struct SettingsView: View {
+    /// Title of the settings window; the app delegate matches it to apply window sizing.
+    static let windowTitle = "SSH Keys Manager Settings"
+
     @Bindable var model: AppModel
 
     var body: some View {
@@ -22,7 +25,15 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .navigationTitle("SSH Keys Manager Settings")
+        .navigationTitle(Self.windowTitle)
+        .frame(
+            minWidth: SettingsWindowMetrics.minWidth,
+            idealWidth: SettingsWindowMetrics.maxWidth,
+            maxWidth: SettingsWindowMetrics.maxWidth,
+            minHeight: SettingsWindowMetrics.minHeight,
+            idealHeight: SettingsWindowMetrics.idealHeight,
+            maxHeight: SettingsWindowMetrics.maxHeight
+        )
         .onAppear {
             model.refreshSSHKeygenStatus()
         }
@@ -30,6 +41,17 @@ struct SettingsView: View {
             await model.refreshAvailableSubfolders()
         }
     }
+}
+
+/// Size caps for the settings window: user-resizable between min and max (the
+/// Form scrolls below its ideal height); proportions follow the system Settings
+/// window. Applied by the Window scene from the content frame below.
+enum SettingsWindowMetrics {
+    static let minWidth: CGFloat = 480
+    static let maxWidth: CGFloat = 720
+    static let minHeight: CGFloat = 320
+    static let idealHeight: CGFloat = 560
+    static let maxHeight: CGFloat = 640
 }
 
 /// Title plus secondary description shown under it — the label content of a settings row.
@@ -44,6 +66,35 @@ private struct SettingsRowLabel: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
+    }
+}
+
+/// Toggle row with the label block on the leading edge and a switch vertically
+/// centered on the full row height. The switch carries the full setting
+/// (title plus description) as its accessibility label.
+private struct SettingsToggleRow: View {
+    let title: String
+    let description: String
+    let help: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        HStack(alignment: .center) {
+            SettingsRowLabel(title: title, description: description)
+            Spacer(minLength: 0)
+
+            Toggle(isOn: $isOn) {
+                Text(accessibilityLabel)
+            }
+            .toggleStyle(.switch)
+            .labelsHidden()
+            .accessibilityLabel(accessibilityLabel)
+            .help(help)
+        }
+    }
+
+    private var accessibilityLabel: String {
+        "\(title). \(description)"
     }
 }
 
@@ -120,14 +171,12 @@ private struct ReadOnlyModeSection: View {
 
     var body: some View {
         Section {
-            Toggle(isOn: $model.isReadOnlyModeEnabled) {
-                SettingsRowLabel(
-                    title: "Read-only",
-                    description: "Prevents editing, overwriting, renaming, or deleting existing SSH files."
-                )
-            }
-            .toggleStyle(.switch)
-            .help("Allow viewing, copying, and creating new key files while blocking destructive file changes.")
+            SettingsToggleRow(
+                title: "Read-only",
+                description: "Prevents editing, overwriting, renaming, or deleting existing SSH files.",
+                help: "Allow viewing, copying, and creating new key files while blocking destructive file changes.",
+                isOn: $model.isReadOnlyModeEnabled
+            )
         } header: {
             Text("Read-only")
         }
@@ -149,14 +198,12 @@ private struct ClipboardSafetySection: View {
                 )
             }
 
-            Toggle(isOn: $model.confirmPrivateKeyCopy) {
-                SettingsRowLabel(
-                    title: "Confirm before copying private keys",
-                    description: "Show a confirmation dialog before placing a private key in the clipboard."
-                )
-            }
-            .toggleStyle(.switch)
-            .help("Show a confirmation dialog before placing a private key in the clipboard.")
+            SettingsToggleRow(
+                title: "Confirm before copying private keys",
+                description: "Show a confirmation dialog before placing a private key in the clipboard.",
+                help: "Show a confirmation dialog before placing a private key in the clipboard.",
+                isOn: $model.confirmPrivateKeyCopy
+            )
         } header: {
             Text("Clipboard Safety")
         } footer: {
@@ -191,23 +238,19 @@ private struct MenuBarSection: View {
 
     var body: some View {
         Section {
-            Toggle(isOn: $model.showsMenuBarItem) {
-                SettingsRowLabel(
-                    title: "Show in Menu Bar",
-                    description: "Show the app's icon in the menu bar with quick access to your recent keys."
-                )
-            }
-            .toggleStyle(.switch)
-            .help("Show or hide the app's menu bar icon")
+            SettingsToggleRow(
+                title: "Show in Menu Bar",
+                description: "Show the app's icon in the menu bar with quick access to your recent keys.",
+                help: "Show or hide the app's menu bar icon",
+                isOn: $model.showsMenuBarItem
+            )
 
-            Toggle(isOn: $model.isMinimizeToMenuBarEnabled) {
-                SettingsRowLabel(
-                    title: "Minimize to Menu Bar",
-                    description: "Hides the Dock icon and keeps the app available from the menu bar when the yellow window button is clicked."
-                )
-            }
-            .toggleStyle(.switch)
-            .help("Hide the app in the menu bar instead of minimizing it to the Dock")
+            SettingsToggleRow(
+                title: "Minimize to Menu Bar",
+                description: "Hides the Dock icon and keeps the app available from the menu bar when the yellow window button is clicked.",
+                help: "Hide the app in the menu bar instead of minimizing it to the Dock",
+                isOn: $model.isMinimizeToMenuBarEnabled
+            )
         } header: {
             Text("Menu Bar")
         }
@@ -221,14 +264,12 @@ private struct SSHDirectorySection: View {
         Section {
             SSHDirectoryPathRow(model: model)
 
-            Toggle(isOn: $model.includeSubfolders) {
-                SettingsRowLabel(
-                    title: "Include Subfolders",
-                    description: "Also list SSH keys stored in folders nested inside the SSH keys directory."
-                )
-            }
-            .toggleStyle(.switch)
-            .help("List keys from subfolders of the SSH keys directory")
+            SettingsToggleRow(
+                title: "Include Subfolders",
+                description: "Also list SSH keys stored in folders nested inside the SSH keys directory.",
+                help: "List keys from subfolders of the SSH keys directory",
+                isOn: $model.includeSubfolders
+            )
 
             if model.includeSubfolders {
                 LabeledContent("Subfolders to include") {
