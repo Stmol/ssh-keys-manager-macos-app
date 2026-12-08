@@ -36,7 +36,7 @@ struct SSHKeysSidebar: View {
                 selectedKeyID: $selectedKeyID
             )
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                SidebarSearchField(text: $searchText, placeholder: "Search keys")
+                SidebarSearchField(text: $searchText, placeholder: "Filter")
                     .padding(.horizontal, 12)
                     .padding(.top, 8)
                     .padding(.bottom, 10)

@@ -2,17 +2,19 @@ import SwiftUI
 
 struct SSHConfigView: View {
     @Bindable var model: AppModel
-    @State private var columnVisibility: NavigationSplitViewVisibility = .all
 
-    /// Hidden lists have nothing to control: the sidebar actions render only
-    /// while the sidebar column is shown; the primary action stays reachable
-    /// in the toolbar in both states (owner decision 2026-12-09, round 2).
-    private var isSidebarShown: Bool {
-        columnVisibility != .detailOnly
+    /// Shared sidebar visibility (owner decision 2026-12-09, round 3): one
+    /// model-owned source of truth drives both area split views, so the
+    /// sidebar collapses and restores in sync across tabs.
+    private var sidebarVisibility: Binding<NavigationSplitViewVisibility> {
+        Binding(
+            get: { model.isSidebarShown ? .all : .detailOnly },
+            set: { model.isSidebarShown = $0 != .detailOnly }
+        )
     }
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $columnVisibility) {
+        NavigationSplitView(columnVisibility: sidebarVisibility) {
             SSHConfigSidebar(
                 entries: model.displayedConfigEntries,
                 sshDirectoryPath: model.sshDirectoryPath,
@@ -29,15 +31,9 @@ struct SSHConfigView: View {
             )
             .navigationSplitViewColumnWidth(min: 200, ideal: 320, max: 480)
             .toolbar {
-                if isSidebarShown {
-                    ToolbarItem(placement: .primaryAction) {
-                        SortOrderMenu(
-                            sortOrder: $model.configSortOrder,
-                            help: "Sort SSH config hosts",
-                            accessibilityLabel: "Sort SSH config hosts"
-                        )
-                    }
-
+                // Unified order across both areas (owner decision round 3):
+                // [refresh] [sort] [area-specific: reachability] [add/primary].
+                if model.isSidebarShown {
                     ToolbarItem(placement: .primaryAction) {
                         Button {
                             model.loadConfig()
@@ -46,6 +42,14 @@ struct SSHConfigView: View {
                         }
                         .disabled(model.isLoadingConfig)
                         .help("Refresh SSH config from disk")
+                    }
+
+                    ToolbarItem(placement: .primaryAction) {
+                        SortOrderMenu(
+                            sortOrder: $model.configSortOrder,
+                            help: "Sort SSH config hosts",
+                            accessibilityLabel: "Sort SSH config hosts"
+                        )
                     }
 
                     ToolbarItem(placement: .primaryAction) {
@@ -84,7 +88,7 @@ struct SSHConfigView: View {
             )
         }
         .toolbar {
-            if !isSidebarShown {
+            if !model.isSidebarShown {
                 ToolbarItem(placement: .navigation) {
                     addHostEntryButton
                 }

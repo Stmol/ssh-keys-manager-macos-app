@@ -57,12 +57,14 @@ private struct AppSheetSupportingTextModifier: ViewModifier {
     }
 }
 
-/// Pinned sidebar search field (owner decision 2026-12-09, review round 2),
-/// replacing `.searchable` and its trailing toolbar button: a capsule with a
-/// semantic gray fill, a magnifying-glass icon in a circle at the leading
-/// edge, live filtering, and the system focus ring — Rex Filter style, kept
-/// system-adjacent with semantic colors only. Hides together with the sidebar
-/// when the column collapses.
+/// Pinned sidebar search field (owner decision 2026-12-09, review rounds 2–3),
+/// replacing `.searchable` and its trailing toolbar button. Matches the system
+/// search field anatomy — leading Search icon, placeholder text, Clear button
+/// — in a capsule with a light neutral system fill: the icon and placeholder
+/// keep the standard secondary/placeholder label colors and there is no
+/// added circle or heavy fill (round 3; HIG color: use dynamic system colors
+/// as intended, never a label color as a background). Live filtering, system
+/// focus ring; hides together with the sidebar when the column collapses.
 struct SidebarSearchField: View {
     @Binding var text: String
     let placeholder: String
@@ -72,8 +74,6 @@ struct SidebarSearchField: View {
             Image(systemName: "magnifyingglass")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.secondary)
-                .frame(width: 24, height: 24)
-                .background(Circle().fill(.tertiary))
 
             TextField(placeholder, text: $text)
                 .textFieldStyle(.plain)
@@ -91,9 +91,9 @@ struct SidebarSearchField: View {
                 .accessibilityLabel("Clear search")
             }
         }
-        .padding(.leading, 6)
+        .padding(.leading, 10)
         .padding(.trailing, 10)
-        .padding(.vertical, 6)
+        .padding(.vertical, 8)
         .background(Capsule().fill(.quaternary))
     }
 }

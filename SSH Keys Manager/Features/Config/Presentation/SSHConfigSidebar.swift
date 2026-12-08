@@ -38,7 +38,7 @@ struct SSHConfigSidebar: View {
                 selectedEntryID: $selectedEntryID
             )
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                SidebarSearchField(text: $searchText, placeholder: "Search hosts")
+                SidebarSearchField(text: $searchText, placeholder: "Filter")
                     .padding(.horizontal, 12)
                     .padding(.top, 8)
                     .padding(.bottom, 10)
