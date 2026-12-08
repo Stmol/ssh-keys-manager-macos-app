@@ -1,11 +1,22 @@
 import SwiftUI
 
+/// Row-level actions presented by the config list's context menu. Built by the
+/// area view on top of the shared model; the list and rows stay model-free.
+struct SSHConfigRowActions {
+    /// False while the app runs in read-only mode: every config mutation
+    /// (add, edit, delete) writes to the existing config file and disables
+    /// in every entry point.
+    let canMutateExistingFiles: Bool
+    let edit: (SSHConfigEntry) -> Void
+    let delete: (SSHConfigEntry) -> Void
+}
+
 struct SSHConfigEntryList: View {
     let entries: [SSHConfigEntry]
     let isLoading: Bool
     let errorMessage: String?
-    let isConfigFileMissing: Bool
     let hostStatuses: [SSHConfigEntry.ID: SSHConfigHostReachabilityStatus]
+    let rowActions: SSHConfigRowActions
     @Binding var selectedEntryID: SSHConfigEntry.ID?
 
     var body: some View {
@@ -30,31 +41,35 @@ struct SSHConfigEntryList: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                GeometryReader { proxy in
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 2) {
-                            if entries.isEmpty || isConfigFileMissing {
-                                Spacer(minLength: 0)
-                            } else {
-                                ForEach(entries) { entry in
-                                    SSHConfigRow(
-                                        entry: entry,
-                                        status: hostStatuses[entry.id],
-                                        isSelected: selectedEntryID == entry.id
-                                    )
-                                        .onTapGesture {
-                                            selectedEntryID = entry.id
-                                        }
-                                }
+                List(selection: $selectedEntryID) {
+                    ForEach(entries) { entry in
+                        SSHConfigRow(entry: entry, status: hostStatuses[entry.id])
+                            .tag(entry.id)
+                            .contextMenu {
+                                contextMenu(for: entry)
                             }
-                        }
-                        .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .topLeading)
                     }
-                    .scrollContentBackground(.hidden)
-                    .scrollBounceBehavior(.always)
                 }
+                .listStyle(.sidebar)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Mirrors the detail view's Edit Entry / Delete Entry actions. Both
+    /// mutate the existing config file and disable in read-only mode.
+    @ViewBuilder
+    private func contextMenu(for entry: SSHConfigEntry) -> some View {
+        Button("Edit…") {
+            rowActions.edit(entry)
+        }
+        .disabled(!rowActions.canMutateExistingFiles)
+
+        Divider()
+
+        Button("Delete…", role: .destructive) {
+            rowActions.delete(entry)
+        }
+        .disabled(!rowActions.canMutateExistingFiles)
     }
 }

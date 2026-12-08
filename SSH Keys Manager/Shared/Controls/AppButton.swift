@@ -63,7 +63,6 @@ enum AppControlMetrics {
     static let buttonCornerRadius: CGFloat = 7
     static let iconButtonSize: CGFloat = 28
     static let minHitSize: CGFloat = 20
-    static let stateAnimation = Animation.easeOut(duration: 0.12)
 }
 
 struct AppInlineButton: View {

@@ -1,79 +1,41 @@
 import SwiftUI
 
+/// Sidebar row content: icon, host, hostname, user badge, reachability
+/// indicator. The sidebar `List` paints selection and hover; this view draws
+/// no row chrome.
 struct SSHConfigRow: View {
     let entry: SSHConfigEntry
     let status: SSHConfigHostReachabilityStatus?
-    let isSelected: Bool
-    @State private var isHovered = false
 
     var body: some View {
         HStack(spacing: 10) {
-            ConfigRowIcon(isSelected: isSelected)
-            ConfigRowText(entry: entry, isSelected: isSelected)
+            ConfigRowIcon()
+            ConfigRowText(entry: entry)
                 .layoutPriority(1)
             Spacer()
             if let user = entry.user {
-                ConfigUserBadge(user: user, isSelected: isSelected)
+                ConfigUserBadge(user: user)
             }
             if let status {
-                ConfigHostReachabilityIndicator(status: status, isSelected: isSelected)
+                ConfigHostReachabilityIndicator(status: status)
             }
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            rowBackground
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-        }
-        .contentShape(RoundedRectangle(cornerRadius: 8))
-        .onHover { hovering in
-            isHovered = hovering
-        }
-        .animation(.easeOut(duration: 0.12), value: isHovered)
-    }
-
-    @ViewBuilder
-    private var rowBackground: some View {
-        if isSelected {
-            Color(nsColor: .controlAccentColor)
-        } else if isHovered {
-            Color(nsColor: .controlAccentColor).opacity(0.14)
-        } else {
-            Color.clear
         }
     }
 }
 
+/// Symbol-based reachability status: color + help + accessibility label carry
+/// the state; the glyph pulses only while a check is running, and not at all
+/// when the user reduced motion.
 private struct ConfigHostReachabilityIndicator: View {
     let status: SSHConfigHostReachabilityStatus
-    let isSelected: Bool
 
-    @State private var isPulsing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Circle()
-            .fill(indicatorColor)
-            .frame(width: 10, height: 10)
-            .overlay {
-                Circle()
-                    .strokeBorder(borderColor, lineWidth: 0.8)
-            }
-            .opacity(status == .checking ? (isPulsing ? 0.45 : 0.95) : 1)
-            .animation(
-                status == .checking
-                    ? .easeInOut(duration: 1.1).repeatForever(autoreverses: true)
-                    : .default,
-                value: isPulsing
-            )
-            .onAppear {
-                if status == .checking {
-                    isPulsing = true
-                }
-            }
-            .onChange(of: status) { _, newStatus in
-                isPulsing = newStatus == .checking
-            }
+        Image(systemName: "circle.fill")
+            .font(.caption2)
+            .foregroundStyle(indicatorColor)
+            .symbolEffect(.pulse, isActive: status == .checking && !reduceMotion)
             .help(helpText)
             .accessibilityLabel(helpText)
     }
@@ -81,18 +43,14 @@ private struct ConfigHostReachabilityIndicator: View {
     private var indicatorColor: Color {
         switch status {
         case .checking:
-            return isSelected ? Color.white.opacity(0.72) : Color.gray
+            return .secondary
         case .reachable:
-            return isSelected ? Color.white.opacity(0.95) : Color.green
+            return .green
         case .unreachable:
-            return isSelected ? Color.white.opacity(0.95) : Color.red
+            return .red
         case .error:
-            return isSelected ? Color.white.opacity(0.95) : Color.orange
+            return .orange
         }
-    }
-
-    private var borderColor: Color {
-        isSelected ? Color.white.opacity(0.28) : Color.primary.opacity(0.12)
     }
 
     private var helpText: String {
@@ -111,7 +69,6 @@ private struct ConfigHostReachabilityIndicator: View {
 
 private struct ConfigUserBadge: View {
     let user: String
-    let isSelected: Bool
 
     private var maximumTextWidth: CGFloat? {
         user.count > 16 ? 92 : nil
@@ -120,39 +77,35 @@ private struct ConfigUserBadge: View {
     var body: some View {
         Text(user)
             .font(.caption2.weight(.semibold))
-            .foregroundStyle(isSelected ? Color.white.opacity(0.9) : Color.secondary)
+            .foregroundStyle(.secondary)
             .lineLimit(1)
             .truncationMode(.middle)
             .frame(maxWidth: maximumTextWidth)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(isSelected ? Color.white.opacity(0.16) : Color.primary.opacity(0.08), in: Capsule())
+            .background(Color.primary.opacity(0.08), in: Capsule())
     }
 }
 
 private struct ConfigRowIcon: View {
-    let isSelected: Bool
-
     var body: some View {
         Image(systemName: "server.rack")
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(isSelected ? Color.white : Color.accentColor)
-            .frame(width: 24, height: 18, alignment: .center)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .frame(width: 24)
     }
 }
 
 private struct ConfigRowText: View {
     let entry: SSHConfigEntry
-    let isSelected: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(entry.host)
                 .font(.headline)
-                .foregroundStyle(isSelected ? Color.white : Color.primary)
             Text(entry.hostName)
                 .font(.caption)
-                .foregroundStyle(isSelected ? Color.white.opacity(0.82) : Color.secondary)
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
         }

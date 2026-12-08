@@ -4,6 +4,7 @@ struct SSHKeyDetailContent: View {
     private let contentSpacing: CGFloat = 14
 
     let key: SSHKeyItem
+    let isReadOnlyModeEnabled: Bool
     let onReveal: () -> Void
     let onCopyPublicKey: () async -> Void
     let onCopyPrivateKey: () async -> Void
@@ -35,6 +36,7 @@ struct SSHKeyDetailContent: View {
                     canCopyPublicKey: key.publicKeyPath != nil,
                     canCopyPrivateKey: key.privateKeyPath != nil,
                     canEditComment: key.publicKeyPath != nil,
+                    isReadOnlyModeEnabled: isReadOnlyModeEnabled,
                     hasPrivateKey: key.privateKeyPath != nil,
                     isPassphraseProtected: key.isPassphraseProtected,
                     onReveal: onReveal,

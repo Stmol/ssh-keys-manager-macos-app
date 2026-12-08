@@ -4,11 +4,9 @@ struct SSHKeysView: View {
     @Bindable var model: AppModel
 
     var body: some View {
-        HStack(spacing: 0) {
+        NavigationSplitView {
             SSHKeysSidebar(
                 keys: model.displayedKeys,
-                completePairCount: model.keys.count,
-                otherKeyCount: model.otherKeys.count,
                 sshDirectoryPath: model.sshDirectoryPath,
                 isLoading: model.isLoadingKeys,
                 errorMessage: model.keyErrorMessage,
@@ -16,23 +14,15 @@ struct SSHKeysView: View {
                 onRevealDirectory: {
                     model.revealSSHDirectoryInFinder()
                 },
-                onRefresh: {
-                    model.loadKeys()
-                },
-                onGenerateKeyRequest: {
-                    model.activeKeySheet = .generateKey
-                },
-                selectedList: $model.selectedKeyList,
-                sortOrder: $model.keySortOrder,
-                selectedKeyID: $model.selectedKeyID,
-                searchText: $model.searchText
+                rowActions: keyRowActions,
+                selectedKeyID: $model.selectedKeyID
             )
-
-            Divider()
-
+            .navigationSplitViewColumnWidth(min: 200, ideal: 320, max: 480)
+        } detail: {
             SSHKeyDetailView(
                 key: model.selectedKey,
                 emptyState: keyDetailEmptyState,
+                isReadOnlyModeEnabled: model.isReadOnlyModeEnabled,
                 onReveal: {
                     model.revealSelectedKeyInFinder()
                 },
@@ -67,11 +57,91 @@ struct SSHKeysView: View {
                     model.activeKeyDetailSheet = sheet
                 }
             )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .searchable(
+            text: $model.searchText,
+            placement: .toolbar,
+            prompt: "Search keys"
+        )
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                SSHKeyFilterMenu(
+                    selectedList: $model.selectedKeyList,
+                    completePairCount: model.keys.count,
+                    otherKeyCount: model.otherKeys.count
+                )
+            }
+
+            ToolbarItem(placement: .primaryAction) {
+                SortOrderMenu(
+                    sortOrder: $model.keySortOrder,
+                    help: "Sort SSH keys",
+                    accessibilityLabel: "Sort SSH keys"
+                )
+            }
+
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    model.loadKeys()
+                } label: {
+                    Label("Refresh Keys", systemImage: "arrow.clockwise")
+                }
+                .disabled(model.isLoadingKeys)
+                .help("Refresh SSH keys from the selected directory")
+            }
+
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    model.activeKeySheet = .generateKey
+                } label: {
+                    Label("Generate New Key", systemImage: "plus")
+                }
+                .buttonStyle(.glassProminent)
+                .disabled(model.isLoadingKeys)
+                .help("Generate a new private and public SSH key pair")
+            }
         }
         .task(id: model.sshDirectoryPath) {
             await model.loadKeysIfNeeded()
         }
+    }
+
+    /// Context-menu actions for key rows. Sheet-presenting actions select the
+    /// row first: the sheets present the model's selected key. Generating and
+    /// duplicating stay available in read-only mode; renaming and deleting
+    /// mutate existing files and disable in read-only mode.
+    private var keyRowActions: SSHKeyRowActions {
+        SSHKeyRowActions(
+            canMutateExistingFiles: !model.isReadOnlyModeEnabled,
+            copyPublicKey: { key in
+                Task {
+                    await model.copyPublicKey(for: key)
+                }
+            },
+            copyPrivateKey: { key in
+                Task {
+                    await model.copyPrivateKey(for: key)
+                }
+            },
+            copyFingerprint: { key in
+                model.copyFingerprint(for: key)
+            },
+            rename: { key in
+                model.selectedKeyID = key.id
+                model.activeKeyDetailSheet = .rename
+            },
+            duplicate: { key in
+                model.selectedKeyID = key.id
+                model.activeKeyDetailSheet = .duplicate
+            },
+            reveal: { key in
+                model.revealKeyInFinder(key)
+            },
+            delete: { key in
+                model.selectedKeyID = key.id
+                model.activeKeyDetailSheet = .delete
+            }
+        )
     }
 
     private var keyDetailEmptyState: AppEmptyStateContent {
@@ -91,25 +161,10 @@ struct SSHKeysView: View {
             )
         }
 
-        switch model.selectedKeyList {
-        case .completePairs where model.keys.isEmpty:
-            return AppEmptyStateContent(
-                title: "Select a Key",
-                message: "Choose a key in the sidebar to display its details.",
-                systemImage: "key"
-            )
-        case .otherKeys where model.otherKeys.isEmpty:
-            return AppEmptyStateContent(
-                title: "Select a Key",
-                message: "Choose a key in the sidebar to display its details.",
-                systemImage: "key"
-            )
-        default:
-            return AppEmptyStateContent(
-                title: "Select a Key",
-                message: "Choose a key in the sidebar to display its details.",
-                systemImage: "key"
-            )
-        }
+        return AppEmptyStateContent(
+            title: "Select a Key",
+            message: "Choose a key in the sidebar to display its details.",
+            systemImage: "key"
+        )
     }
 }

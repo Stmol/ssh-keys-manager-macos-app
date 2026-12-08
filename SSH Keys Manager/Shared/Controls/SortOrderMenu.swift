@@ -4,6 +4,7 @@ protocol SortOrderOption: CaseIterable, Identifiable, Equatable {
     var title: String { get }
 }
 
+/// Sort order as a native toolbar menu with checkmarked toggles.
 struct SortOrderMenu<Option: SortOrderOption>: View {
     @Binding var sortOrder: Option
     let help: String
@@ -18,9 +19,7 @@ struct SortOrderMenu<Option: SortOrderOption>: View {
             Label(accessibilityLabel, systemImage: "arrow.up.arrow.down")
                 .labelStyle(.iconOnly)
         }
-        .buttonStyle(.borderless)
         .menuIndicator(.hidden)
-        .frame(width: AppControlMetrics.iconButtonSize, height: AppControlMetrics.iconButtonSize)
         .help(help)
     }
 

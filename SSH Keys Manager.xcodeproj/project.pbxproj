@@ -35,7 +35,6 @@
 		A0000000000000000000101C /* SSHKeyListKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001C /* SSHKeyListKind.swift */; };
 		A0000000000000000000101D /* SSHKeySortOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001D /* SSHKeySortOrder.swift */; };
 		A0000000000000000000101E /* SSHKeyItem+Naming.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001E /* SSHKeyItem+Naming.swift */; };
-		A0000000000000000000101F /* ToolbarIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001F /* ToolbarIcon.swift */; };
 		A00000000000000000001020 /* SSHKeyDetailContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000020 /* SSHKeyDetailContent.swift */; };
 		A00000000000000000001021 /* SSHKeyMetadataCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000021 /* SSHKeyMetadataCard.swift */; };
 		A00000000000000000001022 /* SSHKeyActionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000022 /* SSHKeyActionsView.swift */; };
@@ -120,7 +119,6 @@
 		A0000000000000000000001C /* SSHKeyListKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyListKind.swift; sourceTree = "<group>"; };
 		A0000000000000000000001D /* SSHKeySortOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeySortOrder.swift; sourceTree = "<group>"; };
 		A0000000000000000000001E /* SSHKeyItem+Naming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SSHKeyItem+Naming.swift"; sourceTree = "<group>"; };
-		A0000000000000000000001F /* ToolbarIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarIcon.swift; sourceTree = "<group>"; };
 		A00000000000000000000020 /* SSHKeyDetailContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyDetailContent.swift; sourceTree = "<group>"; };
 		A00000000000000000000021 /* SSHKeyMetadataCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyMetadataCard.swift; sourceTree = "<group>"; };
 		A00000000000000000000022 /* SSHKeyActionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyActionsView.swift; sourceTree = "<group>"; };
@@ -381,7 +379,6 @@
 				A0000000000000000000000A /* DetailTitle.swift */,
 				A0000000000000000000000B /* InfoCard.swift */,
 				A0000000000000000000000C /* SectionHeader.swift */,
-				A0000000000000000000001F /* ToolbarIcon.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -594,7 +591,6 @@
 				A0000000000000000000100C /* SectionHeader.swift in Sources */,
 				A00000000000000000001029 /* FormControls.swift in Sources */,
 				A00000000000000000001028 /* SortOrderMenu.swift in Sources */,
-				A0000000000000000000101F /* ToolbarIcon.swift in Sources */,
 				A0000000000000000000100D /* AppShellView.swift in Sources */,
 				A0000000000000000000100F /* SSHConfigDetailView.swift in Sources */,
 				A00000000000000000001043 /* SSHConfigHostEditorView.swift in Sources */,

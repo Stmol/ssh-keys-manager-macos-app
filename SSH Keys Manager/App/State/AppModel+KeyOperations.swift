@@ -47,7 +47,11 @@ extension AppModel {
             return
         }
 
-        keyActions.reveal(selectedKey)
+        revealKeyInFinder(selectedKey)
+    }
+
+    func revealKeyInFinder(_ key: SSHKeyItem) {
+        keyActions.reveal(key)
     }
 
     func copySelectedPublicKey() async {
@@ -99,7 +103,11 @@ extension AppModel {
             return
         }
 
-        keyActions.copyFingerprint(selectedKey)
+        copyFingerprint(for: selectedKey)
+    }
+
+    func copyFingerprint(for key: SSHKeyItem) {
+        keyActions.copyFingerprint(key)
         showNotification("Fingerprint was copied to the clipboard", kind: .success)
     }
 
