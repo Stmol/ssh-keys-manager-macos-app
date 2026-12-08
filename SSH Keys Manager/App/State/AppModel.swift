@@ -1,6 +1,10 @@
 import Foundation
 import Observation
 
+extension Notification.Name {
+    static let appShowsMenuBarItemDidChange = Notification.Name("AppShowsMenuBarItemDidChange")
+}
+
 @MainActor
 @Observable
 final class AppModel {
@@ -54,6 +58,15 @@ final class AppModel {
     var isMinimizeToMenuBarEnabled: Bool {
         didSet {
             preferences.setMinimizeToMenuBarEnabled(isMinimizeToMenuBarEnabled)
+        }
+    }
+    var showsMenuBarItem: Bool {
+        didSet {
+            preferences.setShowsMenuBarItem(showsMenuBarItem)
+
+            if oldValue != showsMenuBarItem {
+                NotificationCenter.default.post(name: .appShowsMenuBarItemDidChange, object: nil)
+            }
         }
     }
     var sshKeygenStatus: ExternalToolStatus
@@ -141,6 +154,7 @@ final class AppModel {
         self.configBackupLimit = resolvedDependencies.preferences.configBackupLimit
         self.isReadOnlyModeEnabled = resolvedDependencies.preferences.isReadOnlyModeEnabled
         self.isMinimizeToMenuBarEnabled = resolvedDependencies.preferences.isMinimizeToMenuBarEnabled
+        self.showsMenuBarItem = resolvedDependencies.preferences.showsMenuBarItem
         self.sshKeygenStatus = resolvedDependencies.externalToolValidator.status(
             for: .sshKeygen,
             path: resolvedDependencies.preferences.sshKeygenPath

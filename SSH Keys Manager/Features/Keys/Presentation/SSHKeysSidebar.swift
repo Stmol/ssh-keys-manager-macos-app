@@ -45,7 +45,8 @@ struct SSHKeysSidebar: View {
             },
             content: {
                 VStack(alignment: .leading, spacing: 10) {
-                    SearchField(text: $searchText, placeholder: "Search keys...")
+                    TextField("Search keys...", text: $searchText)
+                        .textFieldStyle(.roundedBorder)
 
                     SSHKeyList(
                         keys: keys,

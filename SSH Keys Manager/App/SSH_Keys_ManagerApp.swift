@@ -19,6 +19,10 @@ struct SSH_Keys_ManagerApp: App {
                 }
         }
         .defaultSize(width: 960, height: 660)
+
+        Settings {
+            SettingsView(model: model)
+        }
     }
 }
 
@@ -28,16 +32,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func configureStatusItem(model: AppModel) {
         self.model = model
-        let showApp: () -> Void = { [weak self] in
-            self?.showAppWindow()
-        }
-
-        if let statusMenuController {
-            statusMenuController.update(model: model, showApp: showApp)
-        } else {
-            statusMenuController = StatusMenuController(model: model, showApp: showApp)
-        }
-
+        syncStatusItemWithPreference()
         installWindowDelegates()
     }
 
@@ -53,6 +48,38 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
             name: NSWindow.didBecomeKeyNotification,
             object: nil
         )
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(showsMenuBarItemDidChange(_:)),
+            name: .appShowsMenuBarItemDidChange,
+            object: nil
+        )
+    }
+
+    @objc private func showsMenuBarItemDidChange(_ notification: Notification) {
+        syncStatusItemWithPreference()
+    }
+
+    private func syncStatusItemWithPreference() {
+        guard let model else {
+            return
+        }
+
+        if model.showsMenuBarItem {
+            let showApp: () -> Void = { [weak self] in
+                self?.showAppWindow()
+            }
+
+            if let statusMenuController {
+                statusMenuController.update(model: model, showApp: showApp)
+            } else {
+                statusMenuController = StatusMenuController(model: model, showApp: showApp)
+            }
+        } else if let statusMenuController {
+            statusMenuController.removeFromStatusBar()
+            self.statusMenuController = nil
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {

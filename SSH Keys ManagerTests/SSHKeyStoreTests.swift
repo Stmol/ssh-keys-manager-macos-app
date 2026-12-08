@@ -2194,6 +2194,33 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertTrue(preferences.isMinimizeToMenuBarEnabled)
     }
 
+    func testAppPreferencesShowsMenuBarItemByDefault() throws {
+        let suiteName = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer {
+            userDefaults.removePersistentDomain(forName: suiteName)
+        }
+
+        let preferences = AppPreferences(userDefaults: userDefaults)
+
+        XCTAssertTrue(preferences.showsMenuBarItem)
+    }
+
+    func testAppPreferencesPersistsShowsMenuBarItem() throws {
+        let suiteName = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer {
+            userDefaults.removePersistentDomain(forName: suiteName)
+        }
+
+        let preferences = AppPreferences(userDefaults: userDefaults)
+        XCTAssertTrue(preferences.showsMenuBarItem)
+
+        preferences.setShowsMenuBarItem(false)
+
+        XCTAssertFalse(preferences.showsMenuBarItem)
+    }
+
     @MainActor
     func testAppModelPersistsHostPropertyIndentationChange() throws {
         let suiteName = "SSHKeyStoreTests-\(UUID().uuidString)"

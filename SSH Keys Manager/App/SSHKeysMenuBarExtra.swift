@@ -27,6 +27,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         self.showApp = showApp
     }
 
+    func removeFromStatusBar() {
+        NSStatusBar.system.removeStatusItem(statusItem)
+    }
+
     func menuWillOpen(_ menu: NSMenu) {
         rebuildMenu()
 
