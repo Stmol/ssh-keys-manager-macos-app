@@ -8,6 +8,7 @@ struct SSHConfigSidebar: View {
     let canRevealSSHDirectory: Bool
     let onRevealConfig: () -> Void
     let hostStatuses: [SSHConfigEntry.ID: SSHConfigHostReachabilityStatus]
+    @Binding var searchText: String
     let rowActions: SSHConfigRowActions
     @Binding var selectedEntryID: SSHConfigEntry.ID?
 
@@ -36,6 +37,12 @@ struct SSHConfigSidebar: View {
                 rowActions: rowActions,
                 selectedEntryID: $selectedEntryID
             )
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                SidebarSearchField(text: $searchText, placeholder: "Search hosts")
+                    .padding(.horizontal, 12)
+                    .padding(.top, 8)
+                    .padding(.bottom, 10)
+            }
         }
     }
 

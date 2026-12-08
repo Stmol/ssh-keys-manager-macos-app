@@ -57,6 +57,47 @@ private struct AppSheetSupportingTextModifier: ViewModifier {
     }
 }
 
+/// Pinned sidebar search field (owner decision 2026-12-09, review round 2),
+/// replacing `.searchable` and its trailing toolbar button: a capsule with a
+/// semantic gray fill, a magnifying-glass icon in a circle at the leading
+/// edge, live filtering, and the system focus ring — Rex Filter style, kept
+/// system-adjacent with semantic colors only. Hides together with the sidebar
+/// when the column collapses.
+struct SidebarSearchField: View {
+    @Binding var text: String
+    let placeholder: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.secondary)
+                .frame(width: 24, height: 24)
+                .background(Circle().fill(.tertiary))
+
+            TextField(placeholder, text: $text)
+                .textFieldStyle(.plain)
+
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.borderless)
+                .help("Clear search")
+                .accessibilityLabel("Clear search")
+            }
+        }
+        .padding(.leading, 6)
+        .padding(.trailing, 10)
+        .padding(.vertical, 6)
+        .background(Capsule().fill(.quaternary))
+    }
+}
+
 extension View {
     func appSheetSupportingText() -> some View {
         modifier(AppSheetSupportingTextModifier())

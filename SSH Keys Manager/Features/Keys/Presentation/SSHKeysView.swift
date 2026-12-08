@@ -2,9 +2,17 @@ import SwiftUI
 
 struct SSHKeysView: View {
     @Bindable var model: AppModel
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+
+    /// Hidden lists have nothing to control: the sidebar actions render only
+    /// while the sidebar column is shown; the primary action stays reachable
+    /// in the toolbar in both states (owner decision 2026-12-09, round 2).
+    private var isSidebarShown: Bool {
+        columnVisibility != .detailOnly
+    }
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columnVisibility) {
             SSHKeysSidebar(
                 keys: model.displayedKeys,
                 sshDirectoryPath: model.sshDirectoryPath,
@@ -14,45 +22,42 @@ struct SSHKeysView: View {
                 onRevealDirectory: {
                     model.revealSSHDirectoryInFinder()
                 },
+                searchText: $model.searchText,
                 rowActions: keyRowActions,
                 selectedKeyID: $model.selectedKeyID
             )
             .navigationSplitViewColumnWidth(min: 200, ideal: 320, max: 480)
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    SSHKeyFilterMenu(
-                        selectedList: $model.selectedKeyList,
-                        completePairCount: model.keys.count,
-                        otherKeyCount: model.otherKeys.count
-                    )
-                }
-
-                ToolbarItem(placement: .primaryAction) {
-                    SortOrderMenu(
-                        sortOrder: $model.keySortOrder,
-                        help: "Sort SSH keys",
-                        accessibilityLabel: "Sort SSH keys"
-                    )
-                }
-
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        model.loadKeys()
-                    } label: {
-                        Label("Refresh Keys", systemImage: "arrow.clockwise")
+                if isSidebarShown {
+                    ToolbarItem(placement: .primaryAction) {
+                        SSHKeyFilterMenu(
+                            selectedList: $model.selectedKeyList,
+                            completePairCount: model.keys.count,
+                            otherKeyCount: model.otherKeys.count
+                        )
                     }
-                    .disabled(model.isLoadingKeys)
-                    .help("Refresh SSH keys from the selected directory")
-                }
 
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        model.activeKeySheet = .generateKey
-                    } label: {
-                        Label("Generate New Key", systemImage: "plus")
+                    ToolbarItem(placement: .primaryAction) {
+                        SortOrderMenu(
+                            sortOrder: $model.keySortOrder,
+                            help: "Sort SSH keys",
+                            accessibilityLabel: "Sort SSH keys"
+                        )
                     }
-                    .disabled(model.isLoadingKeys)
-                    .help("Generate a new private and public SSH key pair")
+
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            model.loadKeys()
+                        } label: {
+                            Label("Refresh Keys", systemImage: "arrow.clockwise")
+                        }
+                        .disabled(model.isLoadingKeys)
+                        .help("Refresh SSH keys from the selected directory")
+                    }
+
+                    ToolbarItem(placement: .primaryAction) {
+                        generateKeyButton
+                    }
                 }
             }
         } detail: {
@@ -95,14 +100,30 @@ struct SSHKeysView: View {
                 }
             )
         }
-        .searchable(
-            text: $model.searchText,
-            placement: .toolbar,
-            prompt: "Search keys"
-        )
+        .toolbar {
+            if !isSidebarShown {
+                ToolbarItem(placement: .navigation) {
+                    generateKeyButton
+                }
+            }
+        }
         .task(id: model.sshDirectoryPath) {
             await model.loadKeysIfNeeded()
         }
+    }
+
+    /// Primary action of the keys area. Attached to the sidebar column while
+    /// it is shown (leading cluster above the list); attached to the split
+    /// view at the leading edge when the sidebar is collapsed, so it is the
+    /// one action that survives collapsing (owner decision 2026-12-09).
+    private var generateKeyButton: some View {
+        Button {
+            model.activeKeySheet = .generateKey
+        } label: {
+            Label("Generate New Key", systemImage: "plus")
+        }
+        .disabled(model.isLoadingKeys)
+        .help("Generate a new private and public SSH key pair")
     }
 
     /// Context-menu actions for key rows. Sheet-presenting actions select the
