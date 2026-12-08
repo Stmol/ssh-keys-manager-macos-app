@@ -5,7 +5,7 @@ struct SSHKeyRenameResult: Sendable, Equatable {
     let pathReplacements: [String: String]
 }
 
-protocol SSHKeyStorageManaging: Sendable {
+nonisolated protocol SSHKeyStorageManaging: Sendable {
     func updateSSHKeygenPath(_ path: String) async
     func loadKeys(from directoryPath: String) async throws -> SSHKeyInventory
     func loadKeys(from directoryPath: String, scanOptions: SSHKeyScanOptions) async throws -> SSHKeyInventory
@@ -23,13 +23,13 @@ protocol SSHKeyStorageManaging: Sendable {
 }
 
 extension SSHKeyStorageManaging {
-    func updateSSHKeygenPath(_ path: String) async {}
+    nonisolated func updateSSHKeygenPath(_ path: String) async {}
 
-    func loadKeys(from directoryPath: String, scanOptions: SSHKeyScanOptions) async throws -> SSHKeyInventory {
+    nonisolated func loadKeys(from directoryPath: String, scanOptions: SSHKeyScanOptions) async throws -> SSHKeyInventory {
         try await loadKeys(from: directoryPath)
     }
 
-    func subfolderNames(in directoryPath: String) async throws -> [String] {
+    nonisolated func subfolderNames(in directoryPath: String) async throws -> [String] {
         []
     }
 }
