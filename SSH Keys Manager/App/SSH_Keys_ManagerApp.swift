@@ -518,10 +518,23 @@ private final class SidebarCollapseGuard {
                 }
 
                 for item in controller.splitViewItems where item.behavior == .sidebar {
-                    item.isCollapsed = false
-                    item.canCollapse = false
-                    item.minimumThickness = AppModel.sidebarMinColumnWidth
-                    item.maximumThickness = AppModel.sidebarMaxColumnWidth
+                    // Write only when a value differs. These notifications
+                    // also fire during divider drags, and unconditional
+                    // NSSplitViewItem property writes re-run AppKit layout
+                    // on the main thread at every drag tick (owner remark,
+                    // round 7); a steady-state read-only pass costs nothing.
+                    if item.isCollapsed {
+                        item.isCollapsed = false
+                    }
+                    if item.canCollapse {
+                        item.canCollapse = false
+                    }
+                    if item.minimumThickness != AppModel.sidebarMinColumnWidth {
+                        item.minimumThickness = AppModel.sidebarMinColumnWidth
+                    }
+                    if item.maximumThickness != AppModel.sidebarMaxColumnWidth {
+                        item.maximumThickness = AppModel.sidebarMaxColumnWidth
+                    }
                 }
             }
         }
