@@ -257,7 +257,6 @@ private struct ClipboardClearDelayRow: View {
                 items: AppPreferences.allowedClipboardClearSeconds.map {
                     AppFormMenuItem(title: clipboardClearTitle($0), value: $0)
                 },
-                width: 80,
                 help: "Choose when private key clipboard copies are cleared"
             )
         }
@@ -378,7 +377,6 @@ private struct SSHSubfolderScopeRow: View {
                 items: SSHSubfolderScope.allCases.map {
                     AppFormMenuItem(title: $0.title, value: $0)
                 },
-                width: 112,
                 help: "Choose whether to include all subfolders or only selected ones"
             )
         }
@@ -683,7 +681,6 @@ private struct SSHConfigFormattingContent: View {
                 items: SSHConfigHostPropertyIndentation.allCases.map {
                     AppFormMenuItem(title: $0.title, value: $0)
                 },
-                width: 80,
                 help: "Choose whether Host properties are written with 2 or 4 leading spaces"
             )
         }
@@ -730,7 +727,6 @@ private struct SSHConfigBackupsContent: View {
                 items: (SSHConfigBackupLimit.minimum...SSHConfigBackupLimit.maximum).map {
                     AppFormMenuItem(title: backupLimitTitle(for: $0), value: $0)
                 },
-                width: 80,
                 help: "Choose how many config backups to keep"
             )
         }
