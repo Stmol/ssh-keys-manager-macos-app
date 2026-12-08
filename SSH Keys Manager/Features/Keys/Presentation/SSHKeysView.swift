@@ -18,6 +18,43 @@ struct SSHKeysView: View {
                 selectedKeyID: $model.selectedKeyID
             )
             .navigationSplitViewColumnWidth(min: 200, ideal: 320, max: 480)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    SSHKeyFilterMenu(
+                        selectedList: $model.selectedKeyList,
+                        completePairCount: model.keys.count,
+                        otherKeyCount: model.otherKeys.count
+                    )
+                }
+
+                ToolbarItem(placement: .primaryAction) {
+                    SortOrderMenu(
+                        sortOrder: $model.keySortOrder,
+                        help: "Sort SSH keys",
+                        accessibilityLabel: "Sort SSH keys"
+                    )
+                }
+
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        model.loadKeys()
+                    } label: {
+                        Label("Refresh Keys", systemImage: "arrow.clockwise")
+                    }
+                    .disabled(model.isLoadingKeys)
+                    .help("Refresh SSH keys from the selected directory")
+                }
+
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        model.activeKeySheet = .generateKey
+                    } label: {
+                        Label("Generate New Key", systemImage: "plus")
+                    }
+                    .disabled(model.isLoadingKeys)
+                    .help("Generate a new private and public SSH key pair")
+                }
+            }
         } detail: {
             SSHKeyDetailView(
                 key: model.selectedKey,
@@ -63,44 +100,6 @@ struct SSHKeysView: View {
             placement: .toolbar,
             prompt: "Search keys"
         )
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                SSHKeyFilterMenu(
-                    selectedList: $model.selectedKeyList,
-                    completePairCount: model.keys.count,
-                    otherKeyCount: model.otherKeys.count
-                )
-            }
-
-            ToolbarItem(placement: .primaryAction) {
-                SortOrderMenu(
-                    sortOrder: $model.keySortOrder,
-                    help: "Sort SSH keys",
-                    accessibilityLabel: "Sort SSH keys"
-                )
-            }
-
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    model.loadKeys()
-                } label: {
-                    Label("Refresh Keys", systemImage: "arrow.clockwise")
-                }
-                .disabled(model.isLoadingKeys)
-                .help("Refresh SSH keys from the selected directory")
-            }
-
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    model.activeKeySheet = .generateKey
-                } label: {
-                    Label("Generate New Key", systemImage: "plus")
-                }
-                .buttonStyle(.glassProminent)
-                .disabled(model.isLoadingKeys)
-                .help("Generate a new private and public SSH key pair")
-            }
-        }
         .task(id: model.sshDirectoryPath) {
             await model.loadKeysIfNeeded()
         }

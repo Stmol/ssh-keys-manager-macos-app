@@ -19,6 +19,52 @@ struct SSHConfigView: View {
                 selectedEntryID: $model.selectedConfigEntryID
             )
             .navigationSplitViewColumnWidth(min: 200, ideal: 320, max: 480)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    SortOrderMenu(
+                        sortOrder: $model.configSortOrder,
+                        help: "Sort SSH config hosts",
+                        accessibilityLabel: "Sort SSH config hosts"
+                    )
+                }
+
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        model.loadConfig()
+                    } label: {
+                        Label("Refresh Config", systemImage: "arrow.clockwise")
+                    }
+                    .disabled(model.isLoadingConfig)
+                    .help("Refresh SSH config from disk")
+                }
+
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        model.checkConfigHostReachability()
+                    } label: {
+                        Label(
+                            "Check SSH host reachability",
+                            systemImage: "dot.radiowaves.left.and.right"
+                        )
+                    }
+                    .disabled(model.isCheckingConfigHosts)
+                    .help(
+                        model.isCheckingConfigHosts
+                            ? "Checking SSH host reachability"
+                            : "Check SSH host reachability"
+                    )
+                }
+
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        model.activeConfigSheet = .add
+                    } label: {
+                        Label("Add Host Entry", systemImage: "plus")
+                    }
+                    .disabled(model.isConfigFileMissing || model.isReadOnlyModeEnabled)
+                    .help(addHostHelp)
+                }
+            }
         } detail: {
             SSHConfigDetailView(
                 entry: model.selectedConfigEntry,
@@ -37,53 +83,6 @@ struct SSHConfigView: View {
             placement: .toolbar,
             prompt: "Search hosts"
         )
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                SortOrderMenu(
-                    sortOrder: $model.configSortOrder,
-                    help: "Sort SSH config hosts",
-                    accessibilityLabel: "Sort SSH config hosts"
-                )
-            }
-
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    model.loadConfig()
-                } label: {
-                    Label("Refresh Config", systemImage: "arrow.clockwise")
-                }
-                .disabled(model.isLoadingConfig)
-                .help("Refresh SSH config from disk")
-            }
-
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    model.checkConfigHostReachability()
-                } label: {
-                    Label(
-                        "Check SSH host reachability",
-                        systemImage: "dot.radiowaves.left.and.right"
-                    )
-                }
-                .disabled(model.isCheckingConfigHosts)
-                .help(
-                    model.isCheckingConfigHosts
-                        ? "Checking SSH host reachability"
-                        : "Check SSH host reachability"
-                )
-            }
-
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    model.activeConfigSheet = .add
-                } label: {
-                    Label("Add Host Entry", systemImage: "plus")
-                }
-                .buttonStyle(.glassProminent)
-                .disabled(model.isConfigFileMissing || model.isReadOnlyModeEnabled)
-                .help(addHostHelp)
-            }
-        }
         .task(id: model.sshDirectoryPath) {
             await model.loadConfigIfNeeded()
         }

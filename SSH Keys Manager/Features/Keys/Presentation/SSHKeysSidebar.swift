@@ -56,6 +56,7 @@ struct SSHKeyFilterMenu: View {
             Toggle("Other (\(otherKeyCount))", isOn: listBinding(.otherKeys))
         } label: {
             Label("Filter SSH keys", systemImage: "line.3.horizontal.decrease.circle")
+                .labelStyle(.iconOnly)
         }
         .menuIndicator(.hidden)
         .help("Filter SSH keys")
