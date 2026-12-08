@@ -66,49 +66,6 @@ enum AppControlMetrics {
     static let stateAnimation = Animation.easeOut(duration: 0.12)
 }
 
-struct AppPopoverOptionButton: View {
-    let title: String
-    let isSelected: Bool
-    let action: () -> Void
-
-    @Environment(\.isEnabled) private var isEnabled
-    @State private var isHovered = false
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: "checkmark")
-                    .frame(width: 12)
-                    .opacity(isSelected ? 1 : 0)
-
-                Text(title)
-                    .lineLimit(1)
-
-                Spacer(minLength: 0)
-            }
-            .foregroundStyle(isEnabled ? Color.primary : Color.secondary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
-            .background {
-                if isEnabled && isHovered {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(.quaternary)
-                }
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 6)
-        .onHover { hovering in
-            isHovered = isEnabled && hovering
-        }
-        .animation(AppControlMetrics.stateAnimation, value: isHovered)
-        .accessibilityLabel(title)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-    }
-}
-
 struct AppInlineButton: View {
     let title: String
     let action: () -> Void
