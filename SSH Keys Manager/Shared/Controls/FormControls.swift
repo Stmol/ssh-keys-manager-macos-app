@@ -20,8 +20,6 @@ struct AppFormMenuPicker<SelectionValue: Hashable>: View {
     let items: [AppFormMenuItem<SelectionValue>]
     var help: String?
 
-    @State private var isHovered = false
-
     init(
         selection: Binding<SelectionValue>,
         items: [AppFormMenuItem<SelectionValue>],
@@ -42,19 +40,7 @@ struct AppFormMenuPicker<SelectionValue: Hashable>: View {
             Text(selectedTitle)
         }
         .pickerStyle(.menu)
-        .buttonStyle(.borderless)
         .labelsHidden()
-        .padding(.leading, 11)
-        .padding(.trailing, 8)
-        .padding(.vertical, 4)
-        .background {
-            if isHovered {
-                Capsule().fill(.quaternary)
-            }
-        }
-        .onHover { hovering in
-            isHovered = hovering
-        }
         .help(help ?? "")
     }
 
