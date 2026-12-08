@@ -21,6 +21,16 @@ Design refs: [02-design-system.md](../02-design-system.md) §5 (glass), §7 (mot
    - Known traps from the failed rounds: custom `CommandMenu` shortcuts don't dispatch until the menu has been opened once (hence the `KeysShortcutRouter` NSEvent local monitor); closed-menu `.disabled()` items are inert until first open (hence `ReadOnlyMenuValidation`). Any replacement must handle both.
    - **Verification for this task: the OWNER's manual test on their own Xcode build is the gate.** Implement, push, have the owner run the exact path (fresh launch → Config tab ⌘N/⌘R → settings ⌘, read-only ON → Keys ⌘N opens Generate, Config ⌘N inert). Runtime probes are supporting evidence only; three rounds of green probes were wrong.
 
+9. **Pre-merge review backlog (caveman-review of PR #14, 2026-12-09 — the 🟡 Config `enforcedVisibility` and the `sidebarToggle` alignment were fixed before merge; the rest deferred here, all non-blocking).**
+   - ❓ Replace the `SidebarCollapseGuard` attachment-signature heuristic (`"\(window != nil)-\(subviews.count)"`) with an observed attach event (`viewDidMoveToWindow` / `didAddSubview`) if one exists; the native-rect invalidation currently rides on the polling signature compare.
+   - Re-check the 0.25s reassert-timer cost with BOTH windows open (settings + main) — the "negligible" measurement predates multi-window.
+   - `SectionHeader.swift` now hosts `RevealPathButton` + `SidebarSearchField`; rename to `SidebarComponents.swift` or split.
+   - `RevealPathButton`: `.accessibilityLabel(helpText)` hides the path from VoiceOver — keep the path as the label, move the action hint to `accessibilityValue`.
+   - `SSHConfigRow.indicatorColor`: `.green/.red/.orange` fixed tokens for status — consider semantic status colors for increased-contrast.
+   - Extract `SidebarCollapseGuard` + `DividerCursorView` out of `SSH_Keys_ManagerApp.swift` (774 lines, 5 private classes).
+   - Unit-test the width-mode logic (`sidebarToolbarWideMinimumWidth` = 280) to freeze the threshold.
+   - Decide the screenshots policy once (docs/design/screenshots/* riding into master) and apply it to all phases — keep as docs, or strip post-merge.
+
 ## Acceptance
 
 - [ ] Banner renders as glass in both appearances, under Reduce Transparency (opaque fallback), and remains legible over the key list and detail (V3 rows 1, 3, 6).
