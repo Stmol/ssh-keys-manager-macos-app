@@ -12,7 +12,13 @@ struct SSH_Keys_ManagerApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {
-        WindowGroup {
+        // The scene id matches the File > New Window command's
+        // openWindow(id: "AppWindow") — without an explicit id the group's
+        // default window has none, and the menu item logged "No Scene with
+        // id 'AppWindow' is defined" and did nothing (found in the phase 6
+        // release probe). The id also keeps the existing NSWindow autosave
+        // keys ("...AppWindow-1") stable.
+        WindowGroup(id: "AppWindow") {
             ContentView(model: model)
                 .onAppear {
                     appDelegate.configureStatusItem(model: model)
