@@ -54,6 +54,7 @@ struct SidebarSearchField: View {
 
             TextField(placeholder, text: $text)
                 .textFieldStyle(.plain)
+                .accessibilityLabel(placeholder)
 
             if !text.isEmpty {
                 Button {
