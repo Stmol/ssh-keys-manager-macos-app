@@ -78,6 +78,8 @@
 		A0000000000000000000104A /* AppModel+ConfigReachability.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004A /* AppModel+ConfigReachability.swift */; };
 		A0000000000000000000104B /* WorkspaceMutationRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004B /* WorkspaceMutationRunner.swift */; };
 		A0000000000000000000104C /* SSHConfigDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004C /* SSHConfigDocument.swift */; };
+		A00000000000000000001051 /* SidebarComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000051 /* SidebarComponents.swift */; };
+		A00000000000000000001052 /* SidebarCollapseGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000052 /* SidebarCollapseGuard.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -102,7 +104,9 @@
 		A0000000000000000000000A /* DetailTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailTitle.swift; sourceTree = "<group>"; };
 		A0000000000000000000000B /* InfoCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoCard.swift; sourceTree = "<group>"; };
 		A0000000000000000000000C /* SectionHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SectionHeader.swift; sourceTree = "<group>"; };
+		A00000000000000000000051 /* SidebarComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarComponents.swift; sourceTree = "<group>"; };
 		A0000000000000000000000D /* AppShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShellView.swift; sourceTree = "<group>"; };
+		A00000000000000000000052 /* SidebarCollapseGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarCollapseGuard.swift; sourceTree = "<group>"; };
 		A0000000000000000000000F /* SSHConfigDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigDetailView.swift; sourceTree = "<group>"; };
 		A00000000000000000000010 /* SSHConfigEntryList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigEntryList.swift; sourceTree = "<group>"; };
 		A00000000000000000000011 /* SSHConfigRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigRow.swift; sourceTree = "<group>"; };
@@ -211,6 +215,7 @@
 			children = (
 				A00000000000000000000005 /* AppTab.swift */,
 				A0000000000000000000000D /* AppShellView.swift */,
+				A00000000000000000000052 /* SidebarCollapseGuard.swift */,
 			);
 			path = Shell;
 			sourceTree = "<group>";
@@ -379,6 +384,7 @@
 				A0000000000000000000000A /* DetailTitle.swift */,
 				A0000000000000000000000B /* InfoCard.swift */,
 				A0000000000000000000000C /* SectionHeader.swift */,
+				A00000000000000000000051 /* SidebarComponents.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -589,9 +595,11 @@
 				A00000000000000000001026 /* AppButton.swift in Sources */,
 				A0000000000000000000102A /* CopyableDetailValue.swift in Sources */,
 				A0000000000000000000100C /* SectionHeader.swift in Sources */,
+				A00000000000000000001051 /* SidebarComponents.swift in Sources */,
 				A00000000000000000001029 /* FormControls.swift in Sources */,
 				A00000000000000000001028 /* SortOrderMenu.swift in Sources */,
 				A0000000000000000000100D /* AppShellView.swift in Sources */,
+				A00000000000000000001052 /* SidebarCollapseGuard.swift in Sources */,
 				A0000000000000000000100F /* SSHConfigDetailView.swift in Sources */,
 				A00000000000000000001043 /* SSHConfigHostEditorView.swift in Sources */,
 				A00000000000000000001044 /* SSHConfigDeleteHostView.swift in Sources */,
