@@ -213,17 +213,25 @@ enum AppFormCapsuleMetrics {
 /// input starts at the same leading x (round 8 — no "staircase"; the column
 /// is content-sized, never a fixed width, and grows with Dynamic Type).
 /// Hints and errors render BELOW the capsule, full width from its left
-/// edge.
+/// edge. Rows center vertically by default; a capsule whose input is a
+/// TALL control (e.g. the multi-line comment textarea, round 10) passes
+/// `.top` so the label pins to the input's first line instead of its
+/// vertical middle.
 struct AppFormCapsule<Content: View>: View {
     @ViewBuilder let content: () -> Content
+    let verticalAlignment: VerticalAlignment
 
-    init(@ViewBuilder content: @escaping () -> Content) {
+    init(
+        verticalAlignment: VerticalAlignment = .center,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.verticalAlignment = verticalAlignment
         self.content = content
     }
 
     var body: some View {
         Grid(
-            alignment: .leading,
+            alignment: Alignment(horizontal: .leading, vertical: verticalAlignment),
             horizontalSpacing: AppFormCapsuleMetrics.labelSpacing,
             verticalSpacing: AppFormCapsuleMetrics.rowSpacing
         ) {

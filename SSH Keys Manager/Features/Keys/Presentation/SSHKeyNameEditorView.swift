@@ -116,7 +116,7 @@ struct EditSSHKeyCommentView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 12) {
-                AppFormCapsule {
+                AppFormCapsule(verticalAlignment: .top) {
                     GridRow {
                         AppFormFieldLabel(title: "Comment")
                         // Round 9: multi-line textarea. The vertical-axis
