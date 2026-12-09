@@ -33,7 +33,7 @@ struct SSHKeysView: View {
                 rowActions: keyRowActions,
                 selectedKeyID: $model.selectedKeyID
             )
-            .navigationSplitViewColumnWidth(min: AppModel.sidebarMinColumnWidth, ideal: 320, max: AppModel.sidebarMaxColumnWidth)
+            .navigationSplitViewColumnWidth(min: AppModel.sidebarMinColumnWidth, ideal: AppModel.sidebarIdealColumnWidth, max: AppModel.sidebarMaxColumnWidth)
             .toolbar(removing: .sidebarToggle)
             .background(
                 GeometryReader { geo in
