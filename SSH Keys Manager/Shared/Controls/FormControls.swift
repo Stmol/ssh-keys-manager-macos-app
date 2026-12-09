@@ -185,6 +185,44 @@ struct AppFormFieldLabel: View {
     }
 }
 
+enum AppFormRowMetrics {
+    /// Xcode-style leading-label column (~120-140pt in Xcode's forms; sized
+    /// to each sheet's labels). A minimum, never a clip: larger Dynamic Type
+    /// grows the column instead of truncating the label.
+    static let labelColumn: CGFloat = 120
+    static let spacing: CGFloat = 10
+}
+
+/// Single-row form field (phase 4, task 9): a leading label in a fixed-width
+/// aligned column, the control filling the remainder — the macOS form
+/// convention (System Settings, Xcode), replacing the stacked iOS pattern.
+/// Sheets pass the same column width to every row (and to hint/error rows
+/// with an empty label) so the columns align.
+struct AppFormRow<Control: View>: View {
+    let label: String
+    var labelColumn: CGFloat = AppFormRowMetrics.labelColumn
+    @ViewBuilder let control: () -> Control
+
+    init(
+        label: String,
+        labelColumn: CGFloat = AppFormRowMetrics.labelColumn,
+        @ViewBuilder control: @escaping () -> Control
+    ) {
+        self.label = label
+        self.labelColumn = labelColumn
+        self.control = control
+    }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: AppFormRowMetrics.spacing) {
+            AppFormFieldLabel(title: label)
+                .frame(minWidth: labelColumn, alignment: .leading)
+            control()
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
 struct AppFormTextField: View {
     enum InputMode {
         case text

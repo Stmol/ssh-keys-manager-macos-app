@@ -152,40 +152,58 @@ struct GenerateSSHKeyView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 12) {
-                AppPopupPicker("Key type", selection: $keyType) {
-                    ForEach(SSHKeyGenerationType.allCases) { type in
-                        Text(type.title)
-                            .tag(type)
-                    }
-                }
-
-                AppFormTextField("Key file name", text: fileNameBinding)
-
-                if let suggestedFileName, !submitController.isPerforming {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-
-                        FormHintText(text: "A key with this name already exists.")
-
-                        AppInlineButton(title: "Use \(suggestedFileName)") {
-                            useSuggestedFileName()
+                AppFormRow(label: "Key type") {
+                    AppPopupPicker("Key type", selection: $keyType, hidesLabel: true) {
+                        ForEach(SSHKeyGenerationType.allCases) { type in
+                            Text(type.title)
+                                .tag(type)
                         }
                     }
                 }
 
-                AppFormTextField("Comment", text: $comment)
-                AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure)
-                AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure)
+                AppFormRow(label: "Key file name") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        AppFormTextField("Key file name", text: fileNameBinding, showsLabel: false)
 
-                if !isFileNameValid {
-                    FormErrorText(message: "Use a file name without path separators or .pub extension.")
-                } else if !passphrasesMatch {
-                    FormErrorText(message: "Passphrases do not match.")
+                        if let suggestedFileName, !submitController.isPerforming {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(.orange)
+
+                                FormHintText(text: "A key with this name already exists.")
+
+                                AppInlineButton(title: "Use \(suggestedFileName)") {
+                                    useSuggestedFileName()
+                                }
+                            }
+                        }
+
+                        if !isFileNameValid {
+                            FormErrorText(message: "Use a file name without path separators or .pub extension.")
+                        }
+                    }
                 }
 
-                if let errorMessage = submitController.errorMessage {
-                    FormErrorText(message: errorMessage)
+                AppFormRow(label: "Comment") {
+                    AppFormTextField("Comment", text: $comment, showsLabel: false)
+                }
+
+                AppFormRow(label: "Passphrase") {
+                    AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure, showsLabel: false)
+                }
+
+                AppFormRow(label: "Confirm passphrase") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure, showsLabel: false)
+
+                        if !passphrasesMatch {
+                            FormErrorText(message: "Passphrases do not match.")
+                        }
+
+                        if let errorMessage = submitController.errorMessage {
+                            FormErrorText(message: errorMessage)
+                        }
+                    }
                 }
             }
             .padding(.horizontal, 24)
