@@ -69,7 +69,8 @@ private struct NewWindowCommands: Commands {
 /// Keys app menu: the SSH keys area's commands. Generating a new key file
 /// stays available in read-only mode: it creates a new file instead of
 /// modifying an existing one (`AppModel.generateKey` runs a key mutation
-/// that does not require write access). Refresh and Reveal are read-only-safe.
+/// that does not require write access). The copy commands act on the
+/// selected key and are read-only-safe. Refresh and Reveal are read-only-safe.
 private struct KeysMenuCommands: Commands {
     let model: AppModel
 
@@ -79,6 +80,25 @@ private struct KeysMenuCommands: Commands {
                 model.activeKeySheet = .generateKey
             }
             .keyboardShortcut("n", modifiers: .command)
+
+            Divider()
+
+            Button("Copy Public Key") {
+                Task { await model.copySelectedPublicKey() }
+            }
+            .disabled(model.selectedKey?.publicKeyPath == nil)
+
+            Button("Copy Private Key") {
+                Task { await model.copySelectedPrivateKey() }
+            }
+            .disabled(model.selectedKey?.privateKeyPath == nil)
+
+            Button("Copy Fingerprint") {
+                model.copySelectedFingerprint()
+            }
+            .disabled(model.selectedKey == nil)
+
+            Divider()
 
             Button("Refresh Keys") {
                 model.loadKeys()
