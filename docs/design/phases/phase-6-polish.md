@@ -31,6 +31,10 @@ Design refs: [02-design-system.md](../02-design-system.md) §5 (glass), §7 (mot
    - Unit-test the width-mode logic (`sidebarToolbarWideMinimumWidth` = 280) to freeze the threshold.
    - Decide the screenshots policy once (docs/design/screenshots/* riding into master) and apply it to all phases — keep as docs, or strip post-merge.
 
+## Round 2 (2026-12-09) — single-window decision (owner, after a /hunt on the round-1 build)
+
+A second window (created via File > New Window, which the round-1 fix d02f384 enabled for the first time) constructs its split/toolbar while layout is unsettled: the new window's sidebar was born pinned at 143pt (below the 200pt minimum the `SidebarCollapseGuard` enforces; the guard never corrected it) and its Generate button landed in the system toolbar overflow control ("»"). Additionally `AppModel.keysSidebarWidth` is one shared field, so a sidebar resize in one window rebuilt the other window's toolbar. The owner decided the app is single-window: **the ability to create new windows is removed entirely** — the `NewWindowCommands` group and the File > New Window item are gone (the `.newItem` system slot is replaced with an empty group so SwiftUI does not re-install the default), the round-1 "fix" d02f384 is superseded (the explicit `WindowGroup(id: "AppWindow")` stays only for NSWindow autosave stability), and the multi-window races are closed by construction. Verified live: no `more toolbar items` overflow control in ordinary single-window use across the tab/sidebar-width/window-width/read-only matrix, and the ⌘N/⌘R area semantics unchanged.
+
 ## Acceptance
 
 - [ ] Banner renders as glass in both appearances, under Reduce Transparency (opaque fallback), and remains legible over the key list and detail (V3 rows 1, 3, 6).
