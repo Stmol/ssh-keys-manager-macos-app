@@ -257,10 +257,13 @@ struct GenerateSSHKeyView: View {
                     }
                 }
 
-                AppFormCapsule(verticalAlignment: .top) {
+                // Round 15 (owner decision): the Comment label is REMOVED
+                // and the textarea spans the capsule's full content width —
+                // wider than the other inputs (which stay at the shared
+                // label-column x); the leading-x difference is intended.
+                // The native placeholder "Comment" shows when empty.
+                AppFormCapsule {
                     GridRow {
-                        AppFormFieldLabel(title: "Comment")
-                            .frame(minWidth: labelColumnWidth, alignment: .leading)
                         // Round 14 (owner decision): the Comment field gets
                         // the round-9 multi-line treatment — grows from three
                         // lines to an eight-line cap, then scrolls; Return
