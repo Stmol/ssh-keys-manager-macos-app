@@ -33,6 +33,10 @@ struct CopyableDetailValue: View {
                     .foregroundStyle(.secondary)
             }
             .frame(height: Self.rowHeight)
+            // Extend the tappable area to the 28pt desktop default without
+            // changing the visual row (transparent padding, content shape).
+            .padding(.vertical, (AppControlMetrics.controlMinHit - Self.rowHeight) / 2)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
         .help(helpText)
