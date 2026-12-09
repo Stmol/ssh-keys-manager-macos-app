@@ -103,12 +103,14 @@ private struct SettingsFooterAttribution: View {
     @State private var heartScale: CGFloat = 1
     @State private var isLinkHovered = false
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text("Vibecoded with ")
 
             Image(systemName: "heart.fill")
-                .foregroundStyle(Color(red: 0.64, green: 0.12, blue: 0.20))
+                .foregroundStyle(.pink)
                 .scaleEffect(heartScale)
                 .padding(.horizontal, 2)
 
@@ -140,27 +142,19 @@ private struct SettingsFooterAttribution: View {
         }
     }
 
+    /// A single beat when the footer appears — the heart grows slightly and
+    /// settles back — skipped entirely when the user reduced motion.
     private func animateHeartBeat() {
-        heartScale = 1
+        guard !reduceMotion else {
+            return
+        }
 
         withAnimation(.easeInOut(duration: 0.18)) {
-            heartScale = 1.26
+            heartScale = 1.18
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-            withAnimation(.easeInOut(duration: 0.12)) {
-                heartScale = 1.06
-            }
-        }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
-            withAnimation(.easeInOut(duration: 0.16)) {
-                heartScale = 1.22
-            }
-        }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.46) {
-            withAnimation(.easeInOut(duration: 0.22)) {
+            withAnimation(.easeInOut(duration: 0.2)) {
                 heartScale = 1
             }
         }
