@@ -339,6 +339,7 @@ private struct SSHSubfolderSelectionSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selection: Set<String>
     @State private var searchText = ""
+    @FocusState private var searchFocused: Bool
     /// Selected folders that no longer exist on disk; kept so they come back if the folder reappears.
     private let missingSelectedFolders: [String]
 
@@ -357,19 +358,21 @@ private struct SSHSubfolderSelectionSheet: View {
                 systemImage: "folder.badge.gearshape"
             )
 
-            AppFormRow(label: "Search folders") {
-                HStack(spacing: 8) {
+            HStack(spacing: 8) {
+                AppFieldShell(label: "Search folders", isFocused: searchFocused) {
                     TextField("Search folders", text: $searchText)
-                        .textFieldStyle(.roundedBorder)
-
-                    AppButton("Select All", action: selectAllFiltered)
-                        .disabled(filteredFolders.allSatisfy(selection.contains))
-                        .help("Select all folders shown in the list")
-
-                    AppButton("Select None", action: deselectAllFiltered)
-                        .disabled(!filteredFolders.contains(where: selection.contains))
-                        .help("Deselect all folders shown in the list")
+                        .textFieldStyle(.plain)
+                        .focused($searchFocused)
+                        .focusEffectDisabled()
                 }
+
+                AppButton("Select All", action: selectAllFiltered)
+                    .disabled(filteredFolders.allSatisfy(selection.contains))
+                    .help("Select all folders shown in the list")
+
+                AppButton("Select None", action: deselectAllFiltered)
+                    .disabled(!filteredFolders.contains(where: selection.contains))
+                    .help("Deselect all folders shown in the list")
             }
 
             SSHSubfolderSelectionList(

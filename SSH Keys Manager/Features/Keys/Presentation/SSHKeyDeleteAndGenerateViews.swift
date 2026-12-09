@@ -152,58 +152,46 @@ struct GenerateSSHKeyView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 12) {
-                AppFormRow(label: "Key type") {
+                AppFieldShell(label: "Key type") {
                     AppPopupPicker("Key type", selection: $keyType, hidesLabel: true) {
                         ForEach(SSHKeyGenerationType.allCases) { type in
                             Text(type.title)
                                 .tag(type)
                         }
                     }
+                    .buttonStyle(.borderless)
                 }
 
-                AppFormRow(label: "Key file name") {
-                    VStack(alignment: .leading, spacing: 6) {
-                        AppFormTextField("Key file name", text: fileNameBinding, showsLabel: false)
+                AppFormTextField("Key file name", text: fileNameBinding)
 
-                        if let suggestedFileName, !submitController.isPerforming {
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Image(systemName: "exclamationmark.triangle.fill")
-                                    .foregroundStyle(.orange)
+                if let suggestedFileName, !submitController.isPerforming {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
 
-                                FormHintText(text: "A key with this name already exists.")
+                        FormHintText(text: "A key with this name already exists.")
 
-                                AppInlineButton(title: "Use \(suggestedFileName)") {
-                                    useSuggestedFileName()
-                                }
-                            }
-                        }
-
-                        if !isFileNameValid {
-                            FormErrorText(message: "Use a file name without path separators or .pub extension.")
+                        AppInlineButton(title: "Use \(suggestedFileName)") {
+                            useSuggestedFileName()
                         }
                     }
                 }
 
-                AppFormRow(label: "Comment") {
-                    AppFormTextField("Comment", text: $comment, showsLabel: false)
+                if !isFileNameValid {
+                    FormErrorText(message: "Use a file name without path separators or .pub extension.")
                 }
 
-                AppFormRow(label: "Passphrase") {
-                    AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure, showsLabel: false)
+                AppFormTextField("Comment", text: $comment)
+                AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure)
+
+                AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure)
+
+                if !passphrasesMatch {
+                    FormErrorText(message: "Passphrases do not match.")
                 }
 
-                AppFormRow(label: "Confirm passphrase") {
-                    VStack(alignment: .leading, spacing: 6) {
-                        AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure, showsLabel: false)
-
-                        if !passphrasesMatch {
-                            FormErrorText(message: "Passphrases do not match.")
-                        }
-
-                        if let errorMessage = submitController.errorMessage {
-                            FormErrorText(message: errorMessage)
-                        }
-                    }
+                if let errorMessage = submitController.errorMessage {
+                    FormErrorText(message: errorMessage)
                 }
             }
             .padding(.horizontal, 24)
