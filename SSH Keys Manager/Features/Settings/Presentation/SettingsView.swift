@@ -357,17 +357,19 @@ private struct SSHSubfolderSelectionSheet: View {
                 systemImage: "folder.badge.gearshape"
             )
 
-            HStack(spacing: 8) {
-                TextField("Search folders", text: $searchText)
-                    .textFieldStyle(.roundedBorder)
+            AppFormRow(label: "Search folders") {
+                HStack(spacing: 8) {
+                    TextField("Search folders", text: $searchText)
+                        .textFieldStyle(.roundedBorder)
 
-                AppButton("Select All", action: selectAllFiltered)
-                    .disabled(filteredFolders.allSatisfy(selection.contains))
-                    .help("Select all folders shown in the list")
+                    AppButton("Select All", action: selectAllFiltered)
+                        .disabled(filteredFolders.allSatisfy(selection.contains))
+                        .help("Select all folders shown in the list")
 
-                AppButton("Select None", action: deselectAllFiltered)
-                    .disabled(!filteredFolders.contains(where: selection.contains))
-                    .help("Deselect all folders shown in the list")
+                    AppButton("Select None", action: deselectAllFiltered)
+                        .disabled(!filteredFolders.contains(where: selection.contains))
+                        .help("Deselect all folders shown in the list")
+                }
             }
 
             SSHSubfolderSelectionList(

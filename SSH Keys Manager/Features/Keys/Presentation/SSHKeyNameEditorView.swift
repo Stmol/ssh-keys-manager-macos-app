@@ -27,12 +27,18 @@ struct SSHKeyNameEditorView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 12) {
-                AppFormTextField(mode.textFieldPrompt, text: $name)
+                AppFormRow(label: mode.textFieldPrompt) {
+                    AppFormTextField(mode.textFieldPrompt, text: $name, showsLabel: false)
+                }
 
-                FormHintText(text: mode.description(for: key))
+                AppFormRow(label: "") {
+                    FormHintText(text: mode.description(for: key))
+                }
 
                 if let errorMessage = submitController.errorMessage {
-                    FormErrorText(message: errorMessage)
+                    AppFormRow(label: "") {
+                        FormErrorText(message: errorMessage)
+                    }
                 }
             }
             .padding(.horizontal, 24)
@@ -111,10 +117,14 @@ struct EditSSHKeyCommentView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 12) {
-                AppFormTextField("Comment", text: $comment)
+                AppFormRow(label: "Comment") {
+                    AppFormTextField("Comment", text: $comment, showsLabel: false)
+                }
 
                 if let errorMessage = submitController.errorMessage {
-                    FormErrorText(message: errorMessage)
+                    AppFormRow(label: "") {
+                        FormErrorText(message: errorMessage)
+                    }
                 }
             }
             .padding(.horizontal, 24)

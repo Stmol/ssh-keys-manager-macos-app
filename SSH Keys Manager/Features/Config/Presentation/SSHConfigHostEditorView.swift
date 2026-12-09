@@ -121,9 +121,13 @@ private struct SSHConfigHostEditorView: View {
 
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 12) {
-                    AppFormTextField("Host alias", text: $host)
+                    AppFormRow(label: "Host alias") {
+                        AppFormTextField("Host alias", text: $host, showsLabel: false)
+                    }
 
-                    FormHintText(text: mode.helperText)
+                    AppFormRow(label: "") {
+                        FormHintText(text: mode.helperText)
+                    }
                 }
 
                 Divider()
@@ -387,9 +391,10 @@ private struct AddSSHConfigPropertyMenu: View {
 private struct SSHConfigPropertyEditorRow: View {
     private let propertyPickerWidth: CGFloat = 190
     private let identityButtonWidth: CGFloat = 64
-    /// Centers the 20pt remove button on the 30pt control band that sits
-    /// below the caption labels, so it lines up with the picker and field.
-    private let removeButtonTopPadding: CGFloat = 24
+    /// Leading-label columns (phase 4 task 9): minimums, so larger Dynamic
+    /// Type grows the column instead of truncating the label.
+    private let propertyLabelColumnWidth: CGFloat = 64
+    private let valueLabelColumnWidth: CGFloat = 40
 
     @Binding var property: SSHConfigHostPropertyValue
     let propertyDefinitions: [SSHConfigHostPropertyDefinition]
@@ -401,31 +406,32 @@ private struct SSHConfigPropertyEditorRow: View {
     let onDelete: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            VStack(alignment: .leading, spacing: AppFormControlMetrics.labelSpacing) {
-                AppFormFieldLabel(title: "Property")
+        HStack(alignment: .top, spacing: 8) {
+            SSHConfigPropertyMoveControls(
+                canMoveUp: canMoveUp,
+                canMoveDown: canMoveDown,
+                onMoveUp: onMoveUp,
+                onMoveDown: onMoveDown
+            )
+            .frame(height: AppFormControlMetrics.height, alignment: .center)
 
-                HStack(alignment: .center, spacing: 8) {
-                    SSHConfigPropertyMoveControls(
-                        canMoveUp: canMoveUp,
-                        canMoveDown: canMoveDown,
-                        onMoveUp: onMoveUp,
-                        onMoveDown: onMoveDown
-                    )
-
-                    AppFormMenuPicker(
-                        selection: $property.name,
-                        items: propertyMenuItems,
-                        help: "Select SSH config property"
-                    )
-                    .frame(width: propertyPickerWidth, alignment: .leading)
-                }
+            AppFormFieldLabel(title: "Property")
+                .frame(minWidth: propertyLabelColumnWidth, alignment: .leading)
                 .frame(height: AppFormControlMetrics.height, alignment: .center)
-            }
 
-            VStack(alignment: .leading, spacing: AppFormControlMetrics.labelSpacing) {
-                AppFormFieldLabel(title: "Value")
+            AppFormMenuPicker(
+                selection: $property.name,
+                items: propertyMenuItems,
+                help: "Select SSH config property"
+            )
+            .frame(width: propertyPickerWidth, alignment: .leading)
+            .frame(height: AppFormControlMetrics.height, alignment: .center)
 
+            AppFormFieldLabel(title: "Value")
+                .frame(minWidth: valueLabelColumnWidth, alignment: .leading)
+                .frame(height: AppFormControlMetrics.height, alignment: .center)
+
+            VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .center, spacing: 10) {
                     AppFormTextField("Value", text: $property.value, showsLabel: false)
 
@@ -453,7 +459,7 @@ private struct SSHConfigPropertyEditorRow: View {
                 help: "Remove property",
                 action: onDelete
             )
-            .padding(.top, removeButtonTopPadding)
+            .frame(height: AppFormControlMetrics.height, alignment: .center)
             .accessibilityLabel("Remove \(property.name)")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
