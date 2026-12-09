@@ -121,7 +121,9 @@ private struct SSHConfigHostEditorView: View {
 
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 12) {
-                    AppFormTextField("Host alias", text: $host)
+                    AppFormCapsule {
+                        AppFormTextField("Host alias", text: $host)
+                    }
 
                     FormHintText(text: mode.helperText)
                 }
@@ -145,8 +147,12 @@ private struct SSHConfigHostEditorView: View {
                     .padding(.horizontal, modalHorizontalPadding)
 
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 10) {
+                        AppFormCapsule {
                             ForEach(Array(properties.enumerated()), id: \.element.id) { index, property in
+                                if index > 0 {
+                                    Divider()
+                                }
+
                                 let moveAvailability = moveAvailability(for: property.id, at: index)
                                 SSHConfigPropertyEditorRow(
                                     property: binding(for: property),
