@@ -203,13 +203,17 @@ enum AppFormCapsuleMetrics {
     static let labelSpacing: CGFloat = 8
 }
 
-/// ONE shared rounded capsule per form/section (phase 4, task 9, round 7,
+/// ONE shared rounded capsule per form/section (phase 4, task 9, rounds 7-8,
 /// Rex grouping): every field row of the section sits inside a single
 /// rounded container with hairline `Divider`s between rows. The fill and
 /// radius are the native grouped container's (`.quinary` — measured
 /// pixel-identical to the native GroupBox fill; 10pt radius), so
-/// light/dark/increased-contrast adapt. Hints and errors render BELOW the
-/// capsule, full width from its left edge.
+/// light/dark/increased-contrast adapt. Rows are `GridRow`s: the Grid's
+/// first column sizes itself to the LONGEST label on the capsule, so every
+/// input starts at the same leading x (round 8 — no "staircase"; the column
+/// is content-sized, never a fixed width, and grows with Dynamic Type).
+/// Hints and errors render BELOW the capsule, full width from its left
+/// edge.
 struct AppFormCapsule<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
@@ -218,7 +222,11 @@ struct AppFormCapsule<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppFormCapsuleMetrics.rowSpacing) {
+        Grid(
+            alignment: .leading,
+            horizontalSpacing: AppFormCapsuleMetrics.labelSpacing,
+            verticalSpacing: AppFormCapsuleMetrics.rowSpacing
+        ) {
             content()
         }
         .padding(AppFormCapsuleMetrics.innerPadding)
@@ -230,23 +238,15 @@ struct AppFormCapsule<Content: View>: View {
     }
 }
 
-/// One row of a form capsule whose input is not an `AppFormTextField`
-/// (e.g. a menu picker): leading `.body` label OUTSIDE the input fill,
-/// the input taking the remainder of the row.
-struct AppFormCapsuleRow<Control: View>: View {
-    let label: String
-    @ViewBuilder let control: () -> Control
-
-    init(label: String, @ViewBuilder control: @escaping () -> Control) {
-        self.label = label
-        self.control = control
-    }
+/// Full-width hairline between the rows of a form capsule. `columns` must
+/// match the capsule's row cell count so the line spans the capsule width.
+struct AppFormCapsuleDivider: View {
+    var columns: Int = 2
 
     var body: some View {
-        HStack(alignment: .center, spacing: AppFormCapsuleMetrics.labelSpacing) {
-            AppFormFieldLabel(title: label)
-            control()
-                .frame(maxWidth: .infinity, alignment: .leading)
+        GridRow {
+            Divider()
+                .gridCellColumns(columns)
         }
     }
 }

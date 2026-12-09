@@ -359,7 +359,10 @@ private struct SSHSubfolderSelectionSheet: View {
 
             HStack(spacing: 8) {
                 AppFormCapsule {
-                    AppFormTextField("Search folders", text: $searchText)
+                    GridRow {
+                        AppFormFieldLabel(title: "Search folders")
+                        TextField("Search folders", text: $searchText)
+                    }
                 }
 
                 AppButton("Select All", action: selectAllFiltered)

@@ -153,7 +153,8 @@ struct GenerateSSHKeyView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 AppFormCapsule {
-                    AppFormCapsuleRow(label: "Key type") {
+                    GridRow {
+                        AppFormFieldLabel(title: "Key type")
                         AppPopupPicker("Key type", selection: $keyType, hidesLabel: true) {
                             ForEach(SSHKeyGenerationType.allCases) { type in
                                 Text(type.title)
@@ -163,21 +164,33 @@ struct GenerateSSHKeyView: View {
                         .buttonStyle(.borderless)
                     }
 
-                    Divider()
+                    AppFormCapsuleDivider()
 
-                    AppFormTextField("Key file name", text: fileNameBinding)
+                    GridRow {
+                        AppFormFieldLabel(title: "Key file name")
+                        AppFormTextField("Key file name", text: fileNameBinding, showsLabel: false)
+                    }
 
-                    Divider()
+                    AppFormCapsuleDivider()
 
-                    AppFormTextField("Comment", text: $comment)
+                    GridRow {
+                        AppFormFieldLabel(title: "Comment")
+                        AppFormTextField("Comment", text: $comment, showsLabel: false)
+                    }
 
-                    Divider()
+                    AppFormCapsuleDivider()
 
-                    AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure)
+                    GridRow {
+                        AppFormFieldLabel(title: "Passphrase")
+                        AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure, showsLabel: false)
+                    }
 
-                    Divider()
+                    AppFormCapsuleDivider()
 
-                    AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure)
+                    GridRow {
+                        AppFormFieldLabel(title: "Confirm passphrase")
+                        AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure, showsLabel: false)
+                    }
                 }
 
                 if let suggestedFileName, !submitController.isPerforming {
