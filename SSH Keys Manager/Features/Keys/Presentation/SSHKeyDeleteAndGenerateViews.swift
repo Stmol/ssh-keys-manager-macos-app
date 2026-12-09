@@ -140,6 +140,11 @@ struct GenerateSSHKeyView: View {
     @State private var isCheckingFileNames = true
     @State private var submitController = AsyncActionController()
     @State private var suggestionTask: Task<Void, Never>?
+    /// Round 14: the label column width shared by all three capsules —
+    /// measured from the longest label ("Confirm passphrase") so every
+    /// input shares one leading x and one trailing edge across the
+    /// blocks (owner decision; overrides round 13's per-capsule columns).
+    @State private var labelColumnWidth: CGFloat = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -152,17 +157,39 @@ struct GenerateSSHKeyView: View {
             Divider()
 
             // Round 13 (owner decision): the five field rows split into
-            // THREE capsules — key type + file name, comment, passphrase
-            // pair — with gaps between them (the per-row-capsule language
-            // of the host editor, round 9). Each capsule keeps its own
-            // content-sized label column (per-capsule alignment, like the
-            // host editor), so an input's leading x may differ slightly
-            // between blocks. Field errors render below THEIR capsule.
+            // THREE capsules with gaps between them (the per-row-capsule
+            // language of the host editor, round 9). Round 14 (owner
+            // review): one SHARED label column across all three capsules
+            // (every input identical leading x and trailing edge; the
+            // column is measured from the longest label, "Confirm
+            // passphrase"), the section order swaps to key type + file
+            // name, passphrase pair, comment, and Comment becomes the
+            // round-9 multi-line textarea. Field errors render below
+            // THEIR capsule.
             VStack(alignment: .leading, spacing: 12) {
+                // Hidden measurer: sizes the shared label column to the
+                // longest label across all capsules. GeometryReader
+                // re-reports on Dynamic Type changes, so the column
+                // re-measures instead of clipping.
+                Text("Confirm passphrase")
+                    .font(.body)
+                    .hidden()
+                    .background(
+                        GeometryReader { geo in
+                            Color.clear
+                                .onAppear { labelColumnWidth = geo.size.width }
+                                .onChange(of: geo.size.width) { _, width in
+                                    labelColumnWidth = width
+                                }
+                        }
+                    )
+                    .accessibilityHidden(true)
+
                 VStack(alignment: .leading, spacing: 12) {
                     AppFormCapsule {
                         GridRow {
                             AppFormFieldLabel(title: "Key type")
+                                .frame(minWidth: labelColumnWidth, alignment: .leading)
                             // Round 11 (owner decision): the picker renders as
                             // the native bordered menu control — the same boxed
                             // style as the Settings dropdowns — replacing the
@@ -185,6 +212,7 @@ struct GenerateSSHKeyView: View {
 
                         GridRow {
                             AppFormFieldLabel(title: "Key file name")
+                                .frame(minWidth: labelColumnWidth, alignment: .leading)
                             AppFormTextField("Key file name", text: fileNameBinding, showsLabel: false)
                         }
                     }
@@ -207,17 +235,11 @@ struct GenerateSSHKeyView: View {
                     }
                 }
 
-                AppFormCapsule {
-                    GridRow {
-                        AppFormFieldLabel(title: "Comment")
-                        AppFormTextField("Comment", text: $comment, showsLabel: false)
-                    }
-                }
-
                 VStack(alignment: .leading, spacing: 12) {
                     AppFormCapsule {
                         GridRow {
                             AppFormFieldLabel(title: "Passphrase")
+                                .frame(minWidth: labelColumnWidth, alignment: .leading)
                             AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure, showsLabel: false)
                         }
 
@@ -225,12 +247,38 @@ struct GenerateSSHKeyView: View {
 
                         GridRow {
                             AppFormFieldLabel(title: "Confirm passphrase")
+                                .frame(minWidth: labelColumnWidth, alignment: .leading)
                             AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure, showsLabel: false)
                         }
                     }
 
                     if !passphrasesMatch {
                         FormErrorText(message: "Passphrases do not match.")
+                    }
+                }
+
+                AppFormCapsule(verticalAlignment: .top) {
+                    GridRow {
+                        AppFormFieldLabel(title: "Comment")
+                            .frame(minWidth: labelColumnWidth, alignment: .leading)
+                        // Round 14 (owner decision): the Comment field gets
+                        // the round-9 multi-line treatment — grows from three
+                        // lines to an eight-line cap, then scrolls; Return
+                        // inserts a newline (the system commit+reselect trap
+                        // disarmed by the same onKeyPress mechanism as Edit
+                        // Comment), so the sheet's Generate shortcut is
+                        // Command-Return (see the Generate button).
+                        TextField("Comment", text: $comment, axis: .vertical)
+                            .lineLimit(3...8)
+                            .font(.body)
+                            .onKeyPress(phases: .down) { press in
+                                guard press.key == .return, press.modifiers.isEmpty else {
+                                    return .ignored
+                                }
+                                comment.append("\n")
+                                return .handled
+                            }
+                            .accessibilityLabel("Comment")
                     }
                 }
 
@@ -256,7 +304,10 @@ struct GenerateSSHKeyView: View {
                     .disabled(submitController.isPerforming)
 
                 AppButton("Generate", tone: .primary, action: generate)
-                    .keyboardShortcut(.defaultAction)
+                    // ⌘↩ submits (round 14): the Comment field is multi-line,
+                    // so a bare Return inserts a newline there — the same
+                    // resolution as Edit Comment's Save (round 9).
+                    .keyboardShortcut(.return, modifiers: .command)
                     .disabled(!canGenerate)
             }
             .padding(.horizontal, 24)
