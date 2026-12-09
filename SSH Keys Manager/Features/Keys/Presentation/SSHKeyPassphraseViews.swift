@@ -22,15 +22,24 @@ struct ChangeSSHKeyPassphraseView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 AppFormCapsule {
-                    AppFormTextField("Current passphrase", text: $oldPassphrase, inputMode: .secure)
+                    GridRow {
+                        AppFormFieldLabel(title: "Current passphrase")
+                        AppFormTextField("Current passphrase", text: $oldPassphrase, inputMode: .secure, showsLabel: false)
+                    }
 
-                    Divider()
+                    AppFormCapsuleDivider()
 
-                    AppFormTextField("New passphrase", text: $newPassphrase, inputMode: .secure)
+                    GridRow {
+                        AppFormFieldLabel(title: "New passphrase")
+                        AppFormTextField("New passphrase", text: $newPassphrase, inputMode: .secure, showsLabel: false)
+                    }
 
-                    Divider()
+                    AppFormCapsuleDivider()
 
-                    AppFormTextField("Confirm new passphrase", text: $confirmNewPassphrase, inputMode: .secure)
+                    GridRow {
+                        AppFormFieldLabel(title: "Confirm new passphrase")
+                        AppFormTextField("Confirm new passphrase", text: $confirmNewPassphrase, inputMode: .secure, showsLabel: false)
+                    }
                 }
 
                 if !newPassphrasesMatch {
@@ -118,11 +127,17 @@ struct AddSSHKeyPassphraseView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 AppFormCapsule {
-                    AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure)
+                    GridRow {
+                        AppFormFieldLabel(title: "Passphrase")
+                        AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure, showsLabel: false)
+                    }
 
-                    Divider()
+                    AppFormCapsuleDivider()
 
-                    AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure)
+                    GridRow {
+                        AppFormFieldLabel(title: "Confirm passphrase")
+                        AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure, showsLabel: false)
+                    }
                 }
 
                 if !passphrasesMatch {

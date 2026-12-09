@@ -79,6 +79,8 @@ private enum SSHConfigPropertyMoveDirection {
 
 private struct SSHConfigHostEditorView: View {
     private let modalHorizontalPadding: CGFloat = 24
+    private let propertyPickerWidth: CGFloat = 190
+    private let identityButtonWidth: CGFloat = 64
 
     let mode: SSHConfigHostEditorMode
     let configPath: String
@@ -122,7 +124,10 @@ private struct SSHConfigHostEditorView: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 12) {
                     AppFormCapsule {
-                        AppFormTextField("Host alias", text: $host)
+                        GridRow {
+                            AppFormFieldLabel(title: "Host alias")
+                            AppFormTextField("Host alias", text: $host, showsLabel: false)
+                        }
                     }
 
                     FormHintText(text: mode.helperText)
@@ -145,31 +150,16 @@ private struct SSHConfigHostEditorView: View {
                         .disabled(submitController.isPerforming || availablePropertyDefinitions.isEmpty)
                     }
                     .padding(.horizontal, modalHorizontalPadding)
+                    .padding(.trailing, AppFormCapsuleMetrics.innerPadding)
 
                     ScrollView {
                         AppFormCapsule {
                             ForEach(Array(properties.enumerated()), id: \.element.id) { index, property in
                                 if index > 0 {
-                                    Divider()
+                                    AppFormCapsuleDivider(columns: 4)
                                 }
 
-                                let moveAvailability = moveAvailability(for: property.id, at: index)
-                                SSHConfigPropertyEditorRow(
-                                    property: binding(for: property),
-                                    propertyDefinitions: propertyDefinitions(for: property),
-                                    identityFileOptions: identityFileOptions,
-                                    canMoveUp: moveAvailability.canMoveUp,
-                                    canMoveDown: moveAvailability.canMoveDown,
-                                    onMoveUp: {
-                                        moveProperty(withID: property.id, direction: .up)
-                                    },
-                                    onMoveDown: {
-                                        moveProperty(withID: property.id, direction: .down)
-                                    },
-                                    onDelete: {
-                                        removeProperty(withID: property.id)
-                                    }
-                                )
+                                propertyRow(property, at: index)
                             }
                         }
                         .padding(.horizontal, modalHorizontalPadding)
@@ -276,6 +266,95 @@ private struct SSHConfigHostEditorView: View {
         )
     }
 
+    /// One property row of the properties capsule: a GridRow so the move,
+    /// picker, value, and remove columns each share one x across all rows.
+    private func propertyRow(_ property: SSHConfigHostPropertyValue, at index: Int) -> some View {
+        let moveAvailability = moveAvailability(for: property.id, at: index)
+        let propertyBinding = binding(for: property)
+
+        return GridRow {
+            SSHConfigPropertyMoveControls(
+                canMoveUp: moveAvailability.canMoveUp,
+                canMoveDown: moveAvailability.canMoveDown,
+                onMoveUp: {
+                    moveProperty(withID: property.id, direction: .up)
+                },
+                onMoveDown: {
+                    moveProperty(withID: property.id, direction: .down)
+                }
+            )
+            .frame(height: AppFormControlMetrics.height, alignment: .center)
+
+            AppFormMenuPicker(
+                selection: propertyBinding.name,
+                items: propertyMenuItems(for: property),
+                help: "Select SSH config property"
+            )
+            .frame(width: propertyPickerWidth, alignment: .leading)
+            .frame(height: AppFormControlMetrics.height, alignment: .center)
+
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .center, spacing: 10) {
+                    AppFormTextField("Value", text: propertyBinding.value, showsLabel: false)
+
+                    if SSHConfigHostPropertyDefinition.isIdentityFilePropertyName(property.name) {
+                        AppFormIconMenuButton(
+                            leadingSystemImage: "key.horizontal",
+                            items: identityFileMenuItems,
+                            help: identityFileMenuHelp,
+                            onSelect: { option in
+                                propertyBinding.wrappedValue.value = option.value
+                            }
+                        )
+                        .frame(width: identityButtonWidth)
+                        .disabled(identityFileOptions.isEmpty)
+                    }
+                }
+                .frame(height: AppFormControlMetrics.height, alignment: .center)
+
+                FormHintText(text: property.definition.comment)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            AppFormPlainIconButton(
+                systemImage: "minus.circle",
+                help: "Remove property",
+                action: {
+                    removeProperty(withID: property.id)
+                }
+            )
+            .frame(height: AppFormControlMetrics.height, alignment: .center)
+            .accessibilityLabel("Remove \(property.name)")
+        }
+    }
+
+    private func propertyMenuItems(for property: SSHConfigHostPropertyValue) -> [AppFormMenuItem<String>] {
+        propertyDefinitions(for: property).map {
+            AppFormMenuItem(title: $0.name, value: $0.name)
+        }
+    }
+
+    private var identityFileMenuItems: [AppFormMenuItem<SSHConfigIdentityFileOption>] {
+        identityFileOptions.map { option in
+            AppFormMenuItem(
+                title: SSHConfigIdentityFileMenuPresentation.menuTitle(
+                    for: option,
+                    allOptions: identityFileOptions
+                ),
+                value: option
+            )
+        }
+    }
+
+    private var identityFileMenuHelp: String {
+        if identityFileOptions.isEmpty {
+            return "No loaded private keys available"
+        }
+
+        return "Select loaded private key path"
+    }
+
     private func removeProperty(withID id: SSHConfigHostPropertyValue.ID) {
         properties.removeAll { $0.id == id }
     }
@@ -380,105 +459,12 @@ private struct AddSSHConfigPropertyMenu: View {
             help: "Add SSH config property",
             onSelect: onSelect
         )
-        .frame(width: 190)
     }
 
     private var menuItems: [AppFormMenuItem<SSHConfigHostPropertyDefinition>] {
         definitions.map {
             AppFormMenuItem(title: $0.name, value: $0)
         }
-    }
-}
-
-private struct SSHConfigPropertyEditorRow: View {
-    private let propertyPickerWidth: CGFloat = 190
-    private let identityButtonWidth: CGFloat = 64
-
-    @Binding var property: SSHConfigHostPropertyValue
-    let propertyDefinitions: [SSHConfigHostPropertyDefinition]
-    let identityFileOptions: [SSHConfigIdentityFileOption]
-    let canMoveUp: Bool
-    let canMoveDown: Bool
-    let onMoveUp: () -> Void
-    let onMoveDown: () -> Void
-    let onDelete: () -> Void
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            SSHConfigPropertyMoveControls(
-                canMoveUp: canMoveUp,
-                canMoveDown: canMoveDown,
-                onMoveUp: onMoveUp,
-                onMoveDown: onMoveDown
-            )
-            .frame(height: AppFormControlMetrics.height, alignment: .center)
-
-            AppFormMenuPicker(
-                selection: $property.name,
-                items: propertyMenuItems,
-                help: "Select SSH config property"
-            )
-            .frame(width: propertyPickerWidth, alignment: .leading)
-            .frame(height: AppFormControlMetrics.height, alignment: .center)
-
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .center, spacing: 10) {
-                    AppFormTextField("Value", text: $property.value, showsLabel: false)
-
-                    if SSHConfigHostPropertyDefinition.isIdentityFilePropertyName(property.name) {
-                        AppFormIconMenuButton(
-                            leadingSystemImage: "key.horizontal",
-                            items: identityFileMenuItems,
-                            help: identityFileMenuHelp,
-                            onSelect: { option in
-                                property.value = option.value
-                            }
-                        )
-                        .frame(width: identityButtonWidth)
-                        .disabled(identityFileOptions.isEmpty)
-                    }
-                }
-                .frame(height: AppFormControlMetrics.height, alignment: .center)
-
-                FormHintText(text: property.definition.comment)
-                    .lineLimit(1)
-            }
-
-            AppFormPlainIconButton(
-                systemImage: "minus.circle",
-                help: "Remove property",
-                action: onDelete
-            )
-            .frame(height: AppFormControlMetrics.height, alignment: .center)
-            .accessibilityLabel("Remove \(property.name)")
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var propertyMenuItems: [AppFormMenuItem<String>] {
-        propertyDefinitions.map {
-            AppFormMenuItem(title: $0.name, value: $0.name)
-        }
-    }
-
-    private var identityFileMenuItems: [AppFormMenuItem<SSHConfigIdentityFileOption>] {
-        identityFileOptions.map { option in
-            AppFormMenuItem(
-                title: SSHConfigIdentityFileMenuPresentation.menuTitle(
-                    for: option,
-                    allOptions: identityFileOptions
-                ),
-                value: option
-            )
-        }
-    }
-
-    private var identityFileMenuHelp: String {
-        if identityFileOptions.isEmpty {
-            return "No loaded private keys available"
-        }
-
-        return "Select loaded private key path"
     }
 }
 
