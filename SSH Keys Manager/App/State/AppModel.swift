@@ -24,6 +24,13 @@ final class AppModel {
     static let sidebarToolbarWideMinimumWidth: CGFloat = 280
     static let sidebarMinColumnWidth: CGFloat = 200
     static let sidebarMaxColumnWidth: CGFloat = 480
+
+    /// Whether the toolbar shows the wide cluster [refresh][sort][…][primary]
+    /// instead of the narrow [...][primary] pull-down. Exposed for unit tests
+    /// so the 280pt threshold and its >= comparison stay frozen.
+    nonisolated static func isSidebarToolbarWide(_ sidebarWidth: CGFloat) -> Bool {
+        sidebarWidth >= sidebarToolbarWideMinimumWidth
+    }
     var selectedKeyID: SSHKeyItem.ID?
     var selectedConfigEntryID: SSHConfigEntry.ID?
     var sshDirectoryPath: String

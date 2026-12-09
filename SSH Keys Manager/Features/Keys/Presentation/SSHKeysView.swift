@@ -9,7 +9,7 @@ struct SSHKeysView: View {
     /// with the primary last; when they no longer fit, the secondary actions
     /// collapse into the "..." pull-down and the primary leads.
     private var showsSeparateActions: Bool {
-        model.keysSidebarWidth >= AppModel.sidebarToolbarWideMinimumWidth
+        AppModel.isSidebarToolbarWide(model.keysSidebarWidth)
     }
 
     /// Enforced full visibility (owner decision round 6): the binding ignores

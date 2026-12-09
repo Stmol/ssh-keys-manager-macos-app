@@ -4123,3 +4123,20 @@ private actor FlakySSHKeyStorage: SSHKeyStorageManaging {
         return []
     }
 }
+
+/// Freezes the sidebar toolbar width-mode threshold (phase 6 backlog): below
+/// 280pt the toolbar switches to the Mail-style pull-down, at 280pt and above
+/// it shows the full wide cluster. Both areas share the same rule.
+final class SidebarToolbarWidthModeTests: XCTestCase {
+    func testWideModeThresholdIsFrozenAt280() {
+        XCTAssertEqual(AppModel.sidebarToolbarWideMinimumWidth, 280)
+    }
+
+    func testWidthModeBoundary() {
+        XCTAssertFalse(AppModel.isSidebarToolbarWide(200))
+        XCTAssertFalse(AppModel.isSidebarToolbarWide(279))
+        XCTAssertTrue(AppModel.isSidebarToolbarWide(280))
+        XCTAssertTrue(AppModel.isSidebarToolbarWide(320))
+        XCTAssertTrue(AppModel.isSidebarToolbarWide(480))
+    }
+}
