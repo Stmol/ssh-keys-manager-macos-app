@@ -119,7 +119,29 @@ struct EditSSHKeyCommentView: View {
                 AppFormCapsule {
                     GridRow {
                         AppFormFieldLabel(title: "Comment")
-                        AppFormTextField("Comment", text: $comment, showsLabel: false)
+                        // Round 9: multi-line textarea. The vertical-axis
+                        // native field grows with its content from three
+                        // lines and scrolls past eight. On this OS the
+                        // system control treats a bare Return as a commit
+                        // (it reselects the content, so the next keystroke
+                        // would replace everything) and only Option-Return
+                        // inserts a newline; the onKeyPress handler below
+                        // makes a bare Return insert the newline instead —
+                        // appended at the end of the text, the system
+                        // control exposes no caret position. The sheet's
+                        // save shortcut is Command-Return (see the Save
+                        // button) and Esc stays the cancel path.
+                        TextField("Comment", text: $comment, axis: .vertical)
+                            .lineLimit(3...8)
+                            .font(.body)
+                            .onKeyPress(phases: .down) { press in
+                                guard press.key == .return, press.modifiers.isEmpty else {
+                                    return .ignored
+                                }
+                                comment.append("\n")
+                                return .handled
+                            }
+                            .accessibilityLabel("Comment")
                     }
                 }
 
@@ -145,7 +167,10 @@ struct EditSSHKeyCommentView: View {
                     .disabled(submitController.isPerforming)
 
                 AppButton("Save", tone: .primary, action: save)
-                    .keyboardShortcut(.defaultAction)
+                    // ⌘↩ saves: with the multi-line editor focused, a bare
+                    // Return must insert a newline, so the default-action
+                    // shortcut moves to Command-Return (round 9).
+                    .keyboardShortcut(.return, modifiers: .command)
                     .disabled(submitController.isPerforming)
             }
             .padding(.horizontal, 24)

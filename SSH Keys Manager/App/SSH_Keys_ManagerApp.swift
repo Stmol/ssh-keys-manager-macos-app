@@ -739,13 +739,25 @@ private final class KeysShortcutRouter {
                 return nil
             }
 
-            guard modifiers == .command || modifiers == [.command, .shift],
-                  let character = event.charactersIgnoringModifiers?.lowercased() else {
-                return event
-            }
+            // ⌘N, ⌘R and ⇧⌘R are matched on the PHYSICAL key code, never the
+            // character string: on a non-Latin keyboard layout (e.g.
+            // RussianWin) the character reported for the same physical key
+            // is Cyrillic, so a character match would MISS the event, hand
+            // it to AppKit's menu key-equivalent walk, and the duplicate ⌘N
+            // menu items (Keys > Generate New Key… and Config > Add Host
+            // Entry…) would resolve it to the wrong area's command — the
+            // round-9 regression (⌘N opening Add Host on the Keys tab,
+            // reproduced live under RussianWin). The modifier check is a
+            // SUBSET test, not exact equality: device-dependent bits are
+            // stripped above and other device-independent bits (e.g.
+            // .function) ride along on some keyboards.
+            let isCommand = modifiers.contains(.command)
+            let hasShift = modifiers.contains(.shift)
+            let hasOption = modifiers.contains(.option)
+            let hasControl = modifiers.contains(.control)
 
-            switch (modifiers, character) {
-            case (.command, "n"):
+            if isCommand, !hasShift, !hasOption, !hasControl,
+               event.keyCode == 45 { // kVK_ANSI_N
                 switch model.selectedTab {
                 case .keys:
                     model.activeKeySheet = .generateKey
@@ -755,20 +767,25 @@ private final class KeysShortcutRouter {
                     }
                     model.activeConfigSheet = .add
                 }
-            case (.command, "r"):
-                switch model.selectedTab {
-                case .keys:
-                    model.loadKeys()
-                case .config:
-                    model.loadConfig()
-                }
-            case ([.command, .shift], "r"):
-                model.revealSSHDirectoryInFinder()
-            default:
-                return event
+                return nil
             }
 
-            return nil
+            if isCommand, !hasOption, !hasControl,
+               event.keyCode == 15 { // kVK_ANSI_R
+                if hasShift {
+                    model.revealSSHDirectoryInFinder()
+                } else {
+                    switch model.selectedTab {
+                    case .keys:
+                        model.loadKeys()
+                    case .config:
+                        model.loadConfig()
+                    }
+                }
+                return nil
+            }
+
+            return event
         }
     }
 }

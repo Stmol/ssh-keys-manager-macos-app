@@ -153,12 +153,8 @@ private struct SSHConfigHostEditorView: View {
                     .padding(.trailing, AppFormCapsuleMetrics.innerPadding)
 
                     ScrollView {
-                        AppFormCapsule {
+                        VStack(alignment: .leading, spacing: 12) {
                             ForEach(Array(properties.enumerated()), id: \.element.id) { index, property in
-                                if index > 0 {
-                                    AppFormCapsuleDivider(columns: 4)
-                                }
-
                                 propertyRow(property, at: index)
                             }
                         }
@@ -266,66 +262,71 @@ private struct SSHConfigHostEditorView: View {
         )
     }
 
-    /// One property row of the properties capsule: a GridRow so the move,
-    /// picker, value, and remove columns each share one x across all rows.
+    /// One property row (round 9): the move controls, picker, value field,
+    /// and remove button sit inside ONE standalone rounded capsule; the
+    /// row's hint renders under the capsule, full width from its left edge.
+    /// Columns stay aligned ACROSS the separate capsules because every
+    /// capsule's leading columns have fixed widths (24pt move column,
+    /// 190pt picker) and the value column fills the remainder.
     private func propertyRow(_ property: SSHConfigHostPropertyValue, at index: Int) -> some View {
         let moveAvailability = moveAvailability(for: property.id, at: index)
         let propertyBinding = binding(for: property)
 
-        return GridRow {
-            SSHConfigPropertyMoveControls(
-                canMoveUp: moveAvailability.canMoveUp,
-                canMoveDown: moveAvailability.canMoveDown,
-                onMoveUp: {
-                    moveProperty(withID: property.id, direction: .up)
-                },
-                onMoveDown: {
-                    moveProperty(withID: property.id, direction: .down)
-                }
-            )
-            .frame(height: AppFormControlMetrics.height, alignment: .center)
+        return VStack(alignment: .leading, spacing: 4) {
+            AppFormCapsule {
+                GridRow {
+                    SSHConfigPropertyMoveControls(
+                        canMoveUp: moveAvailability.canMoveUp,
+                        canMoveDown: moveAvailability.canMoveDown,
+                        onMoveUp: {
+                            moveProperty(withID: property.id, direction: .up)
+                        },
+                        onMoveDown: {
+                            moveProperty(withID: property.id, direction: .down)
+                        }
+                    )
+                    .frame(height: AppFormControlMetrics.height, alignment: .center)
 
-            AppFormMenuPicker(
-                selection: propertyBinding.name,
-                items: propertyMenuItems(for: property),
-                help: "Select SSH config property"
-            )
-            .frame(width: propertyPickerWidth, alignment: .leading)
-            .frame(height: AppFormControlMetrics.height, alignment: .center)
+                    AppFormMenuPicker(
+                        selection: propertyBinding.name,
+                        items: propertyMenuItems(for: property),
+                        help: "Select SSH config property"
+                    )
+                    .frame(width: propertyPickerWidth, alignment: .leading)
+                    .frame(height: AppFormControlMetrics.height, alignment: .center)
 
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .center, spacing: 10) {
-                    AppFormTextField("Value", text: propertyBinding.value, showsLabel: false)
+                    HStack(alignment: .center, spacing: 10) {
+                        AppFormTextField("Value", text: propertyBinding.value, showsLabel: false)
 
-                    if SSHConfigHostPropertyDefinition.isIdentityFilePropertyName(property.name) {
-                        AppFormIconMenuButton(
-                            leadingSystemImage: "key.horizontal",
-                            items: identityFileMenuItems,
-                            help: identityFileMenuHelp,
-                            onSelect: { option in
-                                propertyBinding.wrappedValue.value = option.value
-                            }
-                        )
-                        .frame(width: identityButtonWidth)
-                        .disabled(identityFileOptions.isEmpty)
+                        if SSHConfigHostPropertyDefinition.isIdentityFilePropertyName(property.name) {
+                            AppFormIconMenuButton(
+                                leadingSystemImage: "key.horizontal",
+                                items: identityFileMenuItems,
+                                help: identityFileMenuHelp,
+                                onSelect: { option in
+                                    propertyBinding.wrappedValue.value = option.value
+                                }
+                            )
+                            .frame(width: identityButtonWidth)
+                            .disabled(identityFileOptions.isEmpty)
+                        }
                     }
-                }
-                .frame(height: AppFormControlMetrics.height, alignment: .center)
+                    .frame(height: AppFormControlMetrics.height, alignment: .center)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-                FormHintText(text: property.definition.comment)
-                    .lineLimit(1)
+                    AppFormPlainIconButton(
+                        systemImage: "minus.circle",
+                        help: "Remove property",
+                        action: {
+                            removeProperty(withID: property.id)
+                        }
+                    )
+                    .frame(height: AppFormControlMetrics.height, alignment: .center)
+                    .accessibilityLabel("Remove \(property.name)")
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
 
-            AppFormPlainIconButton(
-                systemImage: "minus.circle",
-                help: "Remove property",
-                action: {
-                    removeProperty(withID: property.id)
-                }
-            )
-            .frame(height: AppFormControlMetrics.height, alignment: .center)
-            .accessibilityLabel("Remove \(property.name)")
+            FormHintText(text: property.definition.comment)
         }
     }
 
