@@ -173,7 +173,9 @@ struct AppFormPlainIconButton: View {
     }
 }
 
-/// Persistent caption label naming a form field (phase 4, audit M1).
+/// Persistent label naming a form field (phase 4, audit M1; round 6: body
+/// scale, 13pt — the Xcode form-row label size, measured against
+/// .subheadline's 11pt, .callout's 12pt, .headline's 13pt-semibold).
 /// Placeholder text vanishes on typing, so every field also carries a visible
 /// label naming it.
 struct AppFormFieldLabel: View {
@@ -181,44 +183,64 @@ struct AppFormFieldLabel: View {
 
     var body: some View {
         Text(title)
-            .font(.caption.weight(.semibold))
+            .font(.body)
     }
 }
 
-enum AppFormRowMetrics {
-    /// Xcode-style leading-label column (~120-140pt in Xcode's forms; sized
-    /// to each sheet's labels). A minimum, never a clip: larger Dynamic Type
-    /// grows the column instead of truncating the label.
-    static let labelColumn: CGFloat = 120
-    static let spacing: CGFloat = 10
+enum AppFieldShellMetrics {
+    /// Canonical field corner radius: measured from the native system text
+    /// field on this OS (arc spans 10px at 2x = 5pt from the corner to the
+    /// steady edge) — no invented value.
+    static let cornerRadius: CGFloat = 5
+    /// Small fixed spacing between the label and the input (owner round 6:
+    /// no big column gap — the label sits immediately inside the container).
+    static let labelSpacing: CGFloat = 8
+    static let horizontalInset: CGFloat = 8
+    static let verticalInset: CGFloat = 4
 }
 
-/// Single-row form field (phase 4, task 9): a leading label in a fixed-width
-/// aligned column, the control filling the remainder — the macOS form
-/// convention (System Settings, Xcode), replacing the stacked iOS pattern.
-/// Sheets pass the same column width to every row (and to hint/error rows
-/// with an empty label) so the columns align.
-struct AppFormRow<Control: View>: View {
+/// ONE rounded container per field (phase 4, task 9, round 6): label + input
+/// share a single field visual. The fill is the native field fill
+/// (`controlBackgroundColor` — measured within 1/255 of the native field's
+/// own dark-mode fill) so light/dark/increased-contrast adapt; the radius is
+/// the measured native radius. When `isFocused`, the focus ring reads on the
+/// WHOLE container: callers disable the inner control's own focus effect and
+/// pass their focus state here; the ring (accent stroke + soft glow,
+/// measured against the native ring) is drawn around the container.
+struct AppFieldShell<Content: View>: View {
     let label: String
-    var labelColumn: CGFloat = AppFormRowMetrics.labelColumn
-    @ViewBuilder let control: () -> Control
+    var isFocused: Bool = false
+    @ViewBuilder let content: () -> Content
 
     init(
         label: String,
-        labelColumn: CGFloat = AppFormRowMetrics.labelColumn,
-        @ViewBuilder control: @escaping () -> Control
+        isFocused: Bool = false,
+        @ViewBuilder content: @escaping () -> Content
     ) {
         self.label = label
-        self.labelColumn = labelColumn
-        self.control = control
+        self.isFocused = isFocused
+        self.content = content
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: AppFormRowMetrics.spacing) {
+        HStack(alignment: .center, spacing: AppFieldShellMetrics.labelSpacing) {
             AppFormFieldLabel(title: label)
-                .frame(minWidth: labelColumn, alignment: .leading)
-            control()
+            content()
                 .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, AppFieldShellMetrics.horizontalInset)
+        .padding(.vertical, AppFieldShellMetrics.verticalInset)
+        .background(
+            Color(nsColor: .controlBackgroundColor),
+            in: RoundedRectangle(cornerRadius: AppFieldShellMetrics.cornerRadius, style: .continuous)
+        )
+        .overlay {
+            if isFocused {
+                RoundedRectangle(cornerRadius: AppFieldShellMetrics.cornerRadius + 2.5, style: .continuous)
+                    .strokeBorder(Color.accentColor.opacity(0.75), lineWidth: 1.5)
+                    .shadow(color: Color.accentColor.opacity(0.4), radius: 2.5)
+                    .allowsHitTesting(false)
+            }
         }
     }
 }
@@ -234,6 +256,7 @@ struct AppFormTextField: View {
     private let showsLabel: Bool
     private let inputMode: InputMode
     @Binding private var text: String
+    @FocusState private var focused: Bool
 
     init(
         _ label: String,
@@ -249,12 +272,18 @@ struct AppFormTextField: View {
         self._text = text
     }
 
+    /// With a label: ONE container wraps label + input (round 6) — the
+    /// input renders plain inside the shell and the focus ring reads on the
+    /// whole container. Without a label: the plain native field, unchanged.
     var body: some View {
-        VStack(alignment: .leading, spacing: AppFormControlMetrics.labelSpacing) {
-            if showsLabel {
-                AppFormFieldLabel(title: label)
+        if showsLabel {
+            AppFieldShell(label: label, isFocused: focused) {
+                inputField
+                    .textFieldStyle(.plain)
+                    .focused($focused)
+                    .focusEffectDisabled()
             }
-
+        } else {
             inputField
         }
     }

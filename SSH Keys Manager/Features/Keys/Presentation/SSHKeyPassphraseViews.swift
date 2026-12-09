@@ -21,28 +21,16 @@ struct ChangeSSHKeyPassphraseView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 12) {
-                AppFormRow(label: "Current passphrase", labelColumn: 140) {
-                    AppFormTextField("Current passphrase", text: $oldPassphrase, inputMode: .secure, showsLabel: false)
-                }
-
-                AppFormRow(label: "New passphrase", labelColumn: 140) {
-                    AppFormTextField("New passphrase", text: $newPassphrase, inputMode: .secure, showsLabel: false)
-                }
-
-                AppFormRow(label: "Confirm new passphrase", labelColumn: 140) {
-                    AppFormTextField("Confirm new passphrase", text: $confirmNewPassphrase, inputMode: .secure, showsLabel: false)
-                }
+                AppFormTextField("Current passphrase", text: $oldPassphrase, inputMode: .secure)
+                AppFormTextField("New passphrase", text: $newPassphrase, inputMode: .secure)
+                AppFormTextField("Confirm new passphrase", text: $confirmNewPassphrase, inputMode: .secure)
 
                 if !newPassphrasesMatch {
-                    AppFormRow(label: "", labelColumn: 140) {
-                        FormErrorText(message: "Passphrases do not match.")
-                    }
+                    FormErrorText(message: "Passphrases do not match.")
                 }
 
                 if let errorMessage = submitController.errorMessage {
-                    AppFormRow(label: "", labelColumn: 140) {
-                        FormErrorText(message: errorMessage)
-                    }
+                    FormErrorText(message: errorMessage)
                 }
             }
             .padding(.horizontal, 24)
@@ -121,24 +109,15 @@ struct AddSSHKeyPassphraseView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 12) {
-                AppFormRow(label: "Passphrase") {
-                    AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure, showsLabel: false)
-                }
-
-                AppFormRow(label: "Confirm passphrase") {
-                    AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure, showsLabel: false)
-                }
+                AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure)
+                AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure)
 
                 if !passphrasesMatch {
-                    AppFormRow(label: "") {
-                        FormErrorText(message: "Passphrases do not match.")
-                    }
+                    FormErrorText(message: "Passphrases do not match.")
                 }
 
                 if let errorMessage = submitController.errorMessage {
-                    AppFormRow(label: "") {
-                        FormErrorText(message: errorMessage)
-                    }
+                    FormErrorText(message: errorMessage)
                 }
             }
             .padding(.horizontal, 24)

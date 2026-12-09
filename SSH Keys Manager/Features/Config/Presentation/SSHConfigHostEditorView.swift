@@ -121,13 +121,9 @@ private struct SSHConfigHostEditorView: View {
 
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 12) {
-                    AppFormRow(label: "Host alias") {
-                        AppFormTextField("Host alias", text: $host, showsLabel: false)
-                    }
+                    AppFormTextField("Host alias", text: $host)
 
-                    AppFormRow(label: "") {
-                        FormHintText(text: mode.helperText)
-                    }
+                    FormHintText(text: mode.helperText)
                 }
 
                 Divider()
@@ -391,10 +387,6 @@ private struct AddSSHConfigPropertyMenu: View {
 private struct SSHConfigPropertyEditorRow: View {
     private let propertyPickerWidth: CGFloat = 190
     private let identityButtonWidth: CGFloat = 64
-    /// Leading-label columns (phase 4 task 9): minimums, so larger Dynamic
-    /// Type grows the column instead of truncating the label.
-    private let propertyLabelColumnWidth: CGFloat = 64
-    private let valueLabelColumnWidth: CGFloat = 40
 
     @Binding var property: SSHConfigHostPropertyValue
     let propertyDefinitions: [SSHConfigHostPropertyDefinition]
@@ -415,10 +407,6 @@ private struct SSHConfigPropertyEditorRow: View {
             )
             .frame(height: AppFormControlMetrics.height, alignment: .center)
 
-            AppFormFieldLabel(title: "Property")
-                .frame(minWidth: propertyLabelColumnWidth, alignment: .leading)
-                .frame(height: AppFormControlMetrics.height, alignment: .center)
-
             AppFormMenuPicker(
                 selection: $property.name,
                 items: propertyMenuItems,
@@ -426,10 +414,6 @@ private struct SSHConfigPropertyEditorRow: View {
             )
             .frame(width: propertyPickerWidth, alignment: .leading)
             .frame(height: AppFormControlMetrics.height, alignment: .center)
-
-            AppFormFieldLabel(title: "Value")
-                .frame(minWidth: valueLabelColumnWidth, alignment: .leading)
-                .frame(height: AppFormControlMetrics.height, alignment: .center)
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .center, spacing: 10) {
