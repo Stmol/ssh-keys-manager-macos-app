@@ -21,9 +21,20 @@ enum AppNotificationKind {
         case .success:
             return .green
         case .warning:
-            return .yellow
+            return .orange
         case .danger:
             return .red
+        }
+    }
+
+    var accessibilityName: String {
+        switch self {
+        case .success:
+            return "Success"
+        case .warning:
+            return "Warning"
+        case .danger:
+            return "Error"
         }
     }
 }
@@ -40,69 +51,38 @@ struct AppNotification: Identifiable, Equatable {
     }
 }
 
+/// The app's single custom glass surface (`02-design-system.md` §5): a capsule
+/// of regular Liquid Glass with a status-colored icon and a monochrome label.
+/// Clicking the banner dismisses it, so it is a real button — keyboard and
+/// assistive-tech reachable, never a tap gesture.
 struct NotificationBannerView: View {
     let notification: AppNotification
-
-    @Environment(\.colorScheme) private var colorScheme
+    let onDismiss: () -> Void
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            Image(systemName: notification.kind.systemImage)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(notification.kind.tintColor)
-                .frame(width: 18, height: 18)
+        Button(action: onDismiss) {
+            HStack(alignment: .center, spacing: 10) {
+                Image(systemName: notification.kind.systemImage)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(notification.kind.tintColor)
+                    .frame(width: 18, height: 18)
 
-            Text(notification.message)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .multilineTextAlignment(.center)
+                Text(notification.message)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 11)
+            .frame(maxWidth: 420, alignment: .center)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 11)
-        .frame(maxWidth: 420, alignment: .center)
-        .background(backgroundColor, in: Capsule())
-        .overlay {
-            Capsule()
-                .strokeBorder(borderColor, lineWidth: 1)
-        }
-        .shadow(color: .black.opacity(colorScheme == .dark ? 0.32 : 0.14), radius: 18, y: 8)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var backgroundColor: Color {
-        switch notification.kind {
-        case .success:
-            return colorScheme == .dark
-                ? Color(red: 0.08, green: 0.32, blue: 0.16)
-                : Color(red: 0.88, green: 0.98, blue: 0.9)
-        case .warning:
-            return colorScheme == .dark
-                ? Color(red: 0.34, green: 0.24, blue: 0.06)
-                : Color(red: 1, green: 0.96, blue: 0.83)
-        case .danger:
-            return colorScheme == .dark
-                ? Color(red: 0.38, green: 0.08, blue: 0.08)
-                : Color(red: 1, green: 0.9, blue: 0.9)
-        }
-    }
-
-    private var borderColor: Color {
-        switch notification.kind {
-        case .success:
-            return colorScheme == .dark
-                ? Color(red: 0.18, green: 0.58, blue: 0.28)
-                : Color(red: 0.52, green: 0.82, blue: 0.58)
-        case .warning:
-            return colorScheme == .dark
-                ? Color(red: 0.86, green: 0.68, blue: 0.18)
-                : Color(red: 0.94, green: 0.78, blue: 0.34)
-        case .danger:
-            return colorScheme == .dark
-                ? Color(red: 0.72, green: 0.18, blue: 0.16)
-                : Color(red: 0.9, green: 0.54, blue: 0.52)
-        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular, in: .capsule)
+        .accessibilityLabel("\(notification.kind.accessibilityName). \(notification.message)")
+        .accessibilityHint("Dismisses the notification")
+        .help("Dismiss")
     }
 }
 
@@ -111,6 +91,8 @@ struct NotificationOverlayModifier: ViewModifier {
 
     @Binding private var notification: AppNotification?
     @State private var dismissTask: Task<Void, Never>?
+    @State private var isHovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(notification: Binding<AppNotification?>, duration: Duration = .seconds(2.5)) {
         _notification = notification
@@ -121,15 +103,27 @@ struct NotificationOverlayModifier: ViewModifier {
         content
             .overlay(alignment: .top) {
                 if let notification {
-                    NotificationBannerView(notification: notification)
-                        .id(notification.id)
-                        .padding(.top, 12)
-                        .padding(.horizontal, 24)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                        .allowsHitTesting(false)
+                    NotificationBannerView(notification: notification) {
+                        dismissNow()
+                    }
+                    .id(notification.id)
+                    .padding(.top, 12)
+                    .padding(.horizontal, 24)
+                    .transition(bannerTransition)
+                    .onHover { hovering in
+                        // Hover pauses the auto-dismiss; the full duration
+                        // restarts when the pointer leaves, so the banner is
+                        // never cut short while being read.
+                        isHovered = hovering
+                        if hovering {
+                            dismissTask?.cancel()
+                        } else {
+                            scheduleAutoDismiss()
+                        }
+                    }
                 }
             }
-            .animation(.spring(response: 0.34, dampingFraction: 0.9), value: notification?.id)
+            .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.9), value: notification?.id)
             .onAppear(perform: scheduleAutoDismiss)
             .onChange(of: notification?.id) { _, _ in
                 scheduleAutoDismiss()
@@ -140,10 +134,20 @@ struct NotificationOverlayModifier: ViewModifier {
             }
     }
 
+    /// With Reduce Motion the banner fades in place; otherwise it slides from
+    /// the top edge and fades.
+    private var bannerTransition: AnyTransition {
+        if reduceMotion {
+            return .opacity
+        }
+
+        return .move(edge: .top).combined(with: .opacity)
+    }
+
     private func scheduleAutoDismiss() {
         dismissTask?.cancel()
 
-        guard let notification else {
+        guard let notification, !isHovered else {
             dismissTask = nil
             return
         }
@@ -160,10 +164,26 @@ struct NotificationOverlayModifier: ViewModifier {
                 return
             }
 
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.92)) {
-                self.notification = nil
-            }
+            self.dismissNow()
         }
+    }
+
+    private func dismissNow() {
+        dismissTask?.cancel()
+        dismissTask = nil
+        isHovered = false
+
+        withAnimation(dismissAnimation) {
+            notification = nil
+        }
+    }
+
+    private var dismissAnimation: Animation? {
+        if reduceMotion {
+            return .easeInOut(duration: 0.15)
+        }
+
+        return .spring(response: 0.3, dampingFraction: 0.92)
     }
 }
 

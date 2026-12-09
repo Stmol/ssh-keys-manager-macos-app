@@ -37,7 +37,7 @@ struct AppEmptyStateView: View {
 
                 VStack(spacing: 12) {
                     Image(systemName: content.systemImage)
-                        .font(.system(size: 28, weight: .medium))
+                        .font(.largeTitle.weight(.medium))
                         .foregroundStyle(.secondary)
 
                     Text(content.title)
