@@ -151,76 +151,87 @@ struct GenerateSSHKeyView: View {
 
             Divider()
 
+            // Round 13 (owner decision): the five field rows split into
+            // THREE capsules — key type + file name, comment, passphrase
+            // pair — with gaps between them (the per-row-capsule language
+            // of the host editor, round 9). Each capsule keeps its own
+            // content-sized label column (per-capsule alignment, like the
+            // host editor), so an input's leading x may differ slightly
+            // between blocks. Field errors render below THEIR capsule.
             VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 12) {
+                    AppFormCapsule {
+                        GridRow {
+                            AppFormFieldLabel(title: "Key type")
+                            // Round 11 (owner decision): the picker renders as
+                            // the native bordered menu control — the same boxed
+                            // style as the Settings dropdowns — replacing the
+                            // rounds-5/7 borderless treatment. Round 12 (owner
+                            // correction): the bezel must span the row's
+                            // remaining width to line up with the text fields'
+                            // trailing edge. The SwiftUI menu picker sizes its
+                            // bezel to the widest menu item and ignores the
+                            // proposed width (measured 117.5pt regardless of
+                            // frame), so this is a direct NSPopUpButton — the
+                            // same native control — which accepts the full row
+                            // width; vertical fixedSize keeps its native
+                            // 24pt bezel height.
+                            KeyTypePopUpButton(selection: $keyType)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        AppFormCapsuleDivider()
+
+                        GridRow {
+                            AppFormFieldLabel(title: "Key file name")
+                            AppFormTextField("Key file name", text: fileNameBinding, showsLabel: false)
+                        }
+                    }
+
+                    if let suggestedFileName, !submitController.isPerforming {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.orange)
+
+                            FormHintText(text: "A key with this name already exists.")
+
+                            AppInlineButton(title: "Use \(suggestedFileName)") {
+                                useSuggestedFileName()
+                            }
+                        }
+                    }
+
+                    if !isFileNameValid {
+                        FormErrorText(message: "Use a file name without path separators or .pub extension.")
+                    }
+                }
+
                 AppFormCapsule {
-                    GridRow {
-                        AppFormFieldLabel(title: "Key type")
-                        // Round 11 (owner decision): the picker renders as
-                        // the native bordered menu control — the same boxed
-                        // style as the Settings dropdowns — replacing the
-                        // rounds-5/7 borderless treatment. Round 12 (owner
-                        // correction): the bezel must span the row's
-                        // remaining width to line up with the text fields'
-                        // trailing edge. The SwiftUI menu picker sizes its
-                        // bezel to the widest menu item and ignores the
-                        // proposed width (measured 117.5pt regardless of
-                        // frame), so this is a direct NSPopUpButton — the
-                        // same native control — which accepts the full row
-                        // width; vertical fixedSize keeps its native
-                        // 24pt bezel height.
-                        KeyTypePopUpButton(selection: $keyType)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-
-                    AppFormCapsuleDivider()
-
-                    GridRow {
-                        AppFormFieldLabel(title: "Key file name")
-                        AppFormTextField("Key file name", text: fileNameBinding, showsLabel: false)
-                    }
-
-                    AppFormCapsuleDivider()
-
                     GridRow {
                         AppFormFieldLabel(title: "Comment")
                         AppFormTextField("Comment", text: $comment, showsLabel: false)
                     }
-
-                    AppFormCapsuleDivider()
-
-                    GridRow {
-                        AppFormFieldLabel(title: "Passphrase")
-                        AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure, showsLabel: false)
-                    }
-
-                    AppFormCapsuleDivider()
-
-                    GridRow {
-                        AppFormFieldLabel(title: "Confirm passphrase")
-                        AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure, showsLabel: false)
-                    }
                 }
 
-                if let suggestedFileName, !submitController.isPerforming {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
+                VStack(alignment: .leading, spacing: 12) {
+                    AppFormCapsule {
+                        GridRow {
+                            AppFormFieldLabel(title: "Passphrase")
+                            AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure, showsLabel: false)
+                        }
 
-                        FormHintText(text: "A key with this name already exists.")
+                        AppFormCapsuleDivider()
 
-                        AppInlineButton(title: "Use \(suggestedFileName)") {
-                            useSuggestedFileName()
+                        GridRow {
+                            AppFormFieldLabel(title: "Confirm passphrase")
+                            AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure, showsLabel: false)
                         }
                     }
-                }
 
-                if !isFileNameValid {
-                    FormErrorText(message: "Use a file name without path separators or .pub extension.")
-                }
-
-                if !passphrasesMatch {
-                    FormErrorText(message: "Passphrases do not match.")
+                    if !passphrasesMatch {
+                        FormErrorText(message: "Passphrases do not match.")
+                    }
                 }
 
                 if let errorMessage = submitController.errorMessage {
