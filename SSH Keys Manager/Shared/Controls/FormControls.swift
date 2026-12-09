@@ -187,60 +187,66 @@ struct AppFormFieldLabel: View {
     }
 }
 
-enum AppFieldShellMetrics {
-    /// Canonical field corner radius: measured from the native system text
-    /// field on this OS (arc spans 10px at 2x = 5pt from the corner to the
-    /// steady edge) — no invented value.
-    static let cornerRadius: CGFloat = 5
-    /// Small fixed spacing between the label and the input (owner round 6:
-    /// no big column gap — the label sits immediately inside the container).
+enum AppFormCapsuleMetrics {
+    /// Canonical grouped-container radius: measured from the native group
+    /// container on this OS (GroupBox — the System Settings inset-group
+    /// style): the corner arc reads 17-18px at 2x under the same
+    /// AA-threshold method that reads the native field's 5pt radius as
+    /// 9-10px, i.e. the native 10pt group radius. No invented value.
+    static let cornerRadius: CGFloat = 10
+    /// Inner padding of the capsule around its rows.
+    static let innerPadding: CGFloat = 12
+    /// Vertical spacing between rows (and around the hairline Dividers).
+    static let rowSpacing: CGFloat = 10
+    /// Small fixed spacing between a row's leading label and its input
+    /// (owner round 6/7: no big label column — the label leads the input).
     static let labelSpacing: CGFloat = 8
-    static let horizontalInset: CGFloat = 8
-    static let verticalInset: CGFloat = 4
 }
 
-/// ONE rounded container per field (phase 4, task 9, round 6): label + input
-/// share a single field visual. The fill is the native field fill
-/// (`controlBackgroundColor` — measured within 1/255 of the native field's
-/// own dark-mode fill) so light/dark/increased-contrast adapt; the radius is
-/// the measured native radius. When `isFocused`, the focus ring reads on the
-/// WHOLE container: callers disable the inner control's own focus effect and
-/// pass their focus state here; the ring (accent stroke + soft glow,
-/// measured against the native ring) is drawn around the container.
-struct AppFieldShell<Content: View>: View {
-    let label: String
-    var isFocused: Bool = false
+/// ONE shared rounded capsule per form/section (phase 4, task 9, round 7,
+/// Rex grouping): every field row of the section sits inside a single
+/// rounded container with hairline `Divider`s between rows. The fill and
+/// radius are the native grouped container's (`.quinary` — measured
+/// pixel-identical to the native GroupBox fill; 10pt radius), so
+/// light/dark/increased-contrast adapt. Hints and errors render BELOW the
+/// capsule, full width from its left edge.
+struct AppFormCapsule<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
-    init(
-        label: String,
-        isFocused: Bool = false,
-        @ViewBuilder content: @escaping () -> Content
-    ) {
-        self.label = label
-        self.isFocused = isFocused
+    init(@ViewBuilder content: @escaping () -> Content) {
         self.content = content
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: AppFieldShellMetrics.labelSpacing) {
-            AppFormFieldLabel(title: label)
+        VStack(alignment: .leading, spacing: AppFormCapsuleMetrics.rowSpacing) {
             content()
-                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, AppFieldShellMetrics.horizontalInset)
-        .padding(.vertical, AppFieldShellMetrics.verticalInset)
+        .padding(AppFormCapsuleMetrics.innerPadding)
         .background(
-            Color(nsColor: .controlBackgroundColor),
-            in: RoundedRectangle(cornerRadius: AppFieldShellMetrics.cornerRadius, style: .continuous)
+            .quinary,
+            in: RoundedRectangle(cornerRadius: AppFormCapsuleMetrics.cornerRadius, style: .continuous)
         )
-        .overlay {
-            if isFocused {
-                RoundedRectangle(cornerRadius: AppFieldShellMetrics.cornerRadius + 2.5, style: .continuous)
-                    .strokeBorder(Color.accentColor.opacity(0.75), lineWidth: 1.5)
-                    .shadow(color: Color.accentColor.opacity(0.4), radius: 2.5)
-                    .allowsHitTesting(false)
-            }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// One row of a form capsule whose input is not an `AppFormTextField`
+/// (e.g. a menu picker): leading `.body` label OUTSIDE the input fill,
+/// the input taking the remainder of the row.
+struct AppFormCapsuleRow<Control: View>: View {
+    let label: String
+    @ViewBuilder let control: () -> Control
+
+    init(label: String, @ViewBuilder control: @escaping () -> Control) {
+        self.label = label
+        self.control = control
+    }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: AppFormCapsuleMetrics.labelSpacing) {
+            AppFormFieldLabel(title: label)
+            control()
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
@@ -256,7 +262,6 @@ struct AppFormTextField: View {
     private let showsLabel: Bool
     private let inputMode: InputMode
     @Binding private var text: String
-    @FocusState private var focused: Bool
 
     init(
         _ label: String,
@@ -272,16 +277,16 @@ struct AppFormTextField: View {
         self._text = text
     }
 
-    /// With a label: ONE container wraps label + input (round 6) — the
-    /// input renders plain inside the shell and the focus ring reads on the
-    /// whole container. Without a label: the plain native field, unchanged.
+    /// With a label: one row of a form capsule (round 7) — the leading
+    /// `.body` label sits OUTSIDE the input fill, the NATIVE field taking
+    /// the remainder, keeping its own native fill and focus ring. Without a
+    /// label: the plain native field.
     var body: some View {
         if showsLabel {
-            AppFieldShell(label: label, isFocused: focused) {
+            HStack(alignment: .center, spacing: AppFormCapsuleMetrics.labelSpacing) {
+                AppFormFieldLabel(title: label)
                 inputField
-                    .textFieldStyle(.plain)
-                    .focused($focused)
-                    .focusEffectDisabled()
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         } else {
             inputField

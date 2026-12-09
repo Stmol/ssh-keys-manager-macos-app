@@ -21,9 +21,17 @@ struct ChangeSSHKeyPassphraseView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 12) {
-                AppFormTextField("Current passphrase", text: $oldPassphrase, inputMode: .secure)
-                AppFormTextField("New passphrase", text: $newPassphrase, inputMode: .secure)
-                AppFormTextField("Confirm new passphrase", text: $confirmNewPassphrase, inputMode: .secure)
+                AppFormCapsule {
+                    AppFormTextField("Current passphrase", text: $oldPassphrase, inputMode: .secure)
+
+                    Divider()
+
+                    AppFormTextField("New passphrase", text: $newPassphrase, inputMode: .secure)
+
+                    Divider()
+
+                    AppFormTextField("Confirm new passphrase", text: $confirmNewPassphrase, inputMode: .secure)
+                }
 
                 if !newPassphrasesMatch {
                     FormErrorText(message: "Passphrases do not match.")
@@ -109,8 +117,13 @@ struct AddSSHKeyPassphraseView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 12) {
-                AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure)
-                AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure)
+                AppFormCapsule {
+                    AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure)
+
+                    Divider()
+
+                    AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure)
+                }
 
                 if !passphrasesMatch {
                     FormErrorText(message: "Passphrases do not match.")

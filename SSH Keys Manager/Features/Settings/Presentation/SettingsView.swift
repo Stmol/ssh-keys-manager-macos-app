@@ -339,7 +339,6 @@ private struct SSHSubfolderSelectionSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selection: Set<String>
     @State private var searchText = ""
-    @FocusState private var searchFocused: Bool
     /// Selected folders that no longer exist on disk; kept so they come back if the folder reappears.
     private let missingSelectedFolders: [String]
 
@@ -359,11 +358,8 @@ private struct SSHSubfolderSelectionSheet: View {
             )
 
             HStack(spacing: 8) {
-                AppFieldShell(label: "Search folders", isFocused: searchFocused) {
-                    TextField("Search folders", text: $searchText)
-                        .textFieldStyle(.plain)
-                        .focused($searchFocused)
-                        .focusEffectDisabled()
+                AppFormCapsule {
+                    AppFormTextField("Search folders", text: $searchText)
                 }
 
                 AppButton("Select All", action: selectAllFiltered)

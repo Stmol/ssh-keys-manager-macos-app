@@ -152,17 +152,33 @@ struct GenerateSSHKeyView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 12) {
-                AppFieldShell(label: "Key type") {
-                    AppPopupPicker("Key type", selection: $keyType, hidesLabel: true) {
-                        ForEach(SSHKeyGenerationType.allCases) { type in
-                            Text(type.title)
-                                .tag(type)
+                AppFormCapsule {
+                    AppFormCapsuleRow(label: "Key type") {
+                        AppPopupPicker("Key type", selection: $keyType, hidesLabel: true) {
+                            ForEach(SSHKeyGenerationType.allCases) { type in
+                                Text(type.title)
+                                    .tag(type)
+                            }
                         }
+                        .buttonStyle(.borderless)
                     }
-                    .buttonStyle(.borderless)
-                }
 
-                AppFormTextField("Key file name", text: fileNameBinding)
+                    Divider()
+
+                    AppFormTextField("Key file name", text: fileNameBinding)
+
+                    Divider()
+
+                    AppFormTextField("Comment", text: $comment)
+
+                    Divider()
+
+                    AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure)
+
+                    Divider()
+
+                    AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure)
+                }
 
                 if let suggestedFileName, !submitController.isPerforming {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -180,11 +196,6 @@ struct GenerateSSHKeyView: View {
                 if !isFileNameValid {
                     FormErrorText(message: "Use a file name without path separators or .pub extension.")
                 }
-
-                AppFormTextField("Comment", text: $comment)
-                AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure)
-
-                AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure)
 
                 if !passphrasesMatch {
                     FormErrorText(message: "Passphrases do not match.")
