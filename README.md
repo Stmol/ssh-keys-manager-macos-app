@@ -41,6 +41,9 @@ The app works with the default `~/.ssh` directory, but it can also point to a cu
 
 You can download a ready-to-run build from the project's [GitHub Releases](../../releases) page.
 
+> [!NOTE]
+> SSH Keys Manager requires **macOS 26 or later**. The app is built against the macOS 26 SDK and uses the Liquid Glass system appearance introduced in macOS 26, including system materials and the redesigned controls.
+
 > [!IMPORTANT]
 > The GitHub release build is currently unsigned and not notarized.
 >
@@ -70,6 +73,8 @@ Create new key pairs with a selected filename, key type, comment, and optional p
 
 Create, edit, reorder, and delete `Host` blocks from your SSH config with a native form-based editor. The app also helps map hosts to available private keys through `IdentityFile` selection and can check whether configured SSH hosts are reachable directly from the sidebar.
 
+![SSH config tab](assets/screenshots/config_tab.png)
+
 ![SSH config editor](assets/screenshots/config_edit_host.png)
 
 ### Menu Bar Access
@@ -86,7 +91,7 @@ When enabled, it blocks operations that would modify existing SSH files, includi
 
 ### Native macOS Experience
 
-Built with Swift and SwiftUI, the app is designed to feel like a regular Mac utility instead of a wrapped web tool. It supports a menu bar workflow and a dedicated settings screen for SSH directory selection, config backup behavior, external tool paths, and safety controls.
+Built with Swift and SwiftUI, the app is designed to feel like a regular Mac utility instead of a wrapped web tool. Every command lives in the menu bar (`Keys` and `Config` menus for area actions, ⌘N for the active area's New command, ⌘R to refresh it), and keyboard shortcuts follow the active tab. Settings open in a dedicated window via ⌘, — SSH directory selection, config backup behavior, external tool paths, and safety controls. A menu bar item gives quick access to your keys without switching back to the main window.
 
 <p align="right"><a href="#readme-top">Back to top</a></p>
 
