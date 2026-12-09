@@ -158,13 +158,19 @@ struct GenerateSSHKeyView: View {
                         // Round 11 (owner decision): the picker renders as
                         // the native bordered menu control — the same boxed
                         // style as the Settings dropdowns — replacing the
-                        // rounds-5/7 borderless treatment.
-                        AppPopupPicker("Key type", selection: $keyType, hidesLabel: true) {
-                            ForEach(SSHKeyGenerationType.allCases) { type in
-                                Text(type.title)
-                                    .tag(type)
-                            }
-                        }
+                        // rounds-5/7 borderless treatment. Round 12 (owner
+                        // correction): the bezel must span the row's
+                        // remaining width to line up with the text fields'
+                        // trailing edge. The SwiftUI menu picker sizes its
+                        // bezel to the widest menu item and ignores the
+                        // proposed width (measured 117.5pt regardless of
+                        // frame), so this is a direct NSPopUpButton — the
+                        // same native control — which accepts the full row
+                        // width; vertical fixedSize keeps its native
+                        // 24pt bezel height.
+                        KeyTypePopUpButton(selection: $keyType)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     AppFormCapsuleDivider()
@@ -375,5 +381,59 @@ struct GenerateSSHKeyView: View {
                 queueSuggestedFileNameRefresh()
             }
         )
+    }
+}
+
+/// Native full-width pop-up for the Generate sheet's Key type row (round 12,
+/// owner correction): the SwiftUI menu picker sizes its bezel to the widest
+/// menu item and ignores the proposed width (measured 117.5pt regardless of
+/// the frame), so its trailing edge cannot reach the row's end like the text
+/// fields below. `NSPopUpButton` is the same native control SwiftUI wraps,
+/// accepts any proposed frame, and keeps the native bezel, menu behavior,
+/// keyboard focus, and accessibility (AXPopUpButton) — the view fills the
+/// row's remaining width while `fixedSize` on the caller's side keeps the
+/// native bezel height.
+private struct KeyTypePopUpButton: NSViewRepresentable {
+    @Binding var selection: SSHKeyGenerationType
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(selection: $selection)
+    }
+
+    func makeNSView(context: Context) -> NSPopUpButton {
+        let popUp = NSPopUpButton(frame: .zero, pullsDown: false)
+        popUp.addItems(withTitles: SSHKeyGenerationType.allCases.map(\.title))
+        popUp.target = context.coordinator
+        popUp.action = #selector(Coordinator.selectionDidChange(_:))
+        context.coordinator.syncSelection(of: popUp)
+        return popUp
+    }
+
+    func updateNSView(_ popUp: NSPopUpButton, context: Context) {
+        context.coordinator.syncSelection(of: popUp)
+    }
+
+    final class Coordinator: NSObject {
+        var selection: Binding<SSHKeyGenerationType>
+
+        init(selection: Binding<SSHKeyGenerationType>) {
+            self.selection = selection
+        }
+
+        @objc func selectionDidChange(_ sender: NSPopUpButton) {
+            let index = sender.indexOfSelectedItem
+            guard index >= 0, index < SSHKeyGenerationType.allCases.count else {
+                return
+            }
+            selection.wrappedValue = SSHKeyGenerationType.allCases[index]
+        }
+
+        func syncSelection(of popUp: NSPopUpButton) {
+            let titles = SSHKeyGenerationType.allCases.map(\.title)
+            if let index = titles.firstIndex(of: selection.wrappedValue.title),
+               index != popUp.indexOfSelectedItem {
+                popUp.selectItem(at: index)
+            }
+        }
     }
 }
