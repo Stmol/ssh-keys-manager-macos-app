@@ -116,9 +116,12 @@ struct EditSSHKeyCommentView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 12) {
-                AppFormCapsule(verticalAlignment: .top) {
+                // Round 15 (owner decision): the Comment label is REMOVED
+                // and the textarea spans the capsule's full content width;
+                // the native placeholder "Comment" shows when the existing
+                // comment is empty.
+                AppFormCapsule {
                     GridRow {
-                        AppFormFieldLabel(title: "Comment")
                         // Round 9: multi-line textarea. The vertical-axis
                         // native field grows with its content from three
                         // lines and scrolls past eight. On this OS the
