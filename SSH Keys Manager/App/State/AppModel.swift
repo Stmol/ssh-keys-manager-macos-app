@@ -24,6 +24,12 @@ final class AppModel {
     static let sidebarToolbarWideMinimumWidth: CGFloat = 280
     static let sidebarMinColumnWidth: CGFloat = 200
     static let sidebarMaxColumnWidth: CGFloat = 480
+    /// The sidebar column's ideal width — the width a fresh launch opens at
+    /// (and the SidebarCollapseGuard restores a below-minimum column to).
+    /// Above the 280pt toolbar threshold, so the full toolbar is always
+    /// visible at startup. Single token for the declared
+    /// `navigationSplitViewColumnWidth(ideal:)` of both areas and the guard.
+    static let sidebarIdealColumnWidth: CGFloat = 320
 
     /// Whether the toolbar shows the wide cluster [refresh][sort][…][primary]
     /// instead of the narrow [...][primary] pull-down. Exposed for unit tests

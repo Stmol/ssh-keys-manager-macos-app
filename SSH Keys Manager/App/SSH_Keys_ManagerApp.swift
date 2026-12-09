@@ -26,7 +26,22 @@ struct SSH_Keys_ManagerApp: App {
                     appDelegate.configureStatusItem(model: model)
                 }
         }
-        .defaultSize(width: 960, height: 660)
+        // The owner's startup guarantee (phase 6 round 3): the main window
+        // — with the full toolbar — is visible at EVERY app start. The
+        // default launch behavior is .automatic, which under macOS state
+        // restoration (NSQuitAlwaysKeepsWindows) recreates only the
+        // windows that were open at quit: a quit with the main window
+        // closed, or a launch killed mid-restoration (which wedges the
+        // window server's pending restore), left the relaunched app with
+        // no main window at all — measured live. .presented makes the
+        // scene open its window at launch unconditionally; the app
+        // delegate's `guaranteeWindowsAtLaunch()` pass backs it up for the
+        // wedged-restore case.
+        .defaultLaunchBehavior(.presented)
+        // No `.defaultSize` here: it is a WindowGroup modifier and is ignored
+        // by the single-window Window scene (measured: the window sized to
+        // the content's ideal 1225x1078 instead). The app delegate owns the
+        // startup size explicitly — see `configureMainWindow`.
         .commands {
             SettingsCommands()
             KeysMenuCommands(model: model)
@@ -37,6 +52,15 @@ struct SSH_Keys_ManagerApp: App {
         Window(SettingsView.windowTitle, id: "settings") {
             SettingsView(model: model)
         }
+        // The settings window is menu-opened only (owner decision, phase 6
+        // round 3): .suppressed is the documented opt-out of macOS state
+        // restoration resurrecting the window at launch. On this OS the
+        // window server still snapshots and reopens it (measured live, and
+        // `.isRestorable = false` does not stop it either), so the app
+        // delegate's launch pass removes the resurrected window — see
+        // `guaranteeWindowsAtLaunch()`; the modifier stays as the declared
+        // intent for OS versions that honor it.
+        .defaultLaunchBehavior(.suppressed)
     }
 }
 
@@ -49,12 +73,57 @@ private struct SettingsCommands: Commands {
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
-        CommandGroup(replacing: .appSettings) {
+        // Capture the scene-opener at menu-bar build time (Commands bodies
+        // evaluate at launch, before any window appears — including a
+        // launch where restoration delivers no main window, in which the
+        // scene graph's onAppear hooks never run). See AppScenePresenter.
+        AppScenePresenter.shared.install(openWindow)
+
+        return CommandGroup(replacing: .appSettings) {
             Button("Settings…") {
-                openWindow(id: "settings")
+                AppScenePresenter.shared.presentSettings()
             }
             .keyboardShortcut(",", modifiers: .command)
         }
+    }
+}
+
+/// Bridges SwiftUI scene actions to the AppKit delegate layer. The
+/// `openWindow` environment action exists only inside the scene graph, so
+/// the Settings commands capture it here at launch; the delegate then
+/// drives scenes from outside the graph — the launch pass presents the
+/// main window when restoration did not, and the reopen path presents it
+/// when no window exists. Measured live (phase 6 round 3): `openWindow`
+/// works even while the window server's pending state restoration would
+/// never deliver the window.
+private final class AppScenePresenter {
+    static let shared = AppScenePresenter()
+
+    private var openWindow: OpenWindowAction?
+
+    /// Set when the settings window is opened through the App menu this
+    /// session. macOS window restoration (NSQuitAlwaysKeepsWindows)
+    /// snapshots open windows in the window server and reopens them at the
+    /// next launch regardless of the app's own restoration flags (measured
+    /// live: `isRestorable = false` and `.defaultLaunchBehavior(.suppressed)`
+    /// did not stop it), so the delegate's launch pass removes any settings
+    /// window that appears without this flag — the settings window is
+    /// menu-opened only, by design.
+    private(set) var settingsWindowRequestedThisSession = false
+
+    private init() {}
+
+    func install(_ openWindow: OpenWindowAction) {
+        self.openWindow = openWindow
+    }
+
+    func presentMainWindow() {
+        openWindow?(id: "AppWindow")
+    }
+
+    func presentSettings() {
+        settingsWindowRequestedThisSession = true
+        openWindow?(id: "settings")
     }
 }
 
@@ -153,6 +222,33 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusMenuController: StatusMenuController?
     private weak var model: AppModel?
     private var hasConfiguredSettingsWindow = false
+    private var hasConfiguredMainWindow = false
+
+    override init() {
+        super.init()
+
+        // Root fix for the launch-window class of bugs (phase 6 round 3):
+        // opt this app out of macOS window-state restoration by setting
+        // NSQuitAlwaysKeepsWindows in the app's own defaults domain — it
+        // overrides the user's global "Close windows when quitting"
+        // preference for this app only. With restoration off, the window
+        // server never snapshots this app's windows at quit, so relaunches
+        // are deterministic: the main window opens through
+        // .defaultLaunchBehavior(.presented) with its autosaved frame, and
+        // the settings window cannot be resurrected. Measured live with
+        // the global preference ON: the server resurrects the settings
+        // window at every launch after it was open at quit — and no
+        // window-level or scene-level flag stops it (isRestorable = false,
+        // .defaultLaunchBehavior(.suppressed), NSWindow.close(),
+        // dismissWindow(id:) and orderOut all fail or no-op on the
+        // resurrected window, which lives below SwiftUI's scene
+        // bookkeeping) — and a launch killed mid-restoration wedges the
+        // window server's pending restore so no window opens at all.
+        // Window-frame persistence is unaffected: it goes through the
+        // NSWindow frame autosave in `configureMainWindow`, not through
+        // session restoration.
+        UserDefaults.standard.set(false, forKey: "NSQuitAlwaysKeepsWindows")
+    }
 
     func configureStatusItem(model: AppModel) {
         self.model = model
@@ -189,6 +285,82 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
             name: .appShowsMenuBarItemDidChange,
             object: nil
         )
+
+        // Startup window guarantees (phase 6 round 3): see
+        // `guaranteeWindowsAtLaunch()`. Two passes — the second catches a
+        // slow or wedged window-server restoration completing late
+        // (measured live: a pending restoration can leave the app
+        // windowless indefinitely after a launch was killed mid-restore).
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            self?.guaranteeWindowsAtLaunch()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+            self?.guaranteeWindowsAtLaunch()
+        }
+    }
+
+    /// Startup window guarantees (owner requirement, phase 6 round 3): at
+    /// every app start the main window — with the full toolbar — must be
+    /// visible. The root opt-out is the NSQuitAlwaysKeepsWindows write in
+    /// init() — with restoration off, relaunches are deterministic and the
+    /// cases below cannot arise on a steady-state launch. This pass remains
+    /// as the safety net for the one upgrade launch that inherits a stale
+    /// pre-fix window-server snapshot (and for any OS version that ignores
+    /// the opt-out):
+    ///
+    /// 1. macOS state restoration (NSQuitAlwaysKeepsWindows) recreates ONLY
+    ///    the windows that were open at quit. A quit with the main window
+    ///    closed (possible in menu-bar mode, where the app keeps running
+    ///    windowless) — or a launch killed mid-restoration, which wedges
+    ///    the window server's pending restore — leaves the relaunched app
+    ///    with NO main window at all, and the Dock reopen path cannot
+    ///    create one (it only presents existing windows). Measured live
+    ///    with instrumented launches.
+    /// 2. The same restoration reopens the settings window whenever it was
+    ///    open at quit. That is not intended: the settings window is
+    ///    menu-opened only. No app-side flag stops the window server's
+    ///    snapshot (measured live: `isRestorable = false`,
+    ///    `.defaultLaunchBehavior(.suppressed)`, NSWindow.close() and
+    ///    dismissWindow(id:) all fail or no-op on the resurrected window),
+    ///    so the pass hides it with orderOut.
+    ///
+    /// Idempotent; scheduled twice after launch. The settings pass waits
+    /// for the main window to exist first, so the app is never left
+    /// windowless (which would end the session when
+    /// `applicationShouldTerminateAfterLastWindowClosed` says so).
+    private func guaranteeWindowsAtLaunch() {
+        if let mainWindow = NSApp.windows.first(where: isMainWindow) {
+            if !mainWindow.isVisible {
+                showAppWindow()
+            }
+            closeUnrequestedSettingsWindow()
+        } else {
+            AppScenePresenter.shared.presentMainWindow()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                self?.closeUnrequestedSettingsWindow()
+            }
+        }
+    }
+
+    private func closeUnrequestedSettingsWindow() {
+        guard !AppScenePresenter.shared.settingsWindowRequestedThisSession else {
+            return
+        }
+
+        for window in NSApp.windows where window.title == SettingsView.windowTitle {            // The window server resurrects this window BELOW SwiftUI's scene
+            // bookkeeping, so the scene-native dismissWindow and NSWindow
+            // .close() both no-op on it (measured live: both leave the
+            // window listed on screen, close() even with the window
+            // delegate detached). orderOut has no delegate path to veto,
+            // so it is the one channel that reaches the window at all; the
+            // NSQuitAlwaysKeepsWindows opt-out in init() means this can
+            // only happen on the single launch that upgrades away from a
+            // stale pre-fix snapshot — the app-side window is hidden, and
+            // because the scene graph never presented it this session, a
+            // later Settings… command presents a fresh window through the
+            // scene.
+            window.orderOut(nil)
+        }
     }
 
     @objc private func showsMenuBarItemDidChange(_ notification: Notification) {
@@ -245,9 +417,74 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
             miniaturizeButton?.action = #selector(miniaturizeButtonClicked(_:))
         }
 
+        for window in NSApp.windows where isMainWindow(window) {
+            configureMainWindow(window)
+        }
+
         for window in NSApp.windows where window.title == SettingsView.windowTitle {
             configureSettingsWindow(window)
         }
+    }
+
+    /// The single-window app's main window. Its title follows the active tab
+    /// ("SSH Keys" / "SSH Config"), so it is identified by exclusion: a
+    /// controllable standard window that is not the settings window.
+    private func isMainWindow(_ window: NSWindow) -> Bool {
+        window.title != SettingsView.windowTitle && canControlMinimizeBehavior(for: window)
+    }
+
+    /// Startup geometry for the main window (phase 6 round 3). The Window
+    /// scene ignores `.defaultSize` (a WindowGroup modifier) and otherwise
+    /// sizes the window to the content's ideal size (measured: 1225x1078),
+    /// while macOS window restoration (NSQuitAlwaysKeepsWindows) hands back
+    /// whatever frame the previous login-session window had — neither is a
+    /// deliberate startup size. This gives the window its own frame autosave
+    /// (so relaunches return to the user's frame) and, on a true first
+    /// launch with no saved frame, sizes it to the design's default
+    /// 960x660 centered on the visible screen. Restoration is disabled so
+    /// the window server does not fight the autosave and so a settings
+    /// window left open at quit is not resurrected at launch.
+    private func configureMainWindow(_ window: NSWindow) {
+        guard !hasConfiguredMainWindow else {
+            return
+        }
+
+        hasConfiguredMainWindow = true
+        // The window server snapshots and restores windows regardless of
+        // this flag (measured live, phase 6 round 3); the startup guarantees
+        // are enforced by `guaranteeWindowsAtLaunch()`. The flag still
+        // opts this window out of the app-side cooperative restoration
+        // path, whose frame would fight the autosave below.
+        window.isRestorable = false
+
+        let autosaveKey = "NSWindow Frame \(MainWindowMetrics.frameAutosaveName)"
+        let hasSavedFrame = UserDefaults.standard.object(forKey: autosaveKey) != nil
+        window.setFrameAutosaveName(MainWindowMetrics.frameAutosaveName)
+
+        if hasSavedFrame {
+            return
+        }
+
+        applyInitialMainWindowSize(to: window)
+    }
+
+    /// Centers a 960x660 frame (the design's window minimum and default,
+    /// docs/design/02-design-system.md section 9) on the visible screen.
+    private func applyInitialMainWindowSize(to window: NSWindow) {
+        guard let screen = window.screen ?? NSScreen.main else {
+            return
+        }
+
+        let frame = window.frame
+        let chromeHeight = frame.height - window.contentRect(forFrameRect: frame).height
+        let target = NSRect(
+            x: screen.visibleFrame.midX - MainWindowMetrics.defaultSize.width / 2,
+            y: screen.visibleFrame.midY - (MainWindowMetrics.defaultSize.height + chromeHeight) / 2,
+            width: MainWindowMetrics.defaultSize.width,
+            height: MainWindowMetrics.defaultSize.height + chromeHeight
+        )
+
+        window.setFrame(target, display: true)
     }
 
     /// Window scenes leave frameAutosaveName empty and reset contentMaxSize to
@@ -266,6 +503,13 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         hasConfiguredSettingsWindow = true
+        // The settings window opens only through the App menu / Cmd-comma.
+        // macOS window restoration (NSQuitAlwaysKeepsWindows) reopens it
+        // at launch whenever it was open at quit — and this flag does NOT
+        // stop the window server's snapshot (measured live, phase 6 round
+        // 3), so `guaranteeWindowsAtLaunch()` closes the resurrected window
+        // instead. The flag opts out of the app-side cooperative path.
+        window.isRestorable = false
 
         let autosaveKey = "NSWindow Frame \(SettingsWindowMetrics.frameAutosaveName)"
         let hasSavedFrame = UserDefaults.standard.object(forKey: autosaveKey) != nil
@@ -361,12 +605,19 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func presentAppWindow() {
-        if let window = NSApp.windows.first(where: canControlMinimizeBehavior(for:)) {
+        // The main window is THE app window: prefer it over the settings
+        // window, and create it when it does not exist (a relaunch whose
+        // restoration delivered no main window). Otherwise Dock reopens and
+        // the menu bar item's Show App would be dead ends in a windowless
+        // app (phase 6 round 3).
+        if let window = NSApp.windows.first(where: isMainWindow) {
             if window.isMiniaturized {
                 window.deminiaturize(nil)
             }
 
             window.makeKeyAndOrderFront(nil)
+        } else {
+            AppScenePresenter.shared.presentMainWindow()
         }
 
         NSApp.unhide(nil)

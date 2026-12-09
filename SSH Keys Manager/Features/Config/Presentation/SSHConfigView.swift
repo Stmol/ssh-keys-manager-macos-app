@@ -34,7 +34,7 @@ struct SSHConfigView: View {
                 rowActions: configRowActions,
                 selectedEntryID: $model.selectedConfigEntryID
             )
-            .navigationSplitViewColumnWidth(min: AppModel.sidebarMinColumnWidth, ideal: 320, max: AppModel.sidebarMaxColumnWidth)
+            .navigationSplitViewColumnWidth(min: AppModel.sidebarMinColumnWidth, ideal: AppModel.sidebarIdealColumnWidth, max: AppModel.sidebarMaxColumnWidth)
             // Content column, not a navigation sidebar (owner decision
             // round 6): no collapse path exists. The default sidebar toggle
             // is removed; the divider only resizes within [min, max].

@@ -111,11 +111,17 @@ final class SidebarCollapseGuard {
     private static var isApplying = false
     private static var reassertTimer: Timer?
     private static var observedWidths: [ObjectIdentifier: CGFloat] = [:]
+    /// End of the launch-window heal (see `apply`): a few seconds after
+    /// install, or as soon as any attached tree lands at or above the
+    /// wide-toolbar threshold.
+    private static var startupHealDeadline = Date.distantFuture
 
     static func install() {
         guard observers.isEmpty else {
             return
         }
+
+        startupHealDeadline = Date().addingTimeInterval(3)
 
         reassertTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { _ in
             apply(settledOnly: true)
@@ -183,6 +189,43 @@ final class SidebarCollapseGuard {
                     continue
                 }
                 seenWidths[splitID] = currentWidth
+
+                // Startup width heal (phase 6 round 3): the SwiftUI bridge
+                // first lays the sidebar out offscreen at its own default
+                // (measured: 144pt) with the item's minimumThickness still
+                // at the bridge default 140 — the declared
+                // navigationSplitViewColumnWidth(min:ideal:max:) values do
+                // NOT reach the AppKit item, and the minimumThickness write
+                // below only constrains FUTURE resizes, never re-lays the
+                // column out. The column therefore stays pinned at 144 (or
+                // clamps to 200) forever, the sidebar reads as narrow, and
+                // the toolbar opens in the "..." pull-down mode — the owner
+                // requirement is the opposite: at EVERY app start the full
+                // toolbar must be visible, so the column must land at or
+                // above the 280pt wide-toolbar threshold.
+                //
+                // Two tiers, both moving the divider to the ideal width.
+                // Below the 200pt minimum is never a legal user state
+                // (drags cannot go below it), so it is always this
+                // pre-constraint pin or a stale saved split frame from a
+                // pre-fix launch, healed on every pass. A width in
+                // [200, 280) IS a legal user state mid-session (the user
+                // may narrow the column), so it is healed only during the
+                // launch window — the first seconds after install — and
+                // the window closes as soon as any attached tree lands at
+                // or above the threshold, so mid-session drags are never
+                // fought.
+                if splitView.window != nil, currentWidth > 0 {
+                    if currentWidth >= AppModel.sidebarToolbarWideMinimumWidth {
+                        startupHealDeadline = .distantPast
+                    } else if currentWidth < AppModel.sidebarMinColumnWidth
+                        || Date() < startupHealDeadline {
+                        splitView.setPosition(
+                            AppModel.sidebarIdealColumnWidth,
+                            ofDividerAt: 0
+                        )
+                    }
+                }
 
                 for item in controller.splitViewItems where item.behavior == .sidebar {
                     // Write only when a value differs. The reassert timer
