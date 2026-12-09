@@ -12,13 +12,15 @@ struct SSH_Keys_ManagerApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {
-        // The scene id matches the File > New Window command's
-        // openWindow(id: "AppWindow") — without an explicit id the group's
-        // default window has none, and the menu item logged "No Scene with
-        // id 'AppWindow' is defined" and did nothing (found in the phase 6
-        // release probe). The id also keeps the existing NSWindow autosave
-        // keys ("...AppWindow-1") stable.
-        WindowGroup(id: "AppWindow") {
+        // Single-window app (owner decision, phase 6 round 2): the main
+        // window uses the single-window Window scene, so only one instance
+        // can ever exist — openWindow-style creation is impossible, Dock
+        // reopens focus the existing window, and macOS window restoration
+        // cannot duplicate it (a WindowGroup restored three stale windows
+        // at launch in the round-2 probe). The id "AppWindow" is retained
+        // so the existing NSWindow frame autosave key ("...AppWindow-1")
+        // keeps restoring users' window frame.
+        Window("SSH Keys Manager", id: "AppWindow") {
             ContentView(model: model)
                 .onAppear {
                     appDelegate.configureStatusItem(model: model)
@@ -27,7 +29,6 @@ struct SSH_Keys_ManagerApp: App {
         .defaultSize(width: 960, height: 660)
         .commands {
             SettingsCommands()
-            NewWindowCommands()
             KeysMenuCommands(model: model)
             ConfigMenuCommands(model: model)
             TabCommands(model: model)
@@ -53,21 +54,6 @@ private struct SettingsCommands: Commands {
                 openWindow(id: "settings")
             }
             .keyboardShortcut(",", modifiers: .command)
-        }
-    }
-}
-
-/// The system File > New Window item owns ⌘N by default; this phase assigns
-/// ⌘N to Keys > Generate New Key…, so the File menu item is re-created here
-/// without a shortcut, keeping the command in the menu.
-private struct NewWindowCommands: Commands {
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some Commands {
-        CommandGroup(replacing: .newItem) {
-            Button("New Window") {
-                openWindow(id: "AppWindow")
-            }
         }
     }
 }
