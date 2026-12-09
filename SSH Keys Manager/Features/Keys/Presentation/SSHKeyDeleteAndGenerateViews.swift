@@ -276,6 +276,12 @@ struct GenerateSSHKeyView: View {
                 fileName
             },
             set: { newValue in
+                // SwiftUI's TextField writes the current text back through
+                // the binding when the field settles — observed twice at
+                // sheet open with no user input. A no-op write must not
+                // mark the file name as user-edited, or the default stops
+                // following the selected key type.
+                guard newValue != fileName else { return }
                 fileName = newValue
                 hasEditedFileName = true
                 queueSuggestedFileNameRefresh()
@@ -410,7 +416,21 @@ private struct KeyTypePopUpButton: NSViewRepresentable {
     }
 
     func updateNSView(_ popUp: NSPopUpButton, context: Context) {
-        context.coordinator.syncSelection(of: popUp)
+        // Sync from the struct's current `selection`, and keep the
+        // coordinator's binding current. The Binding captured once in
+        // `makeCoordinator` goes stale: during the render pass that follows
+        // a selection it still returned the pre-update value, so syncing
+        // the popup through it wrote the old type back and visually
+        // reverted the user's choice. Reading `selection` here sees the
+        // committed state, and refreshing the coordinator's reference
+        // keeps the target-action write on the live binding.
+        context.coordinator.selection = $selection
+
+        let titles = SSHKeyGenerationType.allCases.map(\.title)
+        if let index = titles.firstIndex(of: selection.title),
+           index != popUp.indexOfSelectedItem {
+            popUp.selectItem(at: index)
+        }
     }
 
     final class Coordinator: NSObject {
