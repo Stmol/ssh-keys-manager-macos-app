@@ -123,11 +123,8 @@ private struct SSHConfigHostEditorView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     AppFormTextField("Host alias", text: $host)
 
-                    Text(mode.helperText)
-                        .appSheetSupportingText()
-                        .foregroundStyle(.secondary)
+                    FormHintText(text: mode.helperText)
                 }
-                .padding(.horizontal, modalHorizontalPadding)
 
                 Divider()
 
@@ -179,9 +176,9 @@ private struct SSHConfigHostEditorView: View {
 
                 if let errorMessage = submitController.errorMessage {
                     FormErrorText(message: errorMessage)
-                        .padding(.horizontal, modalHorizontalPadding)
                 }
             }
+            .padding(.horizontal, modalHorizontalPadding)
             .padding(.vertical, 16)
 
             Divider()
@@ -447,9 +444,7 @@ private struct SSHConfigPropertyEditorRow: View {
                 }
                 .frame(height: AppFormControlMetrics.height, alignment: .center)
 
-                Text(property.definition.comment)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                FormHintText(text: property.definition.comment)
                     .lineLimit(1)
             }
 
