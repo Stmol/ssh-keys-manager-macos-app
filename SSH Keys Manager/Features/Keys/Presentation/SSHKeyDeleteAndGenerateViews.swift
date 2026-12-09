@@ -155,13 +155,16 @@ struct GenerateSSHKeyView: View {
                 AppFormCapsule {
                     GridRow {
                         AppFormFieldLabel(title: "Key type")
+                        // Round 11 (owner decision): the picker renders as
+                        // the native bordered menu control — the same boxed
+                        // style as the Settings dropdowns — replacing the
+                        // rounds-5/7 borderless treatment.
                         AppPopupPicker("Key type", selection: $keyType, hidesLabel: true) {
                             ForEach(SSHKeyGenerationType.allCases) { type in
                                 Text(type.title)
                                     .tag(type)
                             }
                         }
-                        .buttonStyle(.borderless)
                     }
 
                     AppFormCapsuleDivider()
