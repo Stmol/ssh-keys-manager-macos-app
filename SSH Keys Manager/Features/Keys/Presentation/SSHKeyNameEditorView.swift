@@ -29,9 +29,7 @@ struct SSHKeyNameEditorView: View {
             VStack(alignment: .leading, spacing: 12) {
                 AppFormTextField(mode.textFieldPrompt, text: $name)
 
-                Text(mode.description(for: key))
-                    .appSheetSupportingText()
-                    .foregroundStyle(.secondary)
+                FormHintText(text: mode.description(for: key))
 
                 if let errorMessage = submitController.errorMessage {
                     FormErrorText(message: errorMessage)

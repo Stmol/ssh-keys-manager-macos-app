@@ -166,9 +166,7 @@ struct GenerateSSHKeyView: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
 
-                        Text("A key with this name already exists.")
-                            .appSheetSupportingText()
-                            .foregroundStyle(.secondary)
+                        FormHintText(text: "A key with this name already exists.")
 
                         AppInlineButton(title: "Use \(suggestedFileName)") {
                             useSuggestedFileName()
