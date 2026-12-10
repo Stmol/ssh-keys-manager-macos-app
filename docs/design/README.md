@@ -48,7 +48,7 @@ Task: refresh the app's pre-Liquid Glass UI to Apple's current design language a
 | 3 Lists & sidebars | merged | [#14](https://github.com/Stmol/ssh-keys-manager-macos-app/pull/14) |
 | 4 Sheets & forms | merged | [#15](https://github.com/Stmol/ssh-keys-manager-macos-app/pull/15) |
 | 5 Settings window | merged | [#12](https://github.com/Stmol/ssh-keys-manager-macos-app/pull/12) |
-| 6 Polish & release | not started | — |
+| 6 Polish & release | merged | [#16](https://github.com/Stmol/ssh-keys-manager-macos-app/pull/16) |
 
 Update this table when a phase PR merges.
 
