@@ -50,7 +50,7 @@ struct SSHKeyActionsView: View {
             SSHKeyActionCard {
                 HStack(spacing: itemSpacing) {
                     SSHKeyActionButton(
-                        title: "Rename Key",
+                        title: "Rename Key…",
                         systemImage: "pencil",
                         action: onRename
                     )
@@ -58,7 +58,7 @@ struct SSHKeyActionsView: View {
                     .help(renameHelp)
 
                     SSHKeyActionButton(
-                        title: "Edit Comment",
+                        title: "Edit Comment…",
                         systemImage: "text.cursor",
                         action: onEditComment
                     )
@@ -67,7 +67,7 @@ struct SSHKeyActionsView: View {
 
                     if hasPrivateKey {
                         SSHKeyActionButton(
-                            title: isPassphraseProtected ? "Change Passphrase" : "Add Passphrase",
+                            title: isPassphraseProtected ? "Change Passphrase…" : "Add Passphrase…",
                             systemImage: "key.horizontal",
                             action: onChangePassphrase
                         )
@@ -80,7 +80,7 @@ struct SSHKeyActionsView: View {
             SSHKeyActionCard {
                 HStack(spacing: itemSpacing) {
                     SSHKeyActionButton(
-                        title: "Duplicate Key",
+                        title: "Duplicate Key…",
                         systemImage: "plus.square.on.square",
                         action: onDuplicate
                     )
@@ -93,7 +93,7 @@ struct SSHKeyActionsView: View {
                     )
 
                     SSHKeyActionButton(
-                        title: "Delete Key",
+                        title: "Delete Key…",
                         systemImage: "trash",
                         tone: .destructive,
                         action: onDeleteRequest

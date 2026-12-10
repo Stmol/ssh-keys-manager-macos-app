@@ -23,21 +23,38 @@ struct SSHConfigRow: View {
     }
 }
 
-/// Symbol-based reachability status: color + help + accessibility label carry
-/// the state; the glyph pulses only while a check is running, and not at all
-/// when the user reduced motion.
+/// Symbol-based reachability status: the SHAPE carries the state for
+/// people who cannot rely on color alone (HIG L5, accessibility.md:
+/// "Convey information with more than color") — checkmark = reachable,
+/// xmark = unreachable, exclamation = check error, dashed circle =
+/// check still running (pulsing, secondary, and static when the user
+/// reduced motion). Help and accessibility label carry the same state as
+/// text.
 private struct ConfigHostReachabilityIndicator: View {
     let status: SSHConfigHostReachabilityStatus
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Image(systemName: "circle.fill")
+        Image(systemName: symbolName)
             .font(.caption2)
             .foregroundStyle(indicatorColor)
             .symbolEffect(.pulse, isActive: status == .checking && !reduceMotion)
             .help(helpText)
             .accessibilityLabel(helpText)
+    }
+
+    private var symbolName: String {
+        switch status {
+        case .checking:
+            return "circle.dashed"
+        case .reachable:
+            return "checkmark.circle.fill"
+        case .unreachable:
+            return "xmark.circle.fill"
+        case .error:
+            return "exclamationmark.circle.fill"
+        }
     }
 
     private var indicatorColor: Color {

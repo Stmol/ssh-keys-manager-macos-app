@@ -29,6 +29,12 @@ struct SSHKeysView: View {
                 onRevealDirectory: {
                     model.revealSSHDirectoryInFinder()
                 },
+                emptyStateContent: SSHKeysSidebarEmptyState.content(
+                    totalKeyCount: model.keys.count + model.otherKeys.count,
+                    onGenerateKey: {
+                        model.activeKeySheet = .generateKey
+                    }
+                ),
                 searchText: $model.searchText,
                 rowActions: keyRowActions,
                 selectedKeyID: $model.selectedKeyID

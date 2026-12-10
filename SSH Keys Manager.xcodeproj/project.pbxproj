@@ -74,6 +74,7 @@
 		A00000000000000000001045 /* SSHKeyFileActionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000045 /* SSHKeyFileActionsTests.swift */; };
 		A00000000000000000001046 /* PrivateKeyCopyConfirmationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000046 /* PrivateKeyCopyConfirmationTests.swift */; };
 		A00000000000000000001047 /* PrivateKeyCopyConfirming.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000047 /* PrivateKeyCopyConfirming.swift */; };
+		A00000000000000000001053 /* HIGParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000053 /* HIGParityTests.swift */; };
 		A00000000000000000001049 /* SSHHostReachabilityChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000049 /* SSHHostReachabilityChecker.swift */; };
 		A0000000000000000000104A /* AppModel+ConfigReachability.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004A /* AppModel+ConfigReachability.swift */; };
 		A0000000000000000000104B /* WorkspaceMutationRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004B /* WorkspaceMutationRunner.swift */; };
@@ -163,6 +164,7 @@
 		A00000000000000000000045 /* SSHKeyFileActionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyFileActionsTests.swift; sourceTree = "<group>"; };
 		A00000000000000000000046 /* PrivateKeyCopyConfirmationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateKeyCopyConfirmationTests.swift; sourceTree = "<group>"; };
 		A00000000000000000000047 /* PrivateKeyCopyConfirming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateKeyCopyConfirming.swift; sourceTree = "<group>"; };
+		A00000000000000000000053 /* HIGParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HIGParityTests.swift; sourceTree = "<group>"; };
 		A00000000000000000000049 /* SSHHostReachabilityChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHHostReachabilityChecker.swift; sourceTree = "<group>"; };
 		A0000000000000000000004A /* AppModel+ConfigReachability.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+ConfigReachability.swift"; sourceTree = "<group>"; };
 		A0000000000000000000004B /* WorkspaceMutationRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceMutationRunner.swift; sourceTree = "<group>"; };
@@ -283,6 +285,7 @@
 				A00000000000000000000045 /* SSHKeyFileActionsTests.swift */,
 				A00000000000000000000046 /* PrivateKeyCopyConfirmationTests.swift */,
 				A00000000000000000000024 /* SSHKeyStoreTests.swift */,
+				A00000000000000000000053 /* HIGParityTests.swift */,
 			);
 			path = "SSH Keys ManagerTests";
 			sourceTree = "<group>";
@@ -544,6 +547,7 @@
 				A00000000000000000001045 /* SSHKeyFileActionsTests.swift in Sources */,
 				A00000000000000000001046 /* PrivateKeyCopyConfirmationTests.swift in Sources */,
 				A00000000000000000001024 /* SSHKeyStoreTests.swift in Sources */,
+				A00000000000000000001053 /* HIGParityTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

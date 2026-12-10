@@ -15,6 +15,10 @@ struct SSHConfigEntryList: View {
     let entries: [SSHConfigEntry]
     let isLoading: Bool
     let errorMessage: String?
+    /// Rendered in place of the list when nothing is displayed (HIG M2):
+    /// the area view selects between the no-hosts call to action and the
+    /// filtered-empty hint.
+    let emptyStateContent: AppEmptyStateContent
     let hostStatuses: [SSHConfigEntry.ID: SSHConfigHostReachabilityStatus]
     let rowActions: SSHConfigRowActions
     @Binding var selectedEntryID: SSHConfigEntry.ID?
@@ -40,6 +44,9 @@ struct SSHConfigEntryList: View {
                     )
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if entries.isEmpty {
+                AppSidebarEmptyStateView(content: emptyStateContent)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(selection: $selectedEntryID) {
                     ForEach(entries) { entry in

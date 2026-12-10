@@ -19,6 +19,10 @@ struct SSHKeyList: View {
     let keys: [SSHKeyItem]
     let isLoading: Bool
     let errorMessage: String?
+    /// Rendered in place of the list when nothing is displayed (HIG M2):
+    /// the area view selects between the no-keys call to action and the
+    /// filtered-empty hint.
+    let emptyStateContent: AppEmptyStateContent
     let rowActions: SSHKeyRowActions
     @Binding var selectedKeyID: SSHKeyItem.ID?
 
@@ -36,6 +40,9 @@ struct SSHKeyList: View {
                     )
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if keys.isEmpty {
+                AppSidebarEmptyStateView(content: emptyStateContent)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(selection: $selectedKeyID) {
                     ForEach(keys) { key in

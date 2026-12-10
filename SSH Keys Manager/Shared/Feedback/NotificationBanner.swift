@@ -79,7 +79,10 @@ struct NotificationBannerView: View {
             .frame(maxWidth: 420, alignment: .center)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular, in: .capsule)
+        // Interactive glass: the banner is a click-to-dismiss control, and
+        // interactive glass is what marks a glass surface as responsive
+        // (hover highlight, pointer feedback).
+        .glassEffect(.regular.interactive(), in: .capsule)
         .accessibilityLabel("\(notification.kind.accessibilityName). \(notification.message)")
         .accessibilityHint("Dismisses the notification")
         .help("Dismiss")

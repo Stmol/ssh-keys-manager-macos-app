@@ -127,11 +127,19 @@ private final class AppScenePresenter {
     }
 }
 
-/// Keys app menu: the SSH keys area's commands. Generating a new key file
-/// stays available in read-only mode: it creates a new file instead of
-/// modifying an existing one (`AppModel.generateKey` runs a key mutation
-/// that does not require write access). The copy commands act on the
-/// selected key and are read-only-safe. Refresh and Reveal are read-only-safe.
+/// Keys app menu: the SSH keys area's commands. Every action of the area —
+/// toolbar, detail pane, row context menu — also lives here (HIG
+/// the-menu-bar.md / context-menus.md: the menu bar lists all of the app's
+/// commands), with identical enable states and read-only gating: mutations
+/// of existing files (rename, edit comment, passphrase, delete) disable in
+/// read-only mode; copying, duplicating (creates new files), generating
+/// (creates new files), refreshing, and revealing stay available. Titles
+/// are STABLE (the-menu-bar.md): one "Change Passphrase…" item even though
+/// the detail button switches between Add/Change labels — the presented
+/// sheet follows the selected key's state. No keyboard shortcuts were
+/// added: the existing ⌘N/⌘R/⇧⌘R ride the KeysShortcutRouter's physical
+/// key codes, and new shortcuts would need layout-independent matching
+/// (owner's RussianWin layout).
 private struct KeysMenuCommands: Commands {
     let model: AppModel
 
@@ -147,17 +155,49 @@ private struct KeysMenuCommands: Commands {
             Button("Copy Public Key") {
                 Task { await model.copySelectedPublicKey() }
             }
-            .disabled(model.selectedKey?.publicKeyPath == nil)
+            .disabled(!model.canCopySelectedPublicKey)
 
             Button("Copy Private Key") {
                 Task { await model.copySelectedPrivateKey() }
             }
-            .disabled(model.selectedKey?.privateKeyPath == nil)
+            .disabled(!model.canCopySelectedPrivateKey)
 
             Button("Copy Fingerprint") {
                 model.copySelectedFingerprint()
             }
-            .disabled(model.selectedKey == nil)
+            .disabled(!model.hasSelectedKey)
+
+            Divider()
+
+            Button("Rename…") {
+                model.activeKeyDetailSheet = .rename
+            }
+            .disabled(!model.hasSelectedKey || model.isReadOnlyModeEnabled)
+
+            Button("Edit Comment…") {
+                model.activeKeyDetailSheet = .editComment
+            }
+            .disabled(!model.canEditSelectedKeyComment || model.isReadOnlyModeEnabled)
+
+            Button("Change Passphrase…") {
+                model.activeKeyDetailSheet = model.selectedKeyDetailSheetForPassphrase
+            }
+            .disabled(!model.canChangeSelectedKeyPassphrase || model.isReadOnlyModeEnabled)
+
+            Button("Duplicate…") {
+                model.activeKeyDetailSheet = .duplicate
+            }
+            .disabled(!model.hasSelectedKey)
+
+            Button("Reveal Key in Finder") {
+                model.revealSelectedKeyInFinder()
+            }
+            .disabled(!model.hasSelectedKey)
+
+            Button("Delete…", role: .destructive) {
+                model.activeKeyDetailSheet = .delete
+            }
+            .disabled(!model.hasSelectedKey || model.isReadOnlyModeEnabled)
 
             Divider()
 
@@ -170,14 +210,62 @@ private struct KeysMenuCommands: Commands {
                 model.revealSSHDirectoryInFinder()
             }
             .keyboardShortcut("r", modifiers: [.command, .shift])
+
+            Divider()
+
+            sortSection
+
+            filterSection
+        }
+    }
+
+    /// Sort order, checkmarked — mirrors the toolbar's `SortOrderMenu`
+    /// (HIG: the sort control must also be reachable from the menu bar).
+    private var sortSection: some View {
+        ForEach(SSHKeySortOrder.allCases) { order in
+            Toggle(order.title, isOn: Binding(
+                get: { model.keySortOrder == order },
+                set: { isSelected in
+                    if isSelected {
+                        model.keySortOrder = order
+                    }
+                }
+            ))
+        }
+    }
+
+    /// List filter, checkmarked — mirrors the toolbar's `SSHKeyFilterMenu`.
+    /// The model has no "All" case: the filter selects between complete
+    /// key pairs and other files (SSHKeyListKind), and the toolbar menu
+    /// offers the same two cases.
+    private var filterSection: some View {
+        ForEach(SSHKeyListKind.allCases) { kind in
+            Toggle("\(kind.title) (\(count(for: kind)))", isOn: Binding(
+                get: { model.selectedKeyList == kind },
+                set: { isSelected in
+                    if isSelected {
+                        model.selectedKeyList = kind
+                    }
+                }
+            ))
+        }
+    }
+
+    private func count(for kind: SSHKeyListKind) -> Int {
+        switch kind {
+        case .completePairs:
+            return model.keys.count
+        case .otherKeys:
+            return model.otherKeys.count
         }
     }
 }
 
-/// Config app menu: the SSH config area's commands. Adding a host entry
-/// writes to the existing config file, so it stays disabled in read-only
-/// mode (`AppModel.addConfigHost` runs a config mutation that requires
-/// write access). Refresh and reachability checks are read-only-safe.
+/// Config app menu: the SSH config area's commands, complete (HIG H1): Add,
+/// Edit, Delete for the selected entry, refresh, reachability, and the sort
+/// order. Every entry mutation writes to the existing config file, so Add /
+/// Edit / Delete disable in read-only mode; refresh and reachability checks
+/// are read-only-safe.
 private struct ConfigMenuCommands: Commands {
     let model: AppModel
 
@@ -189,6 +277,22 @@ private struct ConfigMenuCommands: Commands {
             .keyboardShortcut("n", modifiers: .command)
             .disabled(model.isReadOnlyModeEnabled)
 
+            Button("Edit Host…") {
+                if let entry = model.selectedConfigEntry {
+                    model.activeConfigSheet = .edit(entry)
+                }
+            }
+            .disabled(!model.hasSelectedConfigEntry || model.isReadOnlyModeEnabled)
+
+            Button("Delete Host…", role: .destructive) {
+                if let entry = model.selectedConfigEntry {
+                    model.activeConfigSheet = .delete(entry)
+                }
+            }
+            .disabled(!model.hasSelectedConfigEntry || model.isReadOnlyModeEnabled)
+
+            Divider()
+
             Button("Refresh Config") {
                 model.loadConfig()
             }
@@ -196,6 +300,19 @@ private struct ConfigMenuCommands: Commands {
 
             Button("Check Host Reachability") {
                 model.checkConfigHostReachability()
+            }
+
+            Divider()
+
+            ForEach(SSHConfigSortOrder.allCases) { order in
+                Toggle(order.title, isOn: Binding(
+                    get: { model.configSortOrder == order },
+                    set: { isSelected in
+                        if isSelected {
+                            model.configSortOrder = order
+                        }
+                    }
+                ))
             }
         }
     }
@@ -400,6 +517,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         capSettingsWindowWidth(window)
+        dimSettingsWindowButtons(window)
     }
 
     @objc private func windowDidBecomeKey(_ notification: Notification) {
@@ -411,7 +529,10 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func installWindowDelegates() {
-        for window in NSApp.windows where canControlMinimizeBehavior(for: window) {
+        // The minimize-to-menu-bar interception is the MAIN window's flow
+        // only (HIG M4): the settings window's miniaturize button is
+        // disabled instead, so it must never take this path.
+        for window in NSApp.windows where isMainWindow(window) {
             let miniaturizeButton = window.standardWindowButton(.miniaturizeButton)
             miniaturizeButton?.target = self
             miniaturizeButton?.action = #selector(miniaturizeButtonClicked(_:))
@@ -497,6 +618,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     /// saved frame and fight the user's drag.
     private func configureSettingsWindow(_ window: NSWindow) {
         capSettingsWindowWidth(window)
+        dimSettingsWindowButtons(window)
 
         guard !hasConfiguredSettingsWindow else {
             return
@@ -570,6 +692,24 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         return nil
+    }
+
+    /// Dims the settings window's minimize and zoom buttons (HIG M4,
+    /// settings.md: "Dim a settings window's minimize and maximize
+    /// buttons"). The window's width is already capped, so zoom is inert;
+    /// dimming shows that. Disable — never hide — so the traffic-light
+    /// row keeps its shape. The buttons are re-asserted on every resize
+    /// alongside the width cap, because the scene resets window
+    /// properties on layout passes.
+    private func dimSettingsWindowButtons(_ window: NSWindow) {
+        for button in [.miniaturizeButton, .zoomButton] as [NSWindow.ButtonType] {
+            guard let standardButton = window.standardWindowButton(button),
+                  standardButton.isEnabled else {
+                continue
+            }
+
+            standardButton.isEnabled = false
+        }
     }
 
     /// Re-asserts the settings width cap; vertical resizing stays unlimited.
@@ -655,8 +795,9 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 /// The gating follows the model's mutation rules, not the old phase-2 note:
 /// generating a new key file is allowed in read-only mode (it creates a new
 /// file; `generateKey` runs without write access), so "Generate New Key…" is
-/// always enabled. "Add Host Entry…" mutates the existing config file, so it
-/// tracks the read-only flag.
+/// always enabled. Every command that mutates an EXISTING file tracks the
+/// read-only flag: "Add Host Entry…", "Rename…", "Edit Comment…", "Change
+/// Passphrase…", "Delete…" (keys), "Edit Host…", "Delete Host…" (config).
 private final class ReadOnlyMenuValidation {
     private static var isInstalled = false
 
@@ -690,9 +831,24 @@ private final class ReadOnlyMenuValidation {
     private func apply() {
         let canMutateExistingFiles = !model.isReadOnlyModeEnabled
 
+        // Every read-only-gated menu item (HIG H1 added the selected-key
+        // and selected-host groups): SwiftUI Commands re-read their content
+        // only when a menu opens, so the closed menu keeps the state of the
+        // last evaluation — this writes the live state instead. Items whose
+        // enable state also depends on the selection (Rename…, Edit
+        // Comment…, Change Passphrase…, Delete…) get the read-only state
+        // here; their selection-dependent refinement happens when the menu
+        // opens and SwiftUI re-evaluates. Duplicate… and Generate New Key…
+        // create new files and never gate on read-only.
         for (title, isEnabled) in [
             ("Generate New Key…", true),
             ("Add Host Entry…", canMutateExistingFiles),
+            ("Rename…", canMutateExistingFiles),
+            ("Edit Comment…", canMutateExistingFiles),
+            ("Change Passphrase…", canMutateExistingFiles),
+            ("Delete…", canMutateExistingFiles),
+            ("Edit Host…", canMutateExistingFiles),
+            ("Delete Host…", canMutateExistingFiles),
         ] {
             firstMenuItem(titled: title)?.isEnabled = isEnabled
         }

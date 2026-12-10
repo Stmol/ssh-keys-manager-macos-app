@@ -36,10 +36,16 @@ private struct KeyRowText: View {
             Text(key.comment)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
         }
     }
 }
 
+/// The key type is identity information, so it never truncates (HIG M3,
+/// lists-and-tables.md: preserve readability of text that might get
+/// clipped): the badge is fixed-size and the secondary comment line takes
+/// the ellipsis instead.
 private struct KeyTypeBadge: View {
     let type: String
 
@@ -47,6 +53,7 @@ private struct KeyTypeBadge: View {
         Text(type)
             .font(.caption2.weight(.semibold))
             .foregroundStyle(.secondary)
+            .fixedSize()
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(Color.primary.opacity(0.08), in: Capsule())

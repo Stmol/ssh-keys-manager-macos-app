@@ -76,6 +76,12 @@ struct AppFormMenuButton<SelectionValue: Hashable>: View {
     }
 }
 
+/// Icon-only menu button (e.g. the IdentityFile key-picker chip in property
+/// rows). The label carries a ≥28pt minimum frame so the whole chip area is
+/// the hit target — the frame must wrap the label *inside* the menu label,
+/// otherwise it only reserves layout space and the tappable area stays
+/// glyph-sized (HIG L3; the desktop hit-target default, 02-design-system
+/// §3).
 struct AppFormIconMenuButton<SelectionValue: Hashable>: View {
     let leadingSystemImage: String
     let items: [AppFormMenuItem<SelectionValue>]
@@ -92,12 +98,18 @@ struct AppFormIconMenuButton<SelectionValue: Hashable>: View {
         } label: {
             Label(help ?? leadingSystemImage, systemImage: leadingSystemImage)
                 .labelStyle(.iconOnly)
+                .frame(minWidth: AppControlMetrics.controlMinHit, minHeight: AppControlMetrics.controlMinHit)
         }
         .help(help ?? "")
         .accessibilityLabel(help ?? leadingSystemImage)
     }
 }
 
+/// Borderless icon button with a ≥28pt hit frame: the frame must wrap the
+/// label *inside* the button, otherwise it only reserves layout space and
+/// the tappable area stays glyph-sized (audit C3; HIG L3 raised the frame
+/// from the old 20pt hard minimum to the 28pt desktop default,
+/// 02-design-system §3).
 struct AppFormIconButton: View {
     let systemImage: String
     var help: String?
@@ -107,7 +119,7 @@ struct AppFormIconButton: View {
         Button(action: action) {
             Label(help ?? systemImage, systemImage: systemImage)
                 .labelStyle(.iconOnly)
-                .frame(minWidth: AppControlMetrics.minHitSize, minHeight: AppControlMetrics.minHitSize)
+                .frame(minWidth: AppControlMetrics.controlMinHit, minHeight: AppControlMetrics.controlMinHit)
         }
         .buttonStyle(.borderless)
         .help(help ?? "")
@@ -154,9 +166,11 @@ final class AsyncActionController {
     }
 }
 
-/// Borderless icon button with an enforced ≥20pt hit target: the frame must
-/// wrap the label *inside* the button, otherwise it only reserves layout
-/// space and the tappable area stays glyph-sized (audit C3).
+/// Borderless icon button with an enforced ≥28pt hit frame (HIG L3 raised
+/// it from the old 20pt hard minimum to the desktop default,
+/// 02-design-system §3): the frame must wrap the label *inside* the
+/// button, otherwise it only reserves layout space and the tappable area
+/// stays glyph-sized (audit C3).
 struct AppFormPlainIconButton: View {
     let systemImage: String
     var help: String?
@@ -166,7 +180,7 @@ struct AppFormPlainIconButton: View {
         Button(action: action) {
             Label(help ?? systemImage, systemImage: systemImage)
                 .labelStyle(.iconOnly)
-                .frame(minWidth: AppControlMetrics.minHitSize, minHeight: AppControlMetrics.minHitSize)
+                .frame(minWidth: AppControlMetrics.controlMinHit, minHeight: AppControlMetrics.controlMinHit)
         }
         .buttonStyle(.borderless)
         .help(help ?? "")
