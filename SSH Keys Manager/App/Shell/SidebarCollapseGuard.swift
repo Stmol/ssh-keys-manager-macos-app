@@ -115,12 +115,18 @@ final class SidebarCollapseGuard {
     /// install, or as soon as any attached tree lands at or above the
     /// wide-toolbar threshold.
     private static var startupHealDeadline = Date.distantFuture
+    /// The sidebar width SHARED by both areas (owner decision, PR #17
+    /// remark 5): the model's `sidebarWidth`, read through the app
+    /// delegate's provider. Attached split trees that diverge from it
+    /// (a tab re-attaching at its stale width) are healed back.
+    private static var sharedSidebarWidthProvider: (() -> CGFloat)?
 
-    static func install() {
+    static func install(sharedSidebarWidthProvider: (() -> CGFloat)? = nil) {
         guard observers.isEmpty else {
             return
         }
 
+        Self.sharedSidebarWidthProvider = sharedSidebarWidthProvider
         startupHealDeadline = Date().addingTimeInterval(3)
 
         reassertTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { _ in
@@ -225,6 +231,8 @@ final class SidebarCollapseGuard {
                             ofDividerAt: 0
                         )
                     }
+
+                    syncToSharedWidth(splitView, currentWidth: currentWidth)
                 }
 
                 for item in controller.splitViewItems where item.behavior == .sidebar {
@@ -280,6 +288,28 @@ final class SidebarCollapseGuard {
 
         // Drop entries whose split tree went away; keep the rest.
         observedWidths = seenWidths
+    }
+
+    /// Cross-tab width synchronization (owner decision, PR #17 remark 5):
+    /// both areas' sidebar columns are ONE column of the shared model
+    /// width. Each tab hosts its own bridged `NSSplitView`, and the inactive
+    /// tab's tree detaches — so after a tab switch the newly attached tree
+    /// lays out at its own stale width. This heals it back to the shared
+    /// width. Two protections against fighting the user:
+    /// – A live divider drag is never fought: drags hold the (left) mouse
+    ///   button, and a drag's every step reaches the model through the
+    ///   active tab's GeometryReader `onChange` before this runs again, so
+    ///   a settled pass finds the tree already at the shared width.
+    /// – Below-minimum and launch-window heals (above) run first, so a
+    ///   pre-constraint pin still lands at the ideal width.
+    private static func syncToSharedWidth(_ splitView: NSSplitView, currentWidth: CGFloat) {
+        guard let sharedWidth = sharedSidebarWidthProvider?(),
+              abs(currentWidth - sharedWidth) > 0.5,
+              NSEvent.pressedMouseButtons & 1 == 0 else {
+            return
+        }
+
+        splitView.setPosition(sharedWidth, ofDividerAt: 0)
     }
 
     private static func splitViews(in view: NSView) -> [NSSplitView] {

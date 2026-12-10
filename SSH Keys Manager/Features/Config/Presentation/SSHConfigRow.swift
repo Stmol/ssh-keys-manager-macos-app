@@ -2,7 +2,10 @@ import SwiftUI
 
 /// Sidebar row content: icon, host, hostname, user badge, reachability
 /// indicator. The sidebar `List` paints selection and hover; this view draws
-/// no row chrome.
+/// no row chrome. The user badge is identity: it never shrinks when the
+/// column narrows (owner decision, PR #17 remark 4) — the host name line
+/// takes the ellipsis instead, which is why `ConfigRowText` carries no
+/// layout priority.
 struct SSHConfigRow: View {
     let entry: SSHConfigEntry
     let status: SSHConfigHostReachabilityStatus?
@@ -11,7 +14,6 @@ struct SSHConfigRow: View {
         HStack(spacing: 10) {
             ConfigRowIcon()
             ConfigRowText(entry: entry)
-                .layoutPriority(1)
             Spacer()
             if let user = entry.user {
                 ConfigUserBadge(user: user)
@@ -23,38 +25,23 @@ struct SSHConfigRow: View {
     }
 }
 
-/// Symbol-based reachability status: the SHAPE carries the state for
-/// people who cannot rely on color alone (HIG L5, accessibility.md:
-/// "Convey information with more than color") — checkmark = reachable,
-/// xmark = unreachable, exclamation = check error, dashed circle =
-/// check still running (pulsing, secondary, and static when the user
-/// reduced motion). Help and accessibility label carry the same state as
-/// text.
+/// Symbol-based reachability status: a plain color dot (owner decision,
+/// PR #17 remark 3 — Apple Mail-style dots, reverting the shape-distinct
+/// symbol experiment) with color + help + accessibility label carrying
+/// the state; the dot pulses only while a check is running, and not at
+/// all when the user reduced motion.
 private struct ConfigHostReachabilityIndicator: View {
     let status: SSHConfigHostReachabilityStatus
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Image(systemName: symbolName)
+        Image(systemName: "circle.fill")
             .font(.caption2)
             .foregroundStyle(indicatorColor)
             .symbolEffect(.pulse, isActive: status == .checking && !reduceMotion)
             .help(helpText)
             .accessibilityLabel(helpText)
-    }
-
-    private var symbolName: String {
-        switch status {
-        case .checking:
-            return "circle.dashed"
-        case .reachable:
-            return "checkmark.circle.fill"
-        case .unreachable:
-            return "xmark.circle.fill"
-        case .error:
-            return "exclamationmark.circle.fill"
-        }
     }
 
     private var indicatorColor: Color {
@@ -84,20 +71,19 @@ private struct ConfigHostReachabilityIndicator: View {
     }
 }
 
+/// The user badge is identity information, so it never truncates or shrinks
+/// (owner decision, PR #17 remark 4): it always renders at its intrinsic
+/// width, and the row's host name line takes the ellipsis instead. The
+/// former width cap is gone by the same decision — a long user name is
+/// preferred over a clipped one at every column width.
 private struct ConfigUserBadge: View {
     let user: String
-
-    private var maximumTextWidth: CGFloat? {
-        user.count > 16 ? 92 : nil
-    }
 
     var body: some View {
         Text(user)
             .font(.caption2.weight(.semibold))
             .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .truncationMode(.middle)
-            .frame(maxWidth: maximumTextWidth)
+            .fixedSize()
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(Color.primary.opacity(0.08), in: Capsule())
@@ -120,6 +106,8 @@ private struct ConfigRowText: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(entry.host)
                 .font(.headline)
+                .lineLimit(1)
+                .truncationMode(.tail)
             Text(entry.hostName)
                 .font(.caption)
                 .foregroundStyle(.secondary)

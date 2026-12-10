@@ -135,6 +135,47 @@ final class HIGParityTests: XCTestCase {
         XCTAssertNil(content.primaryAction)
     }
 
+    // MARK: R2 (PR #17 review) — the All list filter
+
+    @MainActor
+    func testKeyListFilterDefaultsToAll() {
+        let model = AppModel(keys: [makeKeyItem(name: "id_ed25519")])
+
+        XCTAssertEqual(model.selectedKeyList, .all)
+    }
+
+    @MainActor
+    func testAllKeyListFilterIncludesBothKinds() {
+        let pair = makeKeyItem(name: "id_ed25519", kind: .completePair)
+        let other = makeKeyItem(name: "authorized_keys", kind: .publicKey)
+        let model = AppModel(keys: [pair])
+        model.otherKeys = [other]
+
+        model.selectedKeyList = .all
+
+        XCTAssertEqual(
+            Set(model.displayedKeys.map(\.name)),
+            ["id_ed25519", "authorized_keys"]
+        )
+    }
+
+    @MainActor
+    func testAllKeyListFilterSearchesBothKinds() {
+        let pair = makeKeyItem(name: "id_ed25519", kind: .completePair)
+        let other = makeKeyItem(name: "authorized_keys", kind: .publicKey)
+        let model = AppModel(keys: [pair])
+        model.otherKeys = [other]
+        model.selectedKeyList = .all
+
+        // Both kinds are in the All list, so the search filters across
+        // both.
+        model.searchText = "authorized"
+        XCTAssertEqual(Set(model.displayedKeys.map(\.name)), ["authorized_keys"])
+
+        model.searchText = "ed25519"
+        XCTAssertEqual(Set(model.displayedKeys.map(\.name)), ["id_ed25519"])
+    }
+
     // MARK: Fixtures
 
     private func makeKeyItem(
