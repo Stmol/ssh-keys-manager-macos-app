@@ -206,6 +206,45 @@ final class AppModel {
         displayedKeys.first { $0.id == selectedKeyID }
     }
 
+    /// Selected-item action gating, shared by the menu bar commands and the
+    /// detail actions (HIG H1: every context-menu/detail action also lives
+    /// in the menu bar, with identical enable states). Pure functions of
+    /// the selection, so they are unit-testable; read-only gating rides on
+    /// `isReadOnlyModeEnabled` separately at each entry point.
+    var hasSelectedKey: Bool {
+        selectedKey != nil
+    }
+
+    var canCopySelectedPublicKey: Bool {
+        selectedKey?.publicKeyPath != nil
+    }
+
+    var canCopySelectedPrivateKey: Bool {
+        selectedKey?.privateKeyPath != nil
+    }
+
+    /// Editing the comment rewrites the public key file, so it requires one.
+    var canEditSelectedKeyComment: Bool {
+        selectedKey?.publicKeyPath != nil
+    }
+
+    /// Changing or adding a passphrase rewrites the private key file.
+    var canChangeSelectedKeyPassphrase: Bool {
+        selectedKey?.privateKeyPath != nil
+    }
+
+    var selectedKeyDetailSheetForPassphrase: SSHKeyDetailSheet? {
+        guard let selectedKey else {
+            return nil
+        }
+
+        return selectedKey.isPassphraseProtected ? .changePassphrase : .addPassphrase
+    }
+
+    var hasSelectedConfigEntry: Bool {
+        selectedConfigEntry != nil
+    }
+
     var recentKeys: [SSHKeyItem] {
         (keys + otherKeys)
             .sortedBy(.createdDescending)

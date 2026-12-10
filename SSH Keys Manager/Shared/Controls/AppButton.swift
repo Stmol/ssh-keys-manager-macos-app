@@ -79,10 +79,10 @@ struct AppButton: View {
 enum AppControlMetrics {
     static let buttonCornerRadius: CGFloat = 7
     static let iconButtonSize: CGFloat = 28
-    /// Desktop hit-target default (`02-design-system.md` §3); `minHitSize`
-    /// is the 20pt hard minimum below which a target must never shrink.
+    /// Desktop hit-target default (`02-design-system.md` §3): the minimum
+    /// frame every standalone icon control's hit area must meet (HIG L3
+    /// raised the form icon buttons from the former 20pt hard minimum).
     static let controlMinHit: CGFloat = 28
-    static let minHitSize: CGFloat = 20
 }
 
 struct AppInlineButton: View {

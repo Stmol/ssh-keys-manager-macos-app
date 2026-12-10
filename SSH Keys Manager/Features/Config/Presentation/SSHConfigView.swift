@@ -30,6 +30,13 @@ struct SSHConfigView: View {
                     model.revealConfigInFinder()
                 },
                 hostStatuses: model.configHostStatuses,
+                emptyStateContent: SSHConfigSidebarEmptyState.content(
+                    totalHostCount: model.configEntries.count,
+                    canAddHost: !model.isReadOnlyModeEnabled,
+                    onAddHost: {
+                        model.activeConfigSheet = .add
+                    }
+                ),
                 searchText: $model.configSearchText,
                 rowActions: configRowActions,
                 selectedEntryID: $model.selectedConfigEntryID
