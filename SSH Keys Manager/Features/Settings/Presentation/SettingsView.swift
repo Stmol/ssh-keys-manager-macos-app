@@ -18,10 +18,11 @@ struct SettingsView: View {
             ExternalToolsSection(model: model)
 
             Section {
-                HStack {
-                    Spacer()
-                    SettingsFooterAttribution()
-                }
+                // Centered horizontally (owner decision, PR #17 remark 6):
+                // no Spacer — the footer fills the form width and centers
+                // its content.
+                SettingsFooterAttribution()
+                    .frame(maxWidth: .infinity, alignment: .center)
             }
         }
         .formStyle(.grouped)

@@ -16,9 +16,13 @@ struct SSHConfigSidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 2) {
+            // ONE header row (owner decision, PR #17 remark 1), matching the
+            // keys sidebar: count leading, spacer, path trailing.
+            HStack(alignment: .center, spacing: 8) {
                 Text(hostCountTitle)
                     .font(.subheadline.weight(.semibold))
+
+                Spacer(minLength: 8)
 
                 RevealPathButton(
                     path: configPath,

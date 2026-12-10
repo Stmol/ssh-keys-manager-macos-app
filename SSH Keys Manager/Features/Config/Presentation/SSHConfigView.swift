@@ -8,8 +8,10 @@ struct SSHConfigView: View {
     /// the area actions render as separate buttons [refresh][sort][ping]
     /// with the primary last; when they no longer fit, the secondary actions
     /// collapse into the "..." pull-down and the primary leads.
+    /// The width is SHARED with the keys area (PR #17 remark 5), so both
+    /// tabs always show the same cluster.
     private var showsSeparateActions: Bool {
-        AppModel.isSidebarToolbarWide(model.configSidebarWidth)
+        AppModel.isSidebarToolbarWide(model.sidebarWidth)
     }
 
     /// Enforced full visibility (owner decision round 6): the binding ignores
@@ -50,11 +52,16 @@ struct SSHConfigView: View {
                 GeometryReader { geo in
                     // A background reader, not onGeometryChange on the
                     // sidebar content: the latter stops divider dragging
-                    // (measured on this bridge).
+                    // (measured on this bridge). No initial onAppear write:
+                    // when this tab's split tree re-attaches it lays out at
+                    // its stale width first, and writing that into the
+                    // shared model would erase the other tab's width
+                    // (PR #17 remark 5). The SidebarCollapseGuard syncs the
+                    // tree to the shared width instead; every later width
+                    // change (drag or heal) flows through onChange.
                     Color.clear
-                        .onAppear { model.configSidebarWidth = geo.size.width }
                         .onChange(of: geo.size.width) { _, newValue in
-                            model.configSidebarWidth = newValue
+                            model.sidebarWidth = newValue
                         }
                 }
             )

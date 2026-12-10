@@ -15,9 +15,15 @@ struct SSHKeysSidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 2) {
+            // ONE header row (owner decision, PR #17 remark 1): count-title
+            // leading, spacer, path trailing — the count keeps its
+            // subheadline-semibold type, the path keeps its caption
+            // secondary style, 28pt hit, help, and middle truncation.
+            HStack(alignment: .center, spacing: 8) {
                 Text(keyCountTitle)
                     .font(.subheadline.weight(.semibold))
+
+                Spacer(minLength: 8)
 
                 RevealPathButton(
                     path: SSHWorkspacePath.displayPath(for: sshDirectoryPath),
@@ -99,8 +105,9 @@ struct SSHKeyFilterMenu: View {
 
     var body: some View {
         Menu {
-            Toggle("Pairs (\(completePairCount))", isOn: listBinding(.completePairs))
-            Toggle("Other (\(otherKeyCount))", isOn: listBinding(.otherKeys))
+            Toggle("All (\(completePairCount + otherKeyCount))", isOn: listBinding(.all))
+            Toggle("Complete Pairs (\(completePairCount))", isOn: listBinding(.completePairs))
+            Toggle("Other Files (\(otherKeyCount))", isOn: listBinding(.otherKeys))
         } label: {
             if showsIconOnlyLabel {
                 Label("Filter SSH keys", systemImage: "line.3.horizontal.decrease.circle")

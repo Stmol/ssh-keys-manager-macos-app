@@ -234,10 +234,9 @@ private struct KeysMenuCommands: Commands {
         }
     }
 
-    /// List filter, checkmarked — mirrors the toolbar's `SSHKeyFilterMenu`.
-    /// The model has no "All" case: the filter selects between complete
-    /// key pairs and other files (SSHKeyListKind), and the toolbar menu
-    /// offers the same two cases.
+    /// List filter, checkmarked — mirrors the toolbar's `SSHKeyFilterMenu`:
+    /// All (default, owner decision PR #17 remark 2), Complete Pairs, Other
+    /// Files, each with its live count.
     private var filterSection: some View {
         ForEach(SSHKeyListKind.allCases) { kind in
             Toggle("\(kind.title) (\(count(for: kind)))", isOn: Binding(
@@ -253,6 +252,8 @@ private struct KeysMenuCommands: Commands {
 
     private func count(for kind: SSHKeyListKind) -> Int {
         switch kind {
+        case .all:
+            return model.keys.count + model.otherKeys.count
         case .completePairs:
             return model.keys.count
         case .otherKeys:
@@ -373,7 +374,9 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         installWindowDelegates()
         ReadOnlyMenuValidation.installIfNeeded(model: model)
         KeysShortcutRouter.installIfNeeded(model: model)
-        SidebarCollapseGuard.install()
+        SidebarCollapseGuard.install(sharedSidebarWidthProvider: { [weak model] in
+            model?.sidebarWidth ?? AppModel.sidebarIdealColumnWidth
+        })
     }
 
     @MainActor

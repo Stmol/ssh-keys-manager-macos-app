@@ -9,14 +9,19 @@ extension Notification.Name {
 @Observable
 final class AppModel {
     var selectedTab: AppTab = .keys
-    /// Width of the keys sidebar column, observed from the sidebar content
-    /// (owner decision 2026-12-09, round 6: the sidebar is a non-collapsible
-    /// content column). Drives the width-responsive toolbar: wide columns
-    /// show the separate action buttons, narrow ones collapse the secondary
-    /// actions into the "..." pull-down.
-    var keysSidebarWidth: CGFloat = 320
-    /// Width of the config sidebar column (same role as `keysSidebarWidth`).
-    var configSidebarWidth: CGFloat = 320
+    /// Sidebar column width SHARED by both areas (owner decision, PR #17
+    /// remark 5): the two tabs render one content column of the same width,
+    /// and it must never jump on a tab switch. Observed from the active
+    /// tab's sidebar content (owner decision 2026-12-09, round 6: the
+    /// sidebar is a non-collapsible content column; the inactive tab's
+    /// split tree is detached and reports nothing); the SidebarCollapseGuard
+    /// re-applies this width to a tab's split when it re-attaches at a
+    /// stale width.
+    /// Drives the width-responsive toolbar: wide columns show the separate
+    /// action buttons, narrow ones collapse the secondary actions into the
+    /// "..." pull-down (owner decision, round 6) — on the SHARED width, so
+    /// both tabs show the same cluster.
+    var sidebarWidth: CGFloat = sidebarIdealColumnWidth
     /// Column width below which the full action set no longer fits above the
     /// sidebar and the toolbar switches to the Mail-style "..." pull-down
     /// (owner decision, round 6). Both areas share it: the button sets are
@@ -101,7 +106,7 @@ final class AppModel {
 
     var keys: [SSHKeyItem]
     var otherKeys: [SSHKeyItem] = []
-    var selectedKeyList: SSHKeyListKind = .completePairs {
+    var selectedKeyList: SSHKeyListKind = .all {
         didSet {
             if !displayedKeys.contains(where: { $0.id == selectedKeyID }) {
                 selectedKeyID = displayedKeys.first?.id
@@ -255,6 +260,8 @@ final class AppModel {
     var displayedKeys: [SSHKeyItem] {
         let sourceKeys: [SSHKeyItem]
         switch selectedKeyList {
+        case .all:
+            sourceKeys = sortedKeys(keys + otherKeys)
         case .completePairs:
             sourceKeys = keys
         case .otherKeys:
