@@ -334,6 +334,85 @@ final class HIGParityTests: XCTestCase {
         XCTAssertEqual(model.selectedKeyID, generatedPair.id)
     }
 
+    // MARK: Round 9 G2 — a workspace switch dismisses presented sheets
+
+    /// The sheets die with the workspace that spawned them: a captured-key
+    /// sheet from the OLD workspace would act on paths invisible in the new
+    /// one (and rename would rewrite the new workspace's config).
+    @MainActor
+    func testChangingWorkspaceDismissesPresentedSheets() async throws {
+        let fileManager = FileManager.default
+        let workspace = fileManager.temporaryDirectory
+            .appendingPathComponent("hig-parity-ws-\(UUID().uuidString)")
+        try fileManager.createDirectory(at: workspace, withIntermediateDirectories: true)
+        defer {
+            try? fileManager.removeItem(at: workspace)
+        }
+
+        let key = makeKeyItem(name: "id_ed25519")
+        let model = makeIsolatedModel(
+            keyStorage: RecordingDeleteKeySSHKeyStorage(
+                inventory: SSHKeyInventory(completePairs: [key], otherKeys: [])
+            ),
+            keys: [key]
+        )
+
+        model.activeKeySheet = .generateKey
+        model.activeKeyDetailSheet = .rename(key)
+        model.activeConfigSheet = .add
+        XCTAssertNotNil(model.activeKeySheet)
+        XCTAssertNotNil(model.activeKeyDetailSheet)
+        XCTAssertNotNil(model.activeConfigSheet)
+
+        await model.changeSSHDirectory(to: workspace.path)
+
+        XCTAssertNil(model.activeKeySheet)
+        XCTAssertNil(model.activeKeyDetailSheet)
+        XCTAssertNil(model.activeConfigSheet)
+    }
+
+    // MARK: Round 9 G3 — deleting a stale key fails loudly, not as success
+
+    func testDeleteStaleKeyThrowsInsteadOfFakingSuccess() throws {
+        let fileManager = FileManager.default
+        let staleKey = makeKeyItem(name: "hig-parity-stale-key-\(UUID().uuidString)")
+        // The captured item's files were removed outside the app.
+        XCTAssertFalse(fileManager.fileExists(atPath: "/tmp/\(staleKey.name)"))
+        XCTAssertFalse(fileManager.fileExists(atPath: "/tmp/\(staleKey.name).pub"))
+
+        XCTAssertThrowsError(try SSHKeyStore().delete(staleKey)) { error in
+            guard case SSHKeyStoreError.noKeyFilesToDelete = error else {
+                XCTFail("Expected noKeyFilesToDelete, got \(error)")
+                return
+            }
+        }
+    }
+
+    func testDeleteExistingKeyFilesSucceedsAndDeletesBoth() throws {
+        let fileManager = FileManager.default
+        let directory = fileManager.temporaryDirectory
+            .appendingPathComponent("hig-parity-del-\(UUID().uuidString)")
+        try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer {
+            try? fileManager.removeItem(at: directory)
+        }
+
+        let key = makeKeyItem(name: "hig-parity-live-key")
+        let privateKeyURL = URL(fileURLWithPath: "/tmp/hig-parity-live-key")
+        let publicKeyURL = URL(fileURLWithPath: "/tmp/hig-parity-live-key.pub")
+        try "private".write(to: privateKeyURL, atomically: true, encoding: .utf8)
+        try "public".write(to: publicKeyURL, atomically: true, encoding: .utf8)
+        defer {
+            try? fileManager.removeItem(at: privateKeyURL)
+            try? fileManager.removeItem(at: publicKeyURL)
+        }
+
+        try SSHKeyStore().delete(key)
+
+        XCTAssertFalse(fileManager.fileExists(atPath: privateKeyURL.path))
+        XCTAssertFalse(fileManager.fileExists(atPath: publicKeyURL.path))
+    }
+
     // MARK: Fixtures
 
     private func makeKeyItem(

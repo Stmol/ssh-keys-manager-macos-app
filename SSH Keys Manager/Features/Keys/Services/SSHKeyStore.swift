@@ -71,12 +71,22 @@ struct SSHKeyStore: @unchecked Sendable {
     }
 
     nonisolated func delete(_ key: SSHKeyItem) throws {
+        // A stale captured item (files removed externally) must not read
+        // as a successful deletion (round 9 G3): the destructive action
+        // fails loudly like every other key operation, instead of showing
+        // a success banner for a no-op.
+        var deletedAnyKeyFile = false
         for path in key.pathsToDelete {
             let url = URL(fileURLWithPath: path)
 
             if fileManager.fileExists(atPath: url.path) {
                 try fileManager.removeItem(at: url)
+                deletedAnyKeyFile = true
             }
+        }
+
+        guard deletedAnyKeyFile else {
+            throw SSHKeyStoreError.noKeyFilesToDelete
         }
     }
 
@@ -1108,6 +1118,7 @@ enum SSHKeyStoreError: LocalizedError {
     case passphraseChangeRequiresPrivateKey
     case passphraseChangeFailed(String)
     case noKeyFilesToRename
+    case noKeyFilesToDelete
     case sshDirectoryIsNotDirectory(String)
     case sshKeygenUnavailable(ExternalToolStatus)
 
@@ -1141,6 +1152,8 @@ enum SSHKeyStoreError: LocalizedError {
             return "Unable to change the key passphrase: \(message)"
         case .noKeyFilesToRename:
             return "There are no key files to rename."
+        case .noKeyFilesToDelete:
+            return "There are no key files to delete. They may have been removed outside the app."
         case .sshDirectoryIsNotDirectory(let path):
             return "The SSH directory path is not a directory: \(path)"
         case .sshKeygenUnavailable(let status):
