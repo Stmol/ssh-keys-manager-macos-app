@@ -2,20 +2,35 @@ import SwiftUI
 
 /// Sidebar row content: icon, host, hostname, user badge, reachability
 /// indicator. The sidebar `List` paints selection and hover; this view draws
-/// no row chrome. The user badge is identity: it never shrinks when the
-/// column narrows (owner decision, PR #17 remark 4) — the host name line
-/// takes the ellipsis instead, which is why `ConfigRowText` carries no
-/// layout priority.
+/// no row chrome. The user badge is identity: it never shrinks or truncates
+/// when the column narrows — instead the row adapts like responsive web
+/// layout (owner decision, PR #17 review round 3): while the full row fits,
+/// everything renders; once the column is too narrow for the intrinsic badge,
+/// the badge hides and the host name line keeps the whole width. The badge
+/// is never clipped and never drives the title to zero, so no row can
+/// overflow the sidebar's right edge.
 struct SSHConfigRow: View {
     let entry: SSHConfigEntry
     let status: SSHConfigHostReachabilityStatus?
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            rowContent(showsBadge: true)
+            rowContent(showsBadge: false)
+        }
+    }
+
+    private func rowContent(showsBadge: Bool) -> some View {
         HStack(spacing: 10) {
             ConfigRowIcon()
+            // Flexible with a small ideal: the text claims all leftover
+            // width in the chosen variant, but ViewThatFits measures the
+            // variant's ideal against the column — the 60pt ideal is the
+            // guaranteed minimum the title keeps before the badge variant
+            // is abandoned.
             ConfigRowText(entry: entry)
-            Spacer()
-            if let user = entry.user {
+                .frame(idealWidth: 60, maxWidth: .infinity, alignment: .leading)
+            if showsBadge, let user = entry.user {
                 ConfigUserBadge(user: user)
             }
             if let status {
@@ -72,10 +87,11 @@ private struct ConfigHostReachabilityIndicator: View {
 }
 
 /// The user badge is identity information, so it never truncates or shrinks
-/// (owner decision, PR #17 remark 4): it always renders at its intrinsic
-/// width, and the row's host name line takes the ellipsis instead. The
-/// former width cap is gone by the same decision — a long user name is
-/// preferred over a clipped one at every column width.
+/// (owner decision, PR #17 remark 4): inside its row variant it always
+/// renders at its intrinsic width. When the column is too narrow for that
+/// intrinsic width, the row's `ViewThatFits` drops to the badgeless variant
+/// entirely (owner decision, review round 3) — the badge is never clipped
+/// and never drives the title to zero.
 private struct ConfigUserBadge: View {
     let user: String
 
