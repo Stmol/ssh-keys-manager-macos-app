@@ -1,0 +1,42 @@
+import AppKit
+import SwiftUI
+
+struct SSHDirectoryPathRow: View {
+    @Bindable var model: AppModel
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            SSHDirectoryPathLabel(path: SSHWorkspacePath.displayPath(for: model.sshDirectoryPath))
+            Spacer(minLength: 0)
+
+            if model.isChangingSSHDirectory {
+                ProgressView()
+                    .controlSize(.small)
+            }
+
+            ChooseFolderButton(isDisabled: model.isChangingSSHDirectory) {
+                chooseFolder()
+            }
+        }
+    }
+
+    private func chooseFolder() {
+        let panel = NSOpenPanel()
+        panel.title = "Choose SSH Directory"
+        panel.message = "Select the directory that contains SSH keys and the SSH config file."
+        panel.prompt = "Use Directory"
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = URL(fileURLWithPath: model.sshDirectoryPath, isDirectory: true)
+
+        guard panel.runModal() == .OK, let selectedURL = panel.urls.first else {
+            return
+        }
+
+        Task {
+            await model.changeSSHDirectory(to: selectedURL.path)
+        }
+    }
+}

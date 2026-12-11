@@ -1,0 +1,53 @@
+import AppKit
+import SwiftUI
+
+struct ExternalToolsSection: View {
+    @Bindable var model: AppModel
+
+    var body: some View {
+        Section {
+            LabeledContent("SSH Keygen Binary") {
+                ExternalToolStatusBadge(status: model.sshKeygenStatus)
+            }
+
+            ExternalToolRow(
+                tool: .sshKeygen,
+                path: model.sshKeygenPath,
+                onChoose: chooseSSHKeygen,
+                onReset: {
+                    Task {
+                        await model.resetSSHKeygenPath()
+                    }
+                }
+            )
+
+            if let warningMessage = model.sshKeygenStatus.warningMessage {
+                ExternalToolWarning(message: warningMessage)
+            }
+        } header: {
+            Text("External Tools")
+        } footer: {
+            Text("Choose the binaries used for SSH operations when they are not available at the default system path.")
+        }
+    }
+
+    private func chooseSSHKeygen() {
+        let panel = NSOpenPanel()
+        panel.title = "Choose ssh-keygen Binary"
+        panel.message = "Select the ssh-keygen executable used to generate keys and change passphrases."
+        panel.prompt = "Use Binary"
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.canCreateDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = URL(fileURLWithPath: model.sshKeygenPath).deletingLastPathComponent()
+
+        guard panel.runModal() == .OK, let selectedURL = panel.urls.first else {
+            return
+        }
+
+        Task {
+            await model.setSSHKeygenPath(selectedURL.path)
+        }
+    }
+}

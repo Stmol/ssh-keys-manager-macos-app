@@ -1,0 +1,88 @@
+import SwiftUI
+
+struct EditSSHKeyCommentView: View {
+    let keyName: String
+    let initialComment: String
+    let onSave: (String) async throws -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var comment: String
+    @State private var submitController = AsyncActionController()
+
+    init(keyName: String, initialComment: String, onSave: @escaping (String) async throws -> Void) {
+        self.keyName = keyName
+        self.initialComment = initialComment
+        self.onSave = onSave
+        _comment = State(initialValue: initialComment)
+    }
+
+    var body: some View {
+        AppSheetScaffold(
+            title: "Edit Comment",
+            subtitle: keyName,
+            systemImage: "text.cursor",
+            width: 420,
+            confirmTitle: "Save",
+            // ⌘↩ saves: with the multi-line editor focused, a bare
+            // Return must insert a newline, so the default-action
+            // shortcut moves to Command-Return (round 9).
+            confirmUsesCommandReturn: true,
+            controller: submitController,
+            onConfirm: save
+        ) {
+            VStack(alignment: .leading, spacing: 12) {
+                // Round 15 (owner decision): the Comment label is REMOVED
+                // and the textarea spans the capsule's full content width;
+                // the native placeholder "Comment" shows when the existing
+                // comment is empty.
+                AppFormCapsule {
+                    GridRow {
+                        // Round 9: multi-line textarea. The vertical-axis
+                        // native field grows with its content from three
+                        // lines and scrolls past eight. On this OS the
+                        // system control treats a bare Return as a commit
+                        // (it reselects the content, so the next keystroke
+                        // would replace everything) and only Option-Return
+                        // inserts a newline; the onKeyPress handler below
+                        // makes a bare Return insert the newline instead —
+                        // appended at the end of the text, the system
+                        // control exposes no caret position. The sheet's
+                        // save shortcut is Command-Return (see the
+                        // scaffold's confirm button) and Esc stays the
+                        // cancel path.
+                        TextField("Comment", text: $comment, axis: .vertical)
+                            .lineLimit(3...8)
+                            .font(.body)
+                            .onKeyPress(phases: .down) { press in
+                                guard press.key == .return, press.modifiers.isEmpty else {
+                                    return .ignored
+                                }
+                                comment.append("\n")
+                                return .handled
+                            }
+                            .accessibilityLabel("Comment")
+                    }
+                }
+
+                if let errorMessage = submitController.errorMessage {
+                    FormErrorText(message: errorMessage)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+        }
+    }
+
+    private func save() {
+        guard !submitController.isPerforming else {
+            return
+        }
+
+        submitController.run(
+            operation: {
+                try await onSave(comment)
+            },
+            onSuccess: dismiss.callAsFunction
+        )
+    }
+}

@@ -1,83 +1,11 @@
 import SwiftUI
 
-struct AddSSHConfigHostView: View {
-    let configPath: String
-    let identityFileOptions: [SSHConfigIdentityFileOption]
-    let onSave: (SSHConfigHostSaveRequest) async throws -> Void
-
-    var body: some View {
-        SSHConfigHostEditorView(
-            mode: .add,
-            configPath: configPath,
-            identityFileOptions: identityFileOptions,
-            initialHost: "",
-            initialProperties: [
-                .init(name: "HostName"),
-                .init(name: "User"),
-                .init(name: "Port"),
-                .init(name: "IdentityFile")
-            ],
-            onSave: onSave
-        )
-    }
-}
-
-struct EditSSHConfigHostView: View {
-    let entry: SSHConfigEntry
-    let configPath: String
-    let identityFileOptions: [SSHConfigIdentityFileOption]
-    let onSave: (SSHConfigHostSaveRequest) async throws -> Void
-
-    var body: some View {
-        SSHConfigHostEditorView(
-            mode: .edit,
-            configPath: configPath,
-            identityFileOptions: identityFileOptions,
-            initialHost: entry.host,
-            initialProperties: entry.editableProperties,
-            onSave: onSave
-        )
-    }
-}
-
-private enum SSHConfigHostEditorMode {
-    case add
-    case edit
-
-    var title: String {
-        switch self {
-        case .add:
-            return "Add Host Entry"
-        case .edit:
-            return "Edit Host Entry"
-        }
-    }
-
-    var saveTitle: String {
-        switch self {
-        case .add:
-            return "Add Host"
-        case .edit:
-            return "Save Changes"
-        }
-    }
-
-    var helperText: String {
-        switch self {
-        case .add:
-            return "The new Host block will be appended to the end of the config file with a blank line before it."
-        case .edit:
-            return "Changes will replace the selected Host block in the config file."
-        }
-    }
-}
-
 private enum SSHConfigPropertyMoveDirection {
     case up
     case down
 }
 
-private struct SSHConfigHostEditorView: View {
+struct SSHConfigHostEditorView: View {
     private let modalHorizontalPadding: CGFloat = 24
     private let propertyPickerWidth: CGFloat = 190
     private let identityButtonWidth: CGFloat = 64
@@ -411,14 +339,6 @@ private struct SSHConfigHostEditorView: View {
     }
 }
 
-private extension SSHConfigEntry {
-    var editableProperties: [SSHConfigHostPropertyValue] {
-        fields
-            .filter { $0.normalizedName != "host" }
-            .map { SSHConfigHostPropertyValue(name: $0.name, value: $0.value) }
-    }
-}
-
 private struct SSHConfigPropertyMoveAvailability {
     let canMoveUp: Bool
     let canMoveDown: Bool
@@ -479,24 +399,5 @@ private struct SSHConfigPropertyMoveControls: View {
     ) -> some View {
         AppFormPlainIconButton(systemImage: systemName, help: help, action: action)
             .disabled(!isVisible)
-    }
-}
-
-enum SSHConfigIdentityFileMenuPresentation {
-    static func menuTitle(
-        for option: SSHConfigIdentityFileOption,
-        allOptions: [SSHConfigIdentityFileOption]
-    ) -> String {
-        let duplicateNames = Set(
-            Dictionary(grouping: allOptions, by: { SSHConfigHostPropertyDefinition.normalizedPropertyName($0.keyName) })
-                .filter { $0.value.count > 1 }
-                .map(\.key)
-        )
-
-        if duplicateNames.contains(SSHConfigHostPropertyDefinition.normalizedPropertyName(option.keyName)) {
-            return "\(option.keyName) • \(option.value)"
-        }
-
-        return option.keyName
     }
 }
