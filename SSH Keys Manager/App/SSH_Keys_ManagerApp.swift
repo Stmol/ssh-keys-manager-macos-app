@@ -961,11 +961,22 @@ private final class KeysShortcutRouter {
 
             if isCommand, !hasShift, !hasOption, !hasControl,
                event.keyCode == 45 { // kVK_ANSI_N
+                // The router runs BEFORE AppKit's menu key-equivalent
+                // walk, so the menu items' own .disabled state never
+                // gates the keyboard path (round 9 G1): the router must
+                // apply the same rules itself — no second sheet while
+                // one is open (round 8 F1's ghost-sheet morph), and the
+                // config branch respects the missing-config gate that
+                // the toolbar and menu item already enforce (round 8 F3).
+                guard !model.hasActiveSheet else {
+                    return nil
+                }
+
                 switch model.selectedTab {
                 case .keys:
                     model.activeKeySheet = .generateKey
                 case .config:
-                    guard !model.isReadOnlyModeEnabled else {
+                    guard !model.isReadOnlyModeEnabled, !model.isConfigFileMissing else {
                         return nil
                     }
                     model.activeConfigSheet = .add

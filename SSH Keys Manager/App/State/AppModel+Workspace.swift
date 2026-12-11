@@ -145,6 +145,14 @@ private extension AppModel {
         keyErrorMessage = nil
         configErrorMessage = nil
         isConfigFileMissing = false
+        // The sheets die with the workspace that spawned them (round 9
+        // G2): a captured-key sheet from the OLD workspace would act on
+        // paths invisible in the new one — its captured item's files are
+        // not part of this workspace, and rename would even rewrite the
+        // NEW workspace's config IdentityFile references.
+        activeKeySheet = nil
+        activeKeyDetailSheet = nil
+        activeConfigSheet = nil
     }
 
     func beginDirectoryChange() {

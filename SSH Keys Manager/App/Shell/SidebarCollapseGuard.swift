@@ -252,11 +252,21 @@ final class SidebarCollapseGuard {
                     }
 
                     // Settled pass only (owner round 8 F4): the timer's
-                    // settledOnly pass touches splits whose width stopped
-                    // moving, so a live drag of any input kind is never
-                    // fought; the notification pass syncs nothing (see the
-                    // observer). The pre-layout attach heal covers the
-                    // tab-switch case before first render.
+                    // settledOnly pass syncs splits whose observed width
+                    // has stopped moving, and notification passes never
+                    // sync. Mouse drags are never fought (the button is
+                    // held throughout, and the GeometryReader feeds the
+                    // model before any settled tick). Keyboard/AX drags
+                    // are unopposed by the notification path by
+                    // construction, but the settle detection has a
+                    // narrow residual: notification passes refresh
+                    // observedWidths too, so one keyboard-drag step can
+                    // mark the tree settled before the GeometryReader's
+                    // onChange lands, and a 0.25s tick inside that
+                    // window can still yank a single step (round 9 G4 —
+                    // feeding observedWidths only from settled passes is
+                    // the backlog hardening). The pre-layout attach heal
+                    // covers the tab-switch case before first render.
                     if settledOnly {
                         syncToSharedWidth(splitView, currentWidth: currentWidth)
                     }
@@ -372,11 +382,16 @@ final class SidebarCollapseGuard {
     /// mouse button, so a mid-drag notification sync would fight them);
     /// the pre-layout attach heal covers the switch itself. Two protections
     /// against fighting the user:
-    /// – A live divider drag is never fought: the settled pass touches only
-    ///   trees whose width stopped moving, and the mouse-button gate below
-    ///   additionally skips any tree while the (left) button is held (the
-    ///   mouse-held tab-switch escape, which lands after the attach heal
-    ///   refused to run).
+    /// – Mouse drags are never fought: the held button keeps the gate
+    ///   below closed, and the GeometryReader feeds the model before any
+    ///   settled tick can disagree. Keyboard/AX drags are unopposed by
+    ///   the notification path by construction, with one narrow
+    ///   residual: a settled tick landing between a drag step and the
+    ///   GeometryReader's onChange can yank a single step (round 9 G4 —
+    ///   the backlog hardening feeds the settle detection only from
+    ///   settled passes). The mouse-button gate additionally skips the
+    ///   mouse-held tab-switch escape, which lands after the attach
+    ///   heal refused to run.
     /// – Below-minimum and launch-window heals (above) run first, so a
     ///   pre-constraint pin still lands at the ideal width.
     private static func syncToSharedWidth(_ splitView: NSSplitView, currentWidth: CGFloat) {
