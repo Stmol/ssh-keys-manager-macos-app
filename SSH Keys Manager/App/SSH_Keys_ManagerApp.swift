@@ -141,7 +141,7 @@ private final class AppScenePresenter {
 /// key codes, and new shortcuts would need layout-independent matching
 /// (owner's RussianWin layout).
 private struct KeysMenuCommands: Commands {
-    let model: AppModel
+    @Bindable var model: AppModel
 
     var body: some Commands {
         CommandMenu("Keys") {
@@ -241,32 +241,24 @@ private struct KeysMenuCommands: Commands {
     /// Sort order, checkmarked — mirrors the toolbar's `SortOrderMenu`
     /// (HIG: the sort control must also be reachable from the menu bar).
     private var sortSection: some View {
-        ForEach(SSHKeySortOrder.allCases) { order in
-            Toggle(order.title, isOn: Binding(
-                get: { model.keySortOrder == order },
-                set: { isSelected in
-                    if isSelected {
-                        model.keySortOrder = order
-                    }
-                }
-            ))
+        Picker("Sort Order", selection: $model.keySortOrder) {
+            ForEach(SSHKeySortOrder.allCases) { order in
+                Text(order.title).tag(order)
+            }
         }
+        .pickerStyle(.inline)
     }
 
     /// List filter, checkmarked — mirrors the toolbar's `SSHKeyFilterMenu`:
     /// All (default, owner decision PR #17 remark 2), Complete Pairs, Other
     /// Files, each with its live count.
     private var filterSection: some View {
-        ForEach(SSHKeyListKind.allCases) { kind in
-            Toggle("\(kind.title) (\(count(for: kind)))", isOn: Binding(
-                get: { model.selectedKeyList == kind },
-                set: { isSelected in
-                    if isSelected {
-                        model.selectedKeyList = kind
-                    }
-                }
-            ))
+        Picker("Filter", selection: $model.selectedKeyList) {
+            ForEach(SSHKeyListKind.allCases) { kind in
+                Text("\(kind.title) (\(count(for: kind)))").tag(kind)
+            }
         }
+        .pickerStyle(.inline)
     }
 
     private func count(for kind: SSHKeyListKind) -> Int {
@@ -287,7 +279,7 @@ private struct KeysMenuCommands: Commands {
 /// Edit / Delete disable in read-only mode; refresh and reachability checks
 /// are read-only-safe.
 private struct ConfigMenuCommands: Commands {
-    let model: AppModel
+    @Bindable var model: AppModel
 
     var body: some Commands {
         CommandMenu("Config") {
@@ -327,16 +319,12 @@ private struct ConfigMenuCommands: Commands {
 
             Divider()
 
-            ForEach(SSHConfigSortOrder.allCases) { order in
-                Toggle(order.title, isOn: Binding(
-                    get: { model.configSortOrder == order },
-                    set: { isSelected in
-                        if isSelected {
-                            model.configSortOrder = order
-                        }
-                    }
-                ))
+            Picker("Sort Order", selection: $model.configSortOrder) {
+                ForEach(SSHConfigSortOrder.allCases) { order in
+                    Text(order.title).tag(order)
+                }
             }
+            .pickerStyle(.inline)
         }
     }
 }
