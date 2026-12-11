@@ -27,7 +27,7 @@ struct SSHConfigView: View {
                 sshDirectoryPath: model.sshDirectoryPath,
                 isLoading: model.isLoadingConfig,
                 errorMessage: model.configErrorMessage,
-                canRevealSSHDirectory: model.canRevealSSHDirectoryInFinder,
+                canRevealSSHDirectory: model.isSSHDirectoryRevealable,
                 onRevealConfig: {
                     model.revealConfigInFinder()
                 },

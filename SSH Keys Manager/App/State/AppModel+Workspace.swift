@@ -134,6 +134,7 @@ private extension AppModel {
     func resetWorkspaceState(for directoryPath: String) {
         invalidateConfigHostReachability()
         sshDirectoryPath = directoryPath
+        recomputeSSHDirectoryRevealability()
         keys = []
         otherKeys = []
         configEntries = []
