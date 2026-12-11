@@ -17,9 +17,16 @@ struct AppShellView: View {
         }
         .toolbar {
             if model.isReadOnlyModeEnabled {
-                ToolbarItem(placement: .status) {
+                ToolbarItem(placement: .primaryAction) {
                     ReadOnlyModeStatusBadge()
                 }
+                // The system frames every toolbar item with the shared
+                // Liquid Glass capsule (the same pill as the tab bar). The
+                // owner rejects that for this badge (PR #17 review round 4):
+                // it is a flat status chip, so the item opts out of the
+                // shared background and the badge draws its own thin
+                // capsule instead.
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .notificationOverlay($model.notification)
@@ -136,18 +143,22 @@ struct AppShellView: View {
     }
 }
 
-/// Status chip in the window toolbar while the app runs in read-only mode.
-/// It rides the system's status placement at the shell level, so the toolbar
-/// — the same bar that hosts the tab bar — frames it on both tabs instead of
-/// the chip floating over content. It reports state; it is not an action.
-/// The toolbar renders plain Labels icon-only, so the title-and-icon style
-/// keeps the chip's text visible.
+/// Read-only status chip at the trailing edge of the window header while the
+/// app runs in read-only mode. It reports state; it is not an action. Per the
+/// owner's decision (PR #17 review round 4) it is the PRE-migration design's
+/// badge restored: green text on a light-green thin capsule — the same shape
+/// vocabulary as the list badges (caption2 semibold, 8/4 padding) — and it
+/// opts out of the toolbar's shared Liquid Glass background so it never
+/// takes the glassy pill treatment of the tab bar.
 struct ReadOnlyModeStatusBadge: View {
     var body: some View {
         Label("Read-only", systemImage: "checkmark.circle.fill")
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .font(.caption2.weight(.semibold))
             .labelStyle(.titleAndIcon)
+            .foregroundStyle(.green)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Color.green.opacity(0.14), in: Capsule())
             .accessibilityLabel("Read-only mode is enabled")
     }
 }
