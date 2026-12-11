@@ -17,7 +17,7 @@ extension AppModel {
     }
 
     func revealConfigInFinder() {
-        guard canRevealSSHDirectoryInFinder else {
+        guard isSSHDirectoryRevealable else {
             return
         }
 
@@ -214,6 +214,10 @@ private extension AppModel {
                 originalConfigEntries = []
                 selectedConfigEntryID = nil
                 configErrorMessage = "Unable to load SSH config: \(error.localizedDescription)"
+            }
+
+            if directoryPath == sshDirectoryPath {
+                recomputeSSHDirectoryRevealability()
             }
 
             if didLoadConfig, directoryPath == sshDirectoryPath {

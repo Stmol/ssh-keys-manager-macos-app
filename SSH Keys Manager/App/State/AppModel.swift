@@ -104,16 +104,23 @@ final class AppModel {
     }
     var sshKeygenStatus: ExternalToolStatus
 
-    var keys: [SSHKeyItem]
-    var otherKeys: [SSHKeyItem] = []
+    var keys: [SSHKeyItem] {
+        didSet { recomputeDisplayedKeys() }
+    }
+    var otherKeys: [SSHKeyItem] = [] {
+        didSet { recomputeDisplayedKeys() }
+    }
     var selectedKeyList: SSHKeyListKind = .all {
         didSet {
+            recomputeDisplayedKeys()
             if !displayedKeys.contains(where: { $0.id == selectedKeyID }) {
                 selectedKeyID = displayedKeys.first?.id
             }
         }
     }
-    var searchText = ""
+    var searchText = "" {
+        didSet { recomputeDisplayedKeys() }
+    }
     var keySortOrder: SSHKeySortOrder = .createdDescending {
         didSet {
             keys = sortedKeys(keys)
@@ -197,6 +204,50 @@ final class AppModel {
         )
         selectedKeyID = self.keys.first?.id
         selectedConfigEntryID = self.configEntries.first?.id
+        // DidSet hooks do not fire during init — seed the derived caches once.
+        recomputeDisplayedKeys()
+        recomputeSSHDirectoryRevealability()
+    }
+
+    /// Recomputes `displayedKeys` from its inputs. Called by the didSets of
+    /// `keys`, `otherKeys`, `selectedKeyList`, and `searchText`.
+    func recomputeDisplayedKeys() {
+        let sourceKeys: [SSHKeyItem]
+        switch selectedKeyList {
+        case .all:
+            sourceKeys = sortedKeys(keys + otherKeys)
+        case .completePairs:
+            sourceKeys = keys
+        case .otherKeys:
+            sourceKeys = otherKeys
+        }
+
+        if searchText.isEmpty {
+            displayedKeys = sourceKeys
+        } else {
+            displayedKeys = sourceKeys.filter { SSHKeyItem.fuzzyMatch(query: searchText, in: $0.name) }
+        }
+    }
+
+    /// Refreshes `isSSHDirectoryRevealable` for the current workspace path.
+    /// Called at init, on workspace changes, and after every load, so the
+    /// sidebar's reveal button reflects the directory state without stat'ing
+    /// the path in every body evaluation. An external mid-session deletion
+    /// is picked up at the next load (Refresh) — the reveal actions guard
+    /// on the same flag, so the stale-true case is a no-op in Finder.
+    func recomputeSSHDirectoryRevealability() {
+        isSSHDirectoryRevealable = Self.isRevealableDirectory(sshDirectoryPath)
+    }
+
+    nonisolated private static func isRevealableDirectory(_ path: String) -> Bool {
+        let normalizedPath = SSHWorkspacePath.normalizeDirectoryPath(path)
+        var isDirectory: ObjCBool = false
+
+        guard FileManager.default.fileExists(atPath: normalizedPath, isDirectory: &isDirectory) else {
+            return false
+        }
+
+        return isDirectory.boolValue
     }
 
     var keyScanOptions: SSHKeyScanOptions {
@@ -264,23 +315,13 @@ final class AppModel {
             .map { $0 }
     }
 
-    var displayedKeys: [SSHKeyItem] {
-        let sourceKeys: [SSHKeyItem]
-        switch selectedKeyList {
-        case .all:
-            sourceKeys = sortedKeys(keys + otherKeys)
-        case .completePairs:
-            sourceKeys = keys
-        case .otherKeys:
-            sourceKeys = otherKeys
-        }
-
-        if searchText.isEmpty {
-            return sourceKeys
-        }
-
-        return sourceKeys.filter { SSHKeyItem.fuzzyMatch(query: searchText, in: $0.name) }
-    }
+    /// Filtered and sorted keys currently displayed in the keys sidebar.
+    /// Cached derived value: recomputed by `recomputeDisplayedKeys()` at
+    /// every mutation of its inputs (`keys`, `otherKeys`,
+    /// `selectedKeyList`, `searchText`) so body evaluation never re-sorts
+    /// per read. DidSet hooks on the inputs keep the cache correct from
+    /// every write site, including the model extensions.
+    private(set) var displayedKeys: [SSHKeyItem] = []
 
     var displayedConfigEntries: [SSHConfigEntry] {
         if configSearchText.isEmpty {
@@ -302,16 +343,10 @@ final class AppModel {
         )
     }
 
-    var canRevealSSHDirectoryInFinder: Bool {
-        let normalizedPath = SSHWorkspacePath.normalizeDirectoryPath(sshDirectoryPath)
-        var isDirectory: ObjCBool = false
-
-        guard FileManager.default.fileExists(atPath: normalizedPath, isDirectory: &isDirectory) else {
-            return false
-        }
-
-        return isDirectory.boolValue
-    }
+    /// Whether the SSH workspace directory currently exists on disk — a
+    /// cached flag (see `recomputeSSHDirectoryRevealability`) instead of a
+    /// per-render stat.
+    private(set) var isSSHDirectoryRevealable = false
 }
 
 /// Key-area sheet presented at the keys area root.

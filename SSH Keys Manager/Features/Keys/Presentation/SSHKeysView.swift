@@ -27,7 +27,7 @@ struct SSHKeysView: View {
                 sshDirectoryPath: model.sshDirectoryPath,
                 isLoading: model.isLoadingKeys,
                 errorMessage: model.keyErrorMessage,
-                canRevealSSHDirectory: model.canRevealSSHDirectoryInFinder,
+                canRevealSSHDirectory: model.isSSHDirectoryRevealable,
                 onRevealDirectory: {
                     model.revealSSHDirectoryInFinder()
                 },

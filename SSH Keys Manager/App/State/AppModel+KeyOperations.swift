@@ -35,7 +35,7 @@ extension AppModel {
     }
 
     func revealSSHDirectoryInFinder() {
-        guard canRevealSSHDirectoryInFinder else {
+        guard isSSHDirectoryRevealable else {
             return
         }
 
@@ -366,6 +366,10 @@ private extension AppModel {
                 otherKeys = []
                 selectedKeyID = nil
                 keyErrorMessage = "Unable to load SSH keys: \(error.localizedDescription)"
+            }
+
+            if directoryPath == sshDirectoryPath {
+                recomputeSSHDirectoryRevealability()
             }
 
             if didLoadKeys, directoryPath == sshDirectoryPath {
