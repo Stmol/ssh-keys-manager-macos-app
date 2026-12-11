@@ -86,26 +86,23 @@ private struct ConfigHostReachabilityIndicator: View {
     }
 }
 
-/// The user badge is identity information: it renders at its intrinsic
-/// width when the column allows it (owner decision, PR #17 remark 4), and
-/// the row's `ViewThatFits` drops to the badgeless variant when the column
-/// is genuinely too narrow (owner decision, review round 3). A very long
-/// user no longer makes the badge vanish at EVERY width (owner round 8 F6):
-/// the text caps at a maximum width and truncates in the middle, so wide
-/// columns still show the badge, and the full user string survives on
-/// hover and for accessibility.
+/// The user badge is identity information with EXACTLY the Keys tab's
+/// badge behavior (owner decision, review round 10, overruling the round-8
+/// F6 cap): `.fixedSize()` — it renders at its intrinsic width, never
+/// truncates, never shrinks. The row's `ViewThatFits` drops to the
+/// badgeless variant when the column is genuinely too narrow (owner's
+/// standing round-3 decision), and the full user string survives on hover
+/// and for accessibility. The owner accepts the disclosed trade-off: a
+/// user long enough that its intrinsic badge exceeds even the max column
+/// width renders no badge at any width.
 private struct ConfigUserBadge: View {
-    private static let maximumTextWidth: CGFloat = 92
-
     let user: String
 
     var body: some View {
         Text(user)
             .font(.caption2.weight(.semibold))
             .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .truncationMode(.middle)
-            .frame(maxWidth: Self.maximumTextWidth)
+            .fixedSize()
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(Color.primary.opacity(0.08), in: Capsule())
