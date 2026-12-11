@@ -433,10 +433,12 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         // slow or wedged window-server restoration completing late
         // (measured live: a pending restoration can leave the app
         // windowless indefinitely after a launch was killed mid-restore).
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
             self?.guaranteeWindowsAtLaunch()
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(8))
             self?.guaranteeWindowsAtLaunch()
         }
     }
@@ -478,7 +480,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
             closeUnrequestedSettingsWindow()
         } else {
             AppScenePresenter.shared.presentMainWindow()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(1))
                 self?.closeUnrequestedSettingsWindow()
             }
         }
@@ -765,7 +768,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showAppWindow() {
         NSApp.setActivationPolicy(.regular)
 
-        DispatchQueue.main.async { [weak self] in
+        Task { [weak self] in
             self?.presentAppWindow()
         }
     }
