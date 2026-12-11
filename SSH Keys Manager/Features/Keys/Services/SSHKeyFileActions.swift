@@ -57,9 +57,10 @@ final class SSHKeyFileActions: SSHKeyActionHandling {
         pasteboard.clearContents()
         pasteboard.setString(contents, forType: .string)
         let copiedChangeCount = pasteboard.changeCount
-        // The clear must outlive this instance (the original DispatchWorkItem
-        // captured the pasteboard strongly), so the task captures the
-        // pasteboard directly and only the bookkeeping needs self.
+        // The clear must still fire after this instance is gone (the old
+        // DispatchWorkItem bailed when its weak self died, dropping the
+        // clear), so the task captures the pasteboard directly and only
+        // the bookkeeping needs self.
         let pasteboard = self.pasteboard
 
         pendingClear?.cancel()
