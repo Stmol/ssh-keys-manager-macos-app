@@ -3106,6 +3106,13 @@ final class SSHKeyStoreTests: XCTestCase {
 
     @MainActor
     func testAddConfigHostSelectsLastMatchingHostWhenDuplicateHostsExist() async throws {
+        let suiteName = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer {
+            userDefaults.removePersistentDomain(forName: suiteName)
+        }
+        let preferences = AppPreferences(userDefaults: userDefaults)
+
         let existingEntry = makeConfigEntry(host: "production", lineNumber: 1, fingerprint: "first")
         let addedEntry = makeConfigEntry(host: "production", lineNumber: 5, fingerprint: "second")
         let configStorage = RecordingAddSSHConfigStorage(loadEntriesResult: [existingEntry, addedEntry])
@@ -3115,7 +3122,8 @@ final class SSHKeyStoreTests: XCTestCase {
             dependencies: AppModelDependencies(
                 keyStorage: SSHKeyStorage(keyStore: SSHKeyStore()),
                 configStorage: configStorage,
-                keyActions: SSHKeyFileActions()
+                keyActions: SSHKeyFileActions(),
+                preferences: preferences
             )
         )
 
