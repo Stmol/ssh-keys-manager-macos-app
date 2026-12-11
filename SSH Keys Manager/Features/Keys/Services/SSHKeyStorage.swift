@@ -86,7 +86,7 @@ actor SSHKeyStorage: SSHKeyStorageManaging {
         oldPassphrase: String,
         newPassphrase: String
     ) async throws {
-        try keyStore.changePassphrase(
+        try await keyStore.changePassphrase(
             for: key,
             oldPassphrase: oldPassphrase,
             newPassphrase: newPassphrase
@@ -102,7 +102,7 @@ actor SSHKeyStorage: SSHKeyStorageManaging {
     }
 
     func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) async throws -> SSHKeyItem.ID {
-        try keyStore.generateKey(request, in: directoryPath)
+        try await keyStore.generateKey(request, in: directoryPath)
     }
 
     func availableKeyName(for baseName: String, in directoryPath: String) async throws -> String {

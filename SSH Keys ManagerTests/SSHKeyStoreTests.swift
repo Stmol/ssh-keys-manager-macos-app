@@ -1312,7 +1312,7 @@ final class SSHKeyStoreTests: XCTestCase {
         }
     }
 
-    func testChangePassphraseRunsSSHKeygenWithoutSecretsInArguments() throws {
+    func testChangePassphraseRunsSSHKeygenWithoutSecretsInArguments() async throws {
         let directory = try makeTemporaryDirectory()
         let privateURL = directory.appendingPathComponent("id_ed25519")
         let publicURL = directory.appendingPathComponent("id_ed25519.pub")
@@ -1327,7 +1327,7 @@ final class SSHKeyStoreTests: XCTestCase {
         try writePublicKey(to: publicURL)
         let key = try completePair(named: "id_ed25519", in: directory)
 
-        try SSHKeyStore(sshKeygenURL: sshKeygenURL).changePassphrase(
+        try await SSHKeyStore(sshKeygenURL: sshKeygenURL).changePassphrase(
             for: key,
             oldPassphrase: "old secret",
             newPassphrase: "new secret"
@@ -1347,19 +1347,20 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertEqual(inputLines, ["old secret", "new secret", "new secret"])
     }
 
-    func testChangePassphraseRejectsPublicOnlyKeys() throws {
+    func testChangePassphraseRejectsPublicOnlyKeys() async throws {
         let directory = try makeTemporaryDirectory()
         let publicURL = directory.appendingPathComponent("id_ed25519.pub")
         try writePublicKey(to: publicURL)
         let key = try publicKey(named: "id_ed25519.pub", in: directory)
 
-        XCTAssertThrowsError(
-            try SSHKeyStore().changePassphrase(
+        do {
+            try await SSHKeyStore().changePassphrase(
                 for: key,
                 oldPassphrase: "old",
                 newPassphrase: "new"
             )
-        ) { error in
+            XCTFail("Expected an error, but none was thrown")
+        } catch {
             guard case SSHKeyStoreError.passphraseChangeRequiresPrivateKey = error else {
                 XCTFail("Expected passphraseChangeRequiresPrivateKey, got \(error)")
                 return
@@ -1520,7 +1521,7 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertTrue(fileManager.fileExists(atPath: renamedPublicURL.path))
     }
 
-    func testGenerateKeyCreatesED25519PairWithComment() throws {
+    func testGenerateKeyCreatesED25519PairWithComment() async throws {
         let directory = try makeTemporaryDirectory()
         let request = SSHKeyGenerationRequest(
             fileName: "id_ed25519",
@@ -1529,7 +1530,7 @@ final class SSHKeyStoreTests: XCTestCase {
             passphrase: nil
         )
 
-        let generatedID = try SSHKeyStore().generateKey(request, in: directory.path)
+        let generatedID = try await SSHKeyStore().generateKey(request, in: directory.path)
 
         let privateURL = directory.appendingPathComponent("id_ed25519")
         let publicURL = directory.appendingPathComponent("id_ed25519.pub")
@@ -1545,7 +1546,7 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertEqual(generatedKey.comment, "work laptop")
     }
 
-    func testGenerateKeyPassphraseIsSentViaPseudoTerminalInsteadOfArguments() throws {
+    func testGenerateKeyPassphraseIsSentViaPseudoTerminalInsteadOfArguments() async throws {
         let directory = try makeTemporaryDirectory()
         let privateURL = directory.appendingPathComponent("id_ed25519")
         let argumentsURL = directory.appendingPathComponent("ssh-keygen-generate-args.txt")
@@ -1562,7 +1563,7 @@ final class SSHKeyStoreTests: XCTestCase {
             passphrase: "very secret"
         )
 
-        let generatedID = try SSHKeyStore(sshKeygenURL: sshKeygenURL).generateKey(request, in: directory.path)
+        let generatedID = try await SSHKeyStore(sshKeygenURL: sshKeygenURL).generateKey(request, in: directory.path)
 
         XCTAssertEqual(generatedID, privateURL.path)
         let arguments = try String(contentsOf: argumentsURL, encoding: .utf8)
@@ -1579,7 +1580,7 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertEqual(inputLines, ["very secret", "very secret"])
     }
 
-    func testGenerateKeyRejectsExistingTargetAndLeavesOriginalFilesInPlace() throws {
+    func testGenerateKeyRejectsExistingTargetAndLeavesOriginalFilesInPlace() async throws {
         let directory = try makeTemporaryDirectory()
         let privateURL = directory.appendingPathComponent("id_ed25519")
         try writePrivateKey(to: privateURL)
@@ -1591,11 +1592,14 @@ final class SSHKeyStoreTests: XCTestCase {
             passphrase: nil
         )
 
-        XCTAssertThrowsError(try SSHKeyStore().generateKey(request, in: directory.path)) { error in
+        do {
+            try await SSHKeyStore().generateKey(request, in: directory.path)
+            XCTFail("Expected an error, but none was thrown")
+        } catch {
             guard case SSHKeyStoreError.keyNameAlreadyExists("id_ed25519") = error else {
                 XCTFail("Expected keyNameAlreadyExists, got \(error)")
                 return
-            }
+        }
         }
 
         XCTAssertEqual(
@@ -1605,7 +1609,7 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertFalse(fileManager.fileExists(atPath: directory.appendingPathComponent("id_ed25519.pub").path))
     }
 
-    func testGenerateKeyRejectsInvalidName() throws {
+    func testGenerateKeyRejectsInvalidName() async throws {
         let directory = try makeTemporaryDirectory()
         let request = SSHKeyGenerationRequest(
             fileName: "id_ed25519.pub",
@@ -1614,15 +1618,18 @@ final class SSHKeyStoreTests: XCTestCase {
             passphrase: nil
         )
 
-        XCTAssertThrowsError(try SSHKeyStore().generateKey(request, in: directory.path)) { error in
+        do {
+            try await SSHKeyStore().generateKey(request, in: directory.path)
+            XCTFail("Expected an error, but none was thrown")
+        } catch {
             guard case SSHKeyStoreError.invalidKeyName = error else {
                 XCTFail("Expected invalidKeyName, got \(error)")
                 return
-            }
+        }
         }
     }
 
-    func testGenerateKeyRemovesPartialFilesWhenSSHKeygenFails() throws {
+    func testGenerateKeyRemovesPartialFilesWhenSSHKeygenFails() async throws {
         let directory = try makeTemporaryDirectory()
         let failingSSHKeygenURL = try writeFailingSSHKeygenScript(in: directory)
         let request = SSHKeyGenerationRequest(
@@ -1632,9 +1639,10 @@ final class SSHKeyStoreTests: XCTestCase {
             passphrase: nil
         )
 
-        XCTAssertThrowsError(
-            try SSHKeyStore(sshKeygenURL: failingSSHKeygenURL).generateKey(request, in: directory.path)
-        ) { error in
+        do {
+            try await SSHKeyStore(sshKeygenURL: failingSSHKeygenURL).generateKey(request, in: directory.path)
+            XCTFail("Expected an error, but none was thrown")
+        } catch {
             guard case SSHKeyStoreError.keyGenerationFailed(let message) = error else {
                 XCTFail("Expected keyGenerationFailed, got \(error)")
                 return
@@ -1647,7 +1655,7 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertFalse(fileManager.fileExists(atPath: directory.appendingPathComponent("partial_key.pub").path))
     }
 
-    func testGenerateKeyFailsClearlyWhenSSHKeygenIsMissing() throws {
+    func testGenerateKeyFailsClearlyWhenSSHKeygenIsMissing() async throws {
         let directory = try makeTemporaryDirectory()
         let missingSSHKeygenURL = directory.appendingPathComponent("missing-ssh-keygen")
         let request = SSHKeyGenerationRequest(
@@ -1657,9 +1665,10 @@ final class SSHKeyStoreTests: XCTestCase {
             passphrase: nil
         )
 
-        XCTAssertThrowsError(
-            try SSHKeyStore(sshKeygenURL: missingSSHKeygenURL).generateKey(request, in: directory.path)
-        ) { error in
+        do {
+            try await SSHKeyStore(sshKeygenURL: missingSSHKeygenURL).generateKey(request, in: directory.path)
+            XCTFail("Expected an error, but none was thrown")
+        } catch {
             guard case SSHKeyStoreError.sshKeygenUnavailable(.missing(let path)) = error else {
                 XCTFail("Expected sshKeygenUnavailable missing, got \(error)")
                 return
@@ -1673,7 +1682,7 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertFalse(fileManager.fileExists(atPath: directory.appendingPathComponent("id_missing_tool.pub").path))
     }
 
-    func testGenerateKeyFailsClearlyWhenSSHKeygenIsNotExecutable() throws {
+    func testGenerateKeyFailsClearlyWhenSSHKeygenIsNotExecutable() async throws {
         let directory = try makeTemporaryDirectory()
         let nonExecutableSSHKeygenURL = try writeNoopScript(named: "ssh-keygen", in: directory, permissions: 0o644)
         let request = SSHKeyGenerationRequest(
@@ -1683,9 +1692,10 @@ final class SSHKeyStoreTests: XCTestCase {
             passphrase: nil
         )
 
-        XCTAssertThrowsError(
-            try SSHKeyStore(sshKeygenURL: nonExecutableSSHKeygenURL).generateKey(request, in: directory.path)
-        ) { error in
+        do {
+            try await SSHKeyStore(sshKeygenURL: nonExecutableSSHKeygenURL).generateKey(request, in: directory.path)
+            XCTFail("Expected an error, but none was thrown")
+        } catch {
             guard case SSHKeyStoreError.sshKeygenUnavailable(.notExecutable(let path)) = error else {
                 XCTFail("Expected sshKeygenUnavailable notExecutable, got \(error)")
                 return
@@ -1699,7 +1709,7 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertFalse(fileManager.fileExists(atPath: directory.appendingPathComponent("id_non_executable_tool.pub").path))
     }
 
-    func testChangePassphraseFailsClearlyWhenSSHKeygenIsMissing() throws {
+    func testChangePassphraseFailsClearlyWhenSSHKeygenIsMissing() async throws {
         let directory = try makeTemporaryDirectory()
         let privateURL = directory.appendingPathComponent("id_ed25519")
         let publicURL = directory.appendingPathComponent("id_ed25519.pub")
@@ -1708,13 +1718,14 @@ final class SSHKeyStoreTests: XCTestCase {
         try writePublicKey(to: publicURL)
         let key = try completePair(named: "id_ed25519", in: directory)
 
-        XCTAssertThrowsError(
-            try SSHKeyStore(sshKeygenURL: missingSSHKeygenURL).changePassphrase(
+        do {
+            try await SSHKeyStore(sshKeygenURL: missingSSHKeygenURL).changePassphrase(
                 for: key,
                 oldPassphrase: "old",
                 newPassphrase: "new"
             )
-        ) { error in
+            XCTFail("Expected an error, but none was thrown")
+        } catch {
             guard case SSHKeyStoreError.sshKeygenUnavailable(.missing(let path)) = error else {
                 XCTFail("Expected sshKeygenUnavailable missing, got \(error)")
                 return
@@ -2649,14 +2660,14 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertFalse(model.isConfigFileMissing)
     }
 
-    func testExternalToolValidatorReportsRealSSHKeygenAvailableWhenPresent() throws {
+    func testExternalToolValidatorReportsRealSSHKeygenAvailableWhenPresent() async throws {
         let sshKeygenPath = "/usr/bin/ssh-keygen"
         try XCTSkipIf(
             !fileManager.isExecutableFile(atPath: sshKeygenPath),
             "\(sshKeygenPath) is not available on this system"
         )
 
-        let status = ExternalToolValidator(fileManager: fileManager).status(
+        let status = await ExternalToolValidator(fileManager: fileManager).status(
             for: .sshKeygen,
             path: sshKeygenPath
         )
@@ -2664,11 +2675,11 @@ final class SSHKeyStoreTests: XCTestCase {
         assertExternalToolStatus(status, is: .available, path: sshKeygenPath)
     }
 
-    func testExternalToolValidatorReportsAvailableExecutable() throws {
+    func testExternalToolValidatorReportsAvailableExecutable() async throws {
         let directory = try makeTemporaryDirectory()
         let executableURL = try writeValidSSHKeygenScript(named: "ssh-keygen", in: directory, permissions: 0o755)
 
-        let status = ExternalToolValidator(fileManager: fileManager).status(
+        let status = await ExternalToolValidator(fileManager: fileManager).status(
             for: .sshKeygen,
             path: executableURL.path
         )
@@ -2676,11 +2687,11 @@ final class SSHKeyStoreTests: XCTestCase {
         assertExternalToolStatus(status, is: .available, path: executableURL.path)
     }
 
-    func testExternalToolValidatorReportsMissingExecutable() throws {
+    func testExternalToolValidatorReportsMissingExecutable() async throws {
         let directory = try makeTemporaryDirectory()
         let missingPath = directory.appendingPathComponent("missing-ssh-keygen").path
 
-        let status = ExternalToolValidator(fileManager: fileManager).status(
+        let status = await ExternalToolValidator(fileManager: fileManager).status(
             for: .sshKeygen,
             path: missingPath
         )
@@ -2688,11 +2699,11 @@ final class SSHKeyStoreTests: XCTestCase {
         assertExternalToolStatus(status, is: .missing, path: missingPath)
     }
 
-    func testExternalToolValidatorReportsNonExecutableFile() throws {
+    func testExternalToolValidatorReportsNonExecutableFile() async throws {
         let directory = try makeTemporaryDirectory()
         let nonExecutableURL = try writeNoopScript(named: "ssh-keygen", in: directory, permissions: 0o644)
 
-        let status = ExternalToolValidator(fileManager: fileManager).status(
+        let status = await ExternalToolValidator(fileManager: fileManager).status(
             for: .sshKeygen,
             path: nonExecutableURL.path
         )
@@ -2700,10 +2711,10 @@ final class SSHKeyStoreTests: XCTestCase {
         assertExternalToolStatus(status, is: .notExecutable, path: nonExecutableURL.path)
     }
 
-    func testExternalToolValidatorReportsDirectoryAsNonExecutable() throws {
+    func testExternalToolValidatorReportsDirectoryAsNonExecutable() async throws {
         let directory = try makeTemporaryDirectory()
 
-        let status = ExternalToolValidator(fileManager: fileManager).status(
+        let status = await ExternalToolValidator(fileManager: fileManager).status(
             for: .sshKeygen,
             path: directory.path
         )
@@ -2711,7 +2722,7 @@ final class SSHKeyStoreTests: XCTestCase {
         assertExternalToolStatus(status, is: .notExecutable, path: directory.path)
     }
 
-    func testExternalToolValidatorRejectsExecutableThatIsNotSSHKeygen() throws {
+    func testExternalToolValidatorRejectsExecutableThatIsNotSSHKeygen() async throws {
         let directory = try makeTemporaryDirectory()
         let executableURL = try writeEchoScript(
             named: "not-ssh-keygen",
@@ -2719,7 +2730,7 @@ final class SSHKeyStoreTests: XCTestCase {
             output: "hello from another tool"
         )
 
-        let status = ExternalToolValidator(fileManager: fileManager).status(
+        let status = await ExternalToolValidator(fileManager: fileManager).status(
             for: .sshKeygen,
             path: executableURL.path
         )
@@ -2727,7 +2738,7 @@ final class SSHKeyStoreTests: XCTestCase {
         assertExternalToolStatus(status, is: .invalidBinary, path: executableURL.path)
     }
 
-    func testExternalToolValidatorRejectsUsageOnlySpoof() throws {
+    func testExternalToolValidatorRejectsUsageOnlySpoof() async throws {
         let directory = try makeTemporaryDirectory()
         let executableURL = try writeEchoScript(
             named: "usage-only-ssh-keygen",
@@ -2735,7 +2746,7 @@ final class SSHKeyStoreTests: XCTestCase {
             output: "usage: ssh-keygen ..."
         )
 
-        let status = ExternalToolValidator(fileManager: fileManager).status(
+        let status = await ExternalToolValidator(fileManager: fileManager).status(
             for: .sshKeygen,
             path: executableURL.path
         )
@@ -2743,11 +2754,11 @@ final class SSHKeyStoreTests: XCTestCase {
         assertExternalToolStatus(status, is: .invalidBinary, path: executableURL.path)
     }
 
-    func testExternalToolValidatorRejectsHelpOnlySpoofWhenFunctionalProbeFails() throws {
+    func testExternalToolValidatorRejectsHelpOnlySpoofWhenFunctionalProbeFails() async throws {
         let directory = try makeTemporaryDirectory()
         let executableURL = try writeHelpOnlySSHKeygenScript(named: "help-only-ssh-keygen", in: directory)
 
-        let status = ExternalToolValidator(fileManager: fileManager).status(
+        let status = await ExternalToolValidator(fileManager: fileManager).status(
             for: .sshKeygen,
             path: executableURL.path
         )

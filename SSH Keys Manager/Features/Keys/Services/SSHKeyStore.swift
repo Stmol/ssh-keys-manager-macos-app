@@ -125,7 +125,7 @@ struct SSHKeyStore: @unchecked Sendable {
         for key: SSHKeyItem,
         oldPassphrase: String,
         newPassphrase: String
-    ) throws {
+    ) async throws {
         guard let privateKeyPath = key.privateKeyPath else {
             throw SSHKeyStoreError.passphraseChangeRequiresPrivateKey
         }
@@ -135,7 +135,7 @@ struct SSHKeyStore: @unchecked Sendable {
             throw SSHKeyStoreError.keyFileMissing(privateKeyURL.path)
         }
 
-        try runSSHKeygenPassphraseChange(
+        try await runSSHKeygenPassphraseChange(
             privateKeyURL: privateKeyURL,
             oldPassphrase: oldPassphrase,
             newPassphrase: newPassphrase
@@ -221,7 +221,7 @@ struct SSHKeyStore: @unchecked Sendable {
         }
     }
 
-    nonisolated func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) throws -> String {
+    nonisolated func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) async throws -> String {
         let normalizedName = try normalizedGeneratedKeyName(request.fileName)
         let directoryURL = try preparedSSHDirectoryURL(for: directoryPath)
         let privateKeyURL = directoryURL.appendingPathComponent(normalizedName)
@@ -230,7 +230,7 @@ struct SSHKeyStore: @unchecked Sendable {
         try validateGeneratedKeyTargets(privateKeyURL: privateKeyURL, publicKeyURL: publicKeyURL)
 
         do {
-            try runSSHKeygen(request: request, privateKeyURL: privateKeyURL)
+            try await runSSHKeygen(request: request, privateKeyURL: privateKeyURL)
             try setGeneratedKeyPermissions(privateKeyURL: privateKeyURL, publicKeyURL: publicKeyURL)
             return privateKeyURL.path
         } catch {
@@ -410,10 +410,10 @@ struct SSHKeyStore: @unchecked Sendable {
         existingFileNames.contains(name) || existingFileNames.contains("\(name).pub")
     }
 
-    nonisolated private func runSSHKeygen(request: SSHKeyGenerationRequest, privateKeyURL: URL) throws {
+    nonisolated private func runSSHKeygen(request: SSHKeyGenerationRequest, privateKeyURL: URL) async throws {
         do {
-            let sshKeygenURL = try validatedSSHKeygenURL()
-            let result = try ProcessRunner.runWithPseudoTerminal(
+            let sshKeygenURL = try await validatedSSHKeygenURL()
+            let result = try await ProcessRunner.runWithPseudoTerminal(
                 executableURL: sshKeygenURL,
                 arguments: sshKeygenArguments(for: request, privateKeyURL: privateKeyURL),
                 responses: passphraseResponses(for: request.passphrase)
@@ -434,10 +434,10 @@ struct SSHKeyStore: @unchecked Sendable {
         privateKeyURL: URL,
         oldPassphrase: String,
         newPassphrase: String
-    ) throws {
+    ) async throws {
         do {
-            let sshKeygenURL = try validatedSSHKeygenURL()
-            let result = try ProcessRunner.runWithPseudoTerminal(
+            let sshKeygenURL = try await validatedSSHKeygenURL()
+            let result = try await ProcessRunner.runWithPseudoTerminal(
                 executableURL: sshKeygenURL,
                 arguments: sshKeygenPassphraseArguments(privateKeyURL: privateKeyURL),
                 responses: passphraseChangeResponses(
@@ -457,8 +457,8 @@ struct SSHKeyStore: @unchecked Sendable {
         }
     }
 
-    nonisolated private func validatedSSHKeygenURL() throws -> URL {
-        let status = ExternalToolValidator(fileManager: fileManager).status(
+    nonisolated private func validatedSSHKeygenURL() async throws -> URL {
+        let status = await ExternalToolValidator(fileManager: fileManager).status(
             for: .sshKeygen,
             path: sshKeygenURL.path
         )
@@ -874,197 +874,6 @@ struct SSHKeyStore: @unchecked Sendable {
     }
 }
 
-private enum ProcessRunner {
-    struct Result {
-        let terminationStatus: Int32
-        let standardOutput: String
-        let standardError: String
-    }
-
-    nonisolated static func run(
-        executableURL: URL,
-        arguments: [String],
-        timeout: TimeInterval = 60
-    ) throws -> Result {
-        let process = Process()
-        let outputPipe = Pipe()
-        let errorPipe = Pipe()
-        let outputBuffer = LockedPipeBuffer()
-        let errorBuffer = LockedPipeBuffer()
-        let terminationSemaphore = DispatchSemaphore(value: 0)
-
-        process.executableURL = executableURL
-        process.arguments = arguments
-        process.standardOutput = outputPipe
-        process.standardError = errorPipe
-        process.terminationHandler = { _ in
-            terminationSemaphore.signal()
-        }
-
-        outputPipe.fileHandleForReading.readabilityHandler = { handle in
-            outputBuffer.append(handle.availableData)
-        }
-        errorPipe.fileHandleForReading.readabilityHandler = { handle in
-            errorBuffer.append(handle.availableData)
-        }
-
-        defer {
-            outputPipe.fileHandleForReading.readabilityHandler = nil
-            errorPipe.fileHandleForReading.readabilityHandler = nil
-            try? outputPipe.fileHandleForReading.close()
-            try? errorPipe.fileHandleForReading.close()
-            process.terminationHandler = nil
-        }
-
-        try process.run()
-
-        if terminationSemaphore.wait(timeout: .now() + timeout) == .timedOut {
-            process.terminate()
-            if terminationSemaphore.wait(timeout: .now() + 2) == .timedOut {
-                process.interrupt()
-                if terminationSemaphore.wait(timeout: .now() + 2) == .timedOut {
-                    kill(process.processIdentifier, SIGKILL)
-                    _ = terminationSemaphore.wait(timeout: .now() + 2)
-                }
-            }
-
-            throw ProcessRunnerError.timedOut(executableURL.path, timeout)
-        }
-
-        outputPipe.fileHandleForReading.readabilityHandler = nil
-        errorPipe.fileHandleForReading.readabilityHandler = nil
-        outputBuffer.append(outputPipe.fileHandleForReading.readDataToEndOfFile())
-        errorBuffer.append(errorPipe.fileHandleForReading.readDataToEndOfFile())
-
-        return Result(
-            terminationStatus: process.terminationStatus,
-            standardOutput: outputBuffer.stringValue,
-            standardError: errorBuffer.stringValue
-        )
-    }
-
-    nonisolated static func runWithPseudoTerminal(
-        executableURL: URL,
-        arguments: [String],
-        responses: [String],
-        timeout: TimeInterval = 60
-    ) throws -> Result {
-        var masterFileDescriptor: Int32 = -1
-        var slaveFileDescriptor: Int32 = -1
-        guard openpty(&masterFileDescriptor, &slaveFileDescriptor, nil, nil, nil) == 0 else {
-            throw ProcessRunnerError.pseudoTerminalUnavailable(errno)
-        }
-
-        let outputBuffer = LockedPipeBuffer()
-        let terminationSemaphore = DispatchSemaphore(value: 0)
-        let process = Process()
-
-        let masterHandle = FileHandle(fileDescriptor: masterFileDescriptor, closeOnDealloc: true)
-        let inputHandle = FileHandle(fileDescriptor: slaveFileDescriptor, closeOnDealloc: true)
-        let outputHandle = FileHandle(fileDescriptor: dup(slaveFileDescriptor), closeOnDealloc: true)
-        let errorHandle = FileHandle(fileDescriptor: dup(slaveFileDescriptor), closeOnDealloc: true)
-
-        process.executableURL = executableURL
-        process.arguments = arguments
-        process.standardInput = inputHandle
-        process.standardOutput = outputHandle
-        process.standardError = errorHandle
-        process.terminationHandler = { _ in
-            terminationSemaphore.signal()
-        }
-
-        masterHandle.readabilityHandler = { handle in
-            outputBuffer.append(handle.availableData)
-        }
-
-        defer {
-            masterHandle.readabilityHandler = nil
-            try? masterHandle.close()
-            process.terminationHandler = nil
-        }
-
-        try process.run()
-        try? inputHandle.close()
-        try? outputHandle.close()
-        try? errorHandle.close()
-        try writePseudoTerminalResponses(responses, to: masterHandle)
-
-        if terminationSemaphore.wait(timeout: .now() + timeout) == .timedOut {
-            process.terminate()
-            if terminationSemaphore.wait(timeout: .now() + 2) == .timedOut {
-                process.interrupt()
-                if terminationSemaphore.wait(timeout: .now() + 2) == .timedOut {
-                    kill(process.processIdentifier, SIGKILL)
-                    _ = terminationSemaphore.wait(timeout: .now() + 2)
-                }
-            }
-
-            throw ProcessRunnerError.timedOut(executableURL.path, timeout)
-        }
-
-        masterHandle.readabilityHandler = nil
-        outputBuffer.append(masterHandle.readDataToEndOfFile())
-
-        return Result(
-            terminationStatus: process.terminationStatus,
-            standardOutput: outputBuffer.stringValue,
-            standardError: ""
-        )
-    }
-
-    nonisolated private static func writePseudoTerminalResponses(
-        _ responses: [String],
-        to masterHandle: FileHandle
-    ) throws {
-        let responsePayload = responses.map { "\($0)\n" }.joined()
-        guard !responsePayload.isEmpty else {
-            return
-        }
-
-        try masterHandle.write(contentsOf: Data(responsePayload.utf8))
-    }
-}
-
-private final class LockedPipeBuffer: @unchecked Sendable {
-    private let lock = NSLock()
-    nonisolated(unsafe) private var data = Data()
-
-    nonisolated init() {}
-
-    nonisolated func append(_ chunk: Data) {
-        guard !chunk.isEmpty else {
-            return
-        }
-
-        lock.lock()
-        data.append(chunk)
-        lock.unlock()
-    }
-
-    nonisolated var stringValue: String {
-        lock.lock()
-        let snapshot = data
-        lock.unlock()
-
-        return (String(data: snapshot, encoding: .utf8) ?? "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-}
-
-private enum ProcessRunnerError: LocalizedError {
-    case timedOut(String, TimeInterval)
-    case pseudoTerminalUnavailable(Int32)
-
-    var errorDescription: String? {
-        switch self {
-        case .timedOut(let path, let timeout):
-            return "\(path) did not finish within \(Int(timeout)) seconds."
-        case .pseudoTerminalUnavailable(let code):
-            let message = String(cString: strerror(code))
-            return "Unable to allocate a pseudo-terminal: \(message)"
-        }
-    }
-}
 
 private extension SSHKeyItem {
     nonisolated var pathsToDelete: [String] {
