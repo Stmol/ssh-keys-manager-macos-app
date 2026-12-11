@@ -65,18 +65,29 @@ struct SSHConfigSidebar: View {
 }
 
 /// Selects the config sidebar's empty-state content (HIG M2), a pure
-/// function of the config's host count so it is unit-testable: call when
-/// the displayed list is empty. A config with no hosts invites the next
-/// action; hosts that exist but are filtered out get a filter hint only.
-/// The Add Host call to action disables — never hides — in read-only mode
-/// (adding writes to the existing config file), like every other entry
-/// point.
+/// function of the config's state so it is unit-testable: call when the
+/// displayed list is empty. Three states (owner round 8 F3): a MISSING
+/// config file points at the detail pane's Create Config action (no CTA
+/// here — the Add Host write path needs the file to exist); a config with
+/// no hosts invites the next action, with the Add Host call to action
+/// disabling — never hiding — in read-only mode (adding writes to the
+/// existing config file) like every other entry point; hosts that exist
+/// but are filtered out get a filter hint only.
 enum SSHConfigSidebarEmptyState {
     static func content(
+        isConfigFileMissing: Bool,
         totalHostCount: Int,
         canAddHost: Bool,
         onAddHost: @escaping () -> Void
     ) -> AppEmptyStateContent {
+        if isConfigFileMissing {
+            return AppEmptyStateContent(
+                title: "Config File Missing",
+                message: "No SSH config file was found in the selected directory. Use Create Config in the detail area to create it.",
+                systemImage: "doc.badge.plus"
+            )
+        }
+
         if totalHostCount == 0 {
             return AppEmptyStateContent(
                 title: "No Hosts Yet",

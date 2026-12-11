@@ -238,18 +238,18 @@ struct SSHKeysView: View {
             },
             rename: { key in
                 model.selectedKeyID = key.id
-                model.activeKeyDetailSheet = .rename
+                model.activeKeyDetailSheet = .rename(key)
             },
             duplicate: { key in
                 model.selectedKeyID = key.id
-                model.activeKeyDetailSheet = .duplicate
+                model.activeKeyDetailSheet = .duplicate(key)
             },
             reveal: { key in
                 model.revealKeyInFinder(key)
             },
             delete: { key in
                 model.selectedKeyID = key.id
-                model.activeKeyDetailSheet = .delete
+                model.activeKeyDetailSheet = .delete(key)
             }
         )
     }

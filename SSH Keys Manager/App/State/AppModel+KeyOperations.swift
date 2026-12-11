@@ -116,17 +116,25 @@ extension AppModel {
             return
         }
 
-        let previousIndex = displayedKeys.firstIndex { $0.id == selectedKey.id } ?? 0
+        try await deleteKey(selectedKey)
+    }
+
+    /// Acts on the CAPTURED key (owner round 8 F1): sheet actions resolve
+    /// their target from the sheet's payload, never from the live
+    /// selection, so a mid-sheet filter change cannot retarget or swallow
+    /// the operation.
+    func deleteKey(_ key: SSHKeyItem) async throws {
+        let previousIndex = displayedKeys.firstIndex { $0.id == key.id } ?? 0
         let runner = WorkspaceMutationRunner(model: self)
 
         try await runner.runKeyMutation { directoryPath in
             do {
-                try await keyStorage.delete(selectedKey)
+                try await keyStorage.delete(key)
                 guard runner.isCurrentWorkspace(directoryPath) else {
                     return
                 }
 
-                showNotification("Deleted \(selectedKey.name)", kind: .success)
+                showNotification("Deleted \(key.name)", kind: .success)
                 try await reloadKeyInventory(from: directoryPath)
                 guard runner.isCurrentWorkspace(directoryPath) else {
                     return
@@ -134,7 +142,7 @@ extension AppModel {
 
                 runner.selectNextVisibleKey(afterDeletingAt: previousIndex)
             } catch {
-                keyErrorMessage = "Unable to delete \(selectedKey.name): \(error.localizedDescription)"
+                keyErrorMessage = "Unable to delete \(key.name): \(error.localizedDescription)"
                 throw error
             }
         }
@@ -145,18 +153,23 @@ extension AppModel {
             return
         }
 
+        try await updateKeyComment(selectedKey, comment: comment)
+    }
+
+    /// Acts on the CAPTURED key (owner round 8 F1) — see `deleteKey`.
+    func updateKeyComment(_ key: SSHKeyItem, comment: String) async throws {
         let runner = WorkspaceMutationRunner(model: self)
 
         try await runner.runKeyMutation { directoryPath in
             do {
-                try await keyStorage.updateComment(for: selectedKey, comment: comment)
+                try await keyStorage.updateComment(for: key, comment: comment)
                 try await reloadKeyInventoryPreservingSelection(
-                    selectedKey.id,
+                    key.id,
                     directoryPath: directoryPath,
                     failurePrefix: "Updated comment, but could not refresh SSH keys"
                 )
             } catch {
-                keyErrorMessage = "Unable to update comment for \(selectedKey.name): \(error.localizedDescription)"
+                keyErrorMessage = "Unable to update comment for \(key.name): \(error.localizedDescription)"
                 throw error
             }
         }
@@ -167,7 +180,20 @@ extension AppModel {
             return
         }
 
-        let isChangingExistingPassphrase = selectedKey.isPassphraseProtected
+        try await changeKeyPassphrase(
+            selectedKey,
+            oldPassphrase: oldPassphrase,
+            newPassphrase: newPassphrase
+        )
+    }
+
+    /// Acts on the CAPTURED key (owner round 8 F1) — see `deleteKey`.
+    func changeKeyPassphrase(
+        _ key: SSHKeyItem,
+        oldPassphrase: String,
+        newPassphrase: String
+    ) async throws {
+        let isChangingExistingPassphrase = key.isPassphraseProtected
         let actionVerb = isChangingExistingPassphrase ? "change" : "add"
         let successVerb = isChangingExistingPassphrase ? "Changed" : "Added"
         let runner = WorkspaceMutationRunner(model: self)
@@ -175,7 +201,7 @@ extension AppModel {
         try await runner.runKeyMutation { directoryPath in
             do {
                 try await keyStorage.changePassphrase(
-                    for: selectedKey,
+                    for: key,
                     oldPassphrase: oldPassphrase,
                     newPassphrase: newPassphrase
                 )
@@ -183,7 +209,7 @@ extension AppModel {
                     return
                 }
             } catch {
-                showNotification("Unable to \(actionVerb) passphrase for \(selectedKey.name)", kind: .danger)
+                showNotification("Unable to \(actionVerb) passphrase for \(key.name)", kind: .danger)
                 throw error
             }
 
@@ -193,8 +219,8 @@ extension AppModel {
                     return
                 }
 
-                runner.restoreSelectedKey(selectedKey.id)
-                showNotification("\(successVerb) passphrase for \(selectedKey.name)", kind: .success)
+                runner.restoreSelectedKey(key.id)
+                showNotification("\(successVerb) passphrase for \(key.name)", kind: .success)
             } catch {
                 keyErrorMessage = "\(successVerb) passphrase, but could not refresh SSH keys: \(error.localizedDescription)"
                 throw error
@@ -207,15 +233,20 @@ extension AppModel {
             return
         }
 
+        try await renameKey(selectedKey, to: newName)
+    }
+
+    /// Acts on the CAPTURED key (owner round 8 F1) — see `deleteKey`.
+    func renameKey(_ key: SSHKeyItem, to newName: String) async throws {
         let runner = WorkspaceMutationRunner(model: self)
 
         try await runner.runKeyMutation { directoryPath in
             let renameResult: SSHKeyRenameResult
 
             do {
-                renameResult = try await keyStorage.rename(selectedKey, to: newName)
+                renameResult = try await keyStorage.rename(key, to: newName)
             } catch {
-                keyErrorMessage = "Unable to rename \(selectedKey.name): \(error.localizedDescription)"
+                keyErrorMessage = "Unable to rename \(key.name): \(error.localizedDescription)"
                 throw error
             }
 
@@ -228,17 +259,17 @@ extension AppModel {
                 )
             } catch let renameConfigError {
                 do {
-                    try await rollbackRenamedKey(selectedKey, renameResult: renameResult)
+                    try await rollbackRenamedKey(key, renameResult: renameResult)
                 } catch let rollbackFailure {
                     let rollbackError = KeyRenameRecoveryError(
                         renameError: renameConfigError,
                         rollbackError: rollbackFailure
                     )
-                    keyErrorMessage = "Unable to rename \(selectedKey.name): \(rollbackError.localizedDescription)"
+                    keyErrorMessage = "Unable to rename \(key.name): \(rollbackError.localizedDescription)"
                     throw rollbackError
                 }
 
-                keyErrorMessage = "Unable to rename \(selectedKey.name): \(renameConfigError.localizedDescription)"
+                keyErrorMessage = "Unable to rename \(key.name): \(renameConfigError.localizedDescription)"
                 throw renameConfigError
             }
 
@@ -255,16 +286,21 @@ extension AppModel {
             return
         }
 
+        try await duplicateKey(selectedKey, to: newName)
+    }
+
+    /// Acts on the CAPTURED key (owner round 8 F1) — see `deleteKey`.
+    func duplicateKey(_ key: SSHKeyItem, to newName: String) async throws {
         try await WorkspaceMutationRunner(model: self).runKeyMutation(requiresWriteAccess: false) { directoryPath in
             do {
-                let duplicatedKeyID = try await keyStorage.duplicate(selectedKey, to: newName)
+                let duplicatedKeyID = try await keyStorage.duplicate(key, to: newName)
                 try await reloadKeyInventoryPreservingSelection(
                     duplicatedKeyID,
                     directoryPath: directoryPath,
                     failurePrefix: "Duplicated key, but could not refresh SSH keys"
                 )
             } catch {
-                keyErrorMessage = "Unable to duplicate \(selectedKey.name): \(error.localizedDescription)"
+                keyErrorMessage = "Unable to duplicate \(key.name): \(error.localizedDescription)"
                 throw error
             }
         }
@@ -289,7 +325,7 @@ extension AppModel {
                     return
                 }
 
-                runner.restoreSelectedKey(generatedKeyID, listKind: .completePairs)
+                runner.restoreSelectedKey(generatedKeyID)
                 showNotification("Generated \(request.fileName)", kind: .success)
             } catch {
                 keyErrorMessage = error.localizedDescription

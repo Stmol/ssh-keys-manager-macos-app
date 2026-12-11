@@ -149,6 +149,11 @@ private struct KeysMenuCommands: Commands {
                 model.activeKeySheet = .generateKey
             }
             .keyboardShortcut("n", modifiers: .command)
+            // Sheets do not block the menu bar on macOS: while any sheet is
+            // presented, the sheet-OPENING commands are inert (owner round 8
+            // F1 ghost-sheet hole) — gating disabled rather than no-op so
+            // the state stays visible in the menu.
+            .disabled(model.hasActiveSheet)
 
             Divider()
 
@@ -169,25 +174,37 @@ private struct KeysMenuCommands: Commands {
 
             Divider()
 
+            // Sheet-presenting commands CAPTURE the selected key at action
+            // time (owner round 8 F1): the sheet's case carries its target,
+            // so a later filter change cannot retarget the sheet's
+            // operation onto a different key.
             Button("Rename…") {
-                model.activeKeyDetailSheet = .rename
+                if let key = model.selectedKey {
+                    model.activeKeyDetailSheet = .rename(key)
+                }
             }
-            .disabled(!model.hasSelectedKey || model.isReadOnlyModeEnabled)
+            .disabled(!model.hasSelectedKey || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
             Button("Edit Comment…") {
-                model.activeKeyDetailSheet = .editComment
+                if let key = model.selectedKey {
+                    model.activeKeyDetailSheet = .editComment(key)
+                }
             }
-            .disabled(!model.canEditSelectedKeyComment || model.isReadOnlyModeEnabled)
+            .disabled(!model.canEditSelectedKeyComment || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
             Button("Change Passphrase…") {
-                model.activeKeyDetailSheet = model.selectedKeyDetailSheetForPassphrase
+                if let key = model.selectedKey {
+                    model.activeKeyDetailSheet = model.keyDetailSheetForPassphrase(for: key)
+                }
             }
-            .disabled(!model.canChangeSelectedKeyPassphrase || model.isReadOnlyModeEnabled)
+            .disabled(!model.canChangeSelectedKeyPassphrase || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
             Button("Duplicate…") {
-                model.activeKeyDetailSheet = .duplicate
+                if let key = model.selectedKey {
+                    model.activeKeyDetailSheet = .duplicate(key)
+                }
             }
-            .disabled(!model.hasSelectedKey)
+            .disabled(!model.hasSelectedKey || model.hasActiveSheet)
 
             Button("Reveal Key in Finder") {
                 model.revealSelectedKeyInFinder()
@@ -195,9 +212,11 @@ private struct KeysMenuCommands: Commands {
             .disabled(!model.hasSelectedKey)
 
             Button("Delete…", role: .destructive) {
-                model.activeKeyDetailSheet = .delete
+                if let key = model.selectedKey {
+                    model.activeKeyDetailSheet = .delete(key)
+                }
             }
-            .disabled(!model.hasSelectedKey || model.isReadOnlyModeEnabled)
+            .disabled(!model.hasSelectedKey || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
             Divider()
 
@@ -276,21 +295,24 @@ private struct ConfigMenuCommands: Commands {
                 model.activeConfigSheet = .add
             }
             .keyboardShortcut("n", modifiers: .command)
-            .disabled(model.isReadOnlyModeEnabled)
+            // Identical states with every other Add Host entry point
+            // (owner round 8 F3): the toolbar Add button gates on the
+            // missing config file too, so the menu item does as well.
+            .disabled(model.isConfigFileMissing || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
             Button("Edit Host…") {
                 if let entry = model.selectedConfigEntry {
                     model.activeConfigSheet = .edit(entry)
                 }
             }
-            .disabled(!model.hasSelectedConfigEntry || model.isReadOnlyModeEnabled)
+            .disabled(!model.hasSelectedConfigEntry || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
             Button("Delete Host…", role: .destructive) {
                 if let entry = model.selectedConfigEntry {
                     model.activeConfigSheet = .delete(entry)
                 }
             }
-            .disabled(!model.hasSelectedConfigEntry || model.isReadOnlyModeEnabled)
+            .disabled(!model.hasSelectedConfigEntry || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
             Divider()
 

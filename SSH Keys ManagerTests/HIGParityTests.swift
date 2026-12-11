@@ -18,7 +18,6 @@ final class HIGParityTests: XCTestCase {
         XCTAssertFalse(model.canCopySelectedPrivateKey)
         XCTAssertFalse(model.canEditSelectedKeyComment)
         XCTAssertFalse(model.canChangeSelectedKeyPassphrase)
-        XCTAssertNil(model.selectedKeyDetailSheetForPassphrase)
         XCTAssertFalse(model.hasSelectedConfigEntry)
     }
 
@@ -55,11 +54,19 @@ final class HIGParityTests: XCTestCase {
 
         let protectedModel = AppModel(keys: [protectedKey])
         protectedModel.selectedKeyID = protectedKey.id
-        XCTAssertEqual(protectedModel.selectedKeyDetailSheetForPassphrase, .changePassphrase)
+        guard case .changePassphrase(let captured) = protectedModel.keyDetailSheetForPassphrase(for: protectedKey) else {
+            XCTFail("Expected the changePassphrase sheet for a protected key")
+            return
+        }
+        XCTAssertEqual(captured.id, protectedKey.id)
 
         let unprotectedModel = AppModel(keys: [unprotectedKey])
         unprotectedModel.selectedKeyID = unprotectedKey.id
-        XCTAssertEqual(unprotectedModel.selectedKeyDetailSheetForPassphrase, .addPassphrase)
+        guard case .addPassphrase(let capturedUnprotected) = unprotectedModel.keyDetailSheetForPassphrase(for: unprotectedKey) else {
+            XCTFail("Expected the addPassphrase sheet for an unprotected key")
+            return
+        }
+        XCTAssertEqual(capturedUnprotected.id, unprotectedKey.id)
     }
 
     @MainActor
@@ -103,6 +110,7 @@ final class HIGParityTests: XCTestCase {
 
     func testConfigSidebarEmptyStateInvitesAddHostWhenConfigIsEmpty() {
         let enabledContent = SSHConfigSidebarEmptyState.content(
+            isConfigFileMissing: false,
             totalHostCount: 0,
             canAddHost: true,
             onAddHost: {}
@@ -115,6 +123,7 @@ final class HIGParityTests: XCTestCase {
         // Adding a host writes to the existing config file: in read-only
         // mode the call to action stays visible but disabled.
         let readOnlyContent = SSHConfigSidebarEmptyState.content(
+            isConfigFileMissing: false,
             totalHostCount: 0,
             canAddHost: false,
             onAddHost: {}
@@ -126,6 +135,7 @@ final class HIGParityTests: XCTestCase {
 
     func testConfigSidebarEmptyStateShowsFilterHintWhenHostsExist() {
         let content = SSHConfigSidebarEmptyState.content(
+            isConfigFileMissing: false,
             totalHostCount: 2,
             canAddHost: true,
             onAddHost: {}
@@ -133,6 +143,22 @@ final class HIGParityTests: XCTestCase {
 
         XCTAssertEqual(content.title, "No Matching Hosts")
         XCTAssertNil(content.primaryAction)
+    }
+
+    /// The file-missing state is its own state (PR #17 review round 8 F3):
+    /// the sidebar points at the detail pane's Create Config action instead
+    /// of inviting an Add Host write that cannot succeed without the file.
+    func testConfigSidebarEmptyStatePointsAtCreateConfigWhenFileIsMissing() {
+        let content = SSHConfigSidebarEmptyState.content(
+            isConfigFileMissing: true,
+            totalHostCount: 0,
+            canAddHost: false,
+            onAddHost: {}
+        )
+
+        XCTAssertEqual(content.title, "Config File Missing")
+        XCTAssertNil(content.primaryAction)
+        XCTAssertTrue(content.message.contains("Create Config"))
     }
 
     // MARK: R2 (PR #17 review) — the All list filter
@@ -222,6 +248,92 @@ final class HIGParityTests: XCTestCase {
         ))
     }
 
+    // MARK: Round 8 F1 — a key-detail sheet acts on its CAPTURED key
+
+    /// The sheet's case carries its target (the config-side pattern), so a
+    /// mid-sheet filter change — which moves the LIVE selection — cannot
+    /// retarget the sheet's operation onto a different key or swallow it
+    /// (the captured key hidden by the new filter would make the
+    /// selection-based op no-op). This drives the sheet action's exact
+    /// call: the captured-key operation, independent of the selection.
+    @MainActor
+    func testKeyDetailSheetDeleteActsOnCapturedKeyAfterFilterChange() async throws {
+        let pair = makeKeyItem(name: "id_ed25519", kind: .completePair)
+        let otherFile = makeKeyItem(name: "authorized_keys", kind: .publicKey)
+        let storage = RecordingDeleteKeySSHKeyStorage(
+            inventory: SSHKeyInventory(completePairs: [pair], otherKeys: [otherFile])
+        )
+        let model = makeIsolatedModel(keyStorage: storage, keys: [pair])
+        model.otherKeys = [otherFile]
+        model.selectedKeyList = .all
+        model.selectedKeyID = pair.id
+
+        // The Delete sheet is presented for the PAIR: the case captures it.
+        model.activeKeyDetailSheet = .delete(pair)
+
+        // The menu-bar filter toggle moves the LIVE selection to the other
+        // file — and hides the captured pair — while the sheet stays open
+        // (sheets do not block the menu).
+        model.selectedKeyList = .otherKeys
+        XCTAssertEqual(model.selectedKeyID, otherFile.id)
+        XCTAssertEqual(model.activeKeyDetailSheet?.key.id, pair.id)
+
+        // The sheet's action runs the CAPTURED-key operation (the
+        // AppShellView action-closure pattern): the selection state above
+        // must not change which key is deleted.
+        guard let capturedKey = model.activeKeyDetailSheet?.key else {
+            XCTFail("The sheet must carry its captured key")
+            return
+        }
+        try await model.deleteKey(capturedKey)
+
+        let deletedIDs = await storage.deletedKeyIDs
+        XCTAssertEqual(deletedIDs, [pair.id])
+        XCTAssertEqual(model.notification?.message, "Deleted id_ed25519")
+        // deletedIDs == [pair.id] already proves the other file survived:
+        // the pre-fix live-selection resolution would have deleted it (or,
+        // with the pair hidden by the filter, deleted nothing at all).
+    }
+
+    // MARK: Round 8 F2 — restoring the selection preserves the user's filter
+
+    @MainActor
+    func testRestoreSelectionKeepsAllFilterWhenTargetIsVisible() {
+        let pair = makeKeyItem(name: "id_ed25519", kind: .completePair)
+        let otherFile = makeKeyItem(name: "authorized_keys", kind: .publicKey)
+        let model = AppModel(keys: [pair])
+        model.otherKeys = [otherFile]
+        model.selectedKeyList = .all
+
+        // A freshly generated key lands under the user's current All
+        // filter: the filter must NOT silently move.
+        WorkspaceMutationRunner(model: model).restoreSelectedKey(pair.id)
+
+        XCTAssertEqual(model.selectedKeyList, .all)
+        XCTAssertEqual(model.selectedKeyID, pair.id)
+    }
+
+    @MainActor
+    func testRestoreSelectionMovesToAllNeverCompletePairsWhenTargetIsHidden() {
+        let pair = makeKeyItem(name: "id_ed25519", kind: .completePair)
+        let otherFile = makeKeyItem(name: "authorized_keys", kind: .publicKey)
+        let generatedPair = makeKeyItem(name: "id_generated", kind: .completePair)
+        let model = AppModel(keys: [pair])
+        model.otherKeys = [otherFile]
+        model.selectedKeyList = .otherKeys
+        // The inventory now contains the generated pair (the reload ran
+        // before the restore), but the current filter hides it.
+        model.keys = [pair, generatedPair]
+
+        WorkspaceMutationRunner(model: model).restoreSelectedKey(generatedPair.id)
+
+        // The filter moves to All — the owner's default — and selects the
+        // generated key; never back to Complete Pairs (the pre-fix
+        // silent flip, PR #17 review round 8 F2).
+        XCTAssertEqual(model.selectedKeyList, .all)
+        XCTAssertEqual(model.selectedKeyID, generatedPair.id)
+    }
+
     // MARK: Fixtures
 
     private func makeKeyItem(
@@ -259,4 +371,94 @@ final class HIGParityTests: XCTestCase {
             isPassphraseProtected: isPassphraseProtected
         )
     }
+
+    /// A model with an isolated preferences suite (no shared-defaults
+    /// bleed into the owner's domain) and injectable key storage.
+    @MainActor
+    private func makeIsolatedModel(
+        keyStorage: SSHKeyStorageManaging,
+        keys: [SSHKeyItem]
+    ) -> AppModel {
+        let suiteName = "HIGParityTests-\(UUID().uuidString)"
+        let userDefaults = UserDefaults(suiteName: suiteName)!
+        let preferences = AppPreferences(userDefaults: userDefaults)
+        preferences.setSSHDirectoryPath("/tmp/hig-parity-workspace")
+
+        return AppModel(
+            keys: keys,
+            dependencies: AppModelDependencies(
+                keyStorage: keyStorage,
+                configStorage: SSHConfigStorage(),
+                keyActions: SSHKeyFileActions(),
+                preferences: preferences,
+                workspaceValidator: SSHWorkspaceValidator(fileManager: FileManager.default)
+            )
+        )
+    }
+}
+
+/// Key storage that records every deletion and reports the inventory
+/// minus the deleted keys on reload (the round 8 F1 captured-key test).
+private actor RecordingDeleteKeySSHKeyStorage: SSHKeyStorageManaging {
+    private(set) var deletedKeyIDs: [SSHKeyItem.ID] = []
+    private let inventory: SSHKeyInventory
+
+    init(inventory: SSHKeyInventory) {
+        self.inventory = inventory
+    }
+
+    func loadKeys(from directoryPath: String) async throws -> SSHKeyInventory {
+        SSHKeyInventory(
+            completePairs: inventory.completePairs.filter { !deletedKeyIDs.contains($0.id) },
+            otherKeys: inventory.otherKeys.filter { !deletedKeyIDs.contains($0.id) }
+        )
+    }
+
+    func delete(_ key: SSHKeyItem) async throws {
+        deletedKeyIDs.append(key.id)
+    }
+
+    func publicKeyContents(for key: SSHKeyItem) async throws -> String {
+        throw TestError.unsupportedOperation
+    }
+
+    func privateKeyContents(for key: SSHKeyItem) async throws -> String {
+        throw TestError.unsupportedOperation
+    }
+
+    func updateComment(for key: SSHKeyItem, comment: String) async throws {
+        throw TestError.unsupportedOperation
+    }
+
+    func changePassphrase(for key: SSHKeyItem, oldPassphrase: String, newPassphrase: String) async throws {
+        throw TestError.unsupportedOperation
+    }
+
+    func rename(_ key: SSHKeyItem, to newName: String) async throws -> SSHKeyRenameResult {
+        throw TestError.unsupportedOperation
+    }
+
+    func duplicate(_ key: SSHKeyItem, to newName: String) async throws -> SSHKeyItem.ID {
+        throw TestError.unsupportedOperation
+    }
+
+    func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) async throws -> SSHKeyItem.ID {
+        throw TestError.unsupportedOperation
+    }
+
+    func availableKeyName(for baseName: String, in directoryPath: String) async throws -> String {
+        baseName
+    }
+
+    func existingKeyFileNames(in directoryPath: String) async throws -> Set<String> {
+        []
+    }
+
+    func subfolderNames(in directoryPath: String) async throws -> [String] {
+        []
+    }
+}
+
+private enum TestError: Error {
+    case unsupportedOperation
 }
