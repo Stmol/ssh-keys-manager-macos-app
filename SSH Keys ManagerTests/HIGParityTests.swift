@@ -176,6 +176,52 @@ final class HIGParityTests: XCTestCase {
         XCTAssertEqual(Set(model.displayedKeys.map(\.name)), ["id_ed25519"])
     }
 
+    // MARK: D2 (PR #17 review round 3) — the cross-tab width-sync decision
+
+    /// `needsSync` is the pure decision shared by the pre-layout attach
+    /// heal and the settled sync pass, so the never-fight-a-drag and
+    /// tolerance semantics are frozen here (the AppKit timing around them
+    /// is live-verified in the PR instead).
+    func testNeedsSyncFalseWhenWidthsMatch() {
+        XCTAssertFalse(SidebarCollapseGuard.needsSync(
+            currentWidth: 320, sharedWidth: 320, isLeftMouseButtonDown: false
+        ))
+    }
+
+    func testNeedsSyncTrueWhenWidthsDifferBeyondTolerance() {
+        XCTAssertTrue(SidebarCollapseGuard.needsSync(
+            currentWidth: 200, sharedWidth: 320, isLeftMouseButtonDown: false
+        ))
+        // A re-attaching tree can still report a zero pre-layout frame.
+        XCTAssertTrue(SidebarCollapseGuard.needsSync(
+            currentWidth: 0, sharedWidth: 320, isLeftMouseButtonDown: false
+        ))
+    }
+
+    func testNeedsSyncFalseWithinTolerance() {
+        XCTAssertFalse(SidebarCollapseGuard.needsSync(
+            currentWidth: 320.3, sharedWidth: 320, isLeftMouseButtonDown: false
+        ))
+        XCTAssertTrue(SidebarCollapseGuard.needsSync(
+            currentWidth: 320.6, sharedWidth: 320, isLeftMouseButtonDown: false
+        ))
+        // The tolerance is a parameter: a coarser tolerance swallows the
+        // same difference.
+        XCTAssertFalse(SidebarCollapseGuard.needsSync(
+            currentWidth: 200, sharedWidth: 320, tolerance: 200, isLeftMouseButtonDown: false
+        ))
+    }
+
+    func testNeedsSyncNeverFightsALiveDrag() {
+        // A held (left) mouse button means a divider drag is in flight:
+        // the other split's width is the shared width already (the drag
+        // feeds the model live), so there is nothing to write — and the
+        // guard must not fight the drag on the dragged split either.
+        XCTAssertFalse(SidebarCollapseGuard.needsSync(
+            currentWidth: 200, sharedWidth: 320, isLeftMouseButtonDown: true
+        ))
+    }
+
     // MARK: Fixtures
 
     private func makeKeyItem(

@@ -49,9 +49,17 @@ final class DividerCursorView: NSView {
 
         // The split tree (re)attached to a window: force-register the
         // native divider's cursor rect now, instead of waiting for the
-        // next click or key-window change.
+        // next click or key-window change. This is also the pre-layout
+        // cross-tab width sync moment (PR #17 review round 3): the attach
+        // happens before the tree's first layout in the window, so the
+        // shared width written here is the one that first renders — the
+        // stale per-tab width never gets a frame.
         guard window != nil, let splitView = superview else {
             return
+        }
+
+        if let splitView = splitView as? NSSplitView {
+            SidebarCollapseGuard.treeDidAttach(splitView)
         }
 
         for subview in splitView.subviews {
@@ -290,6 +298,51 @@ final class SidebarCollapseGuard {
         observedWidths = seenWidths
     }
 
+    /// Pure width-sync decision, shared by the pre-layout attach heal and
+    /// the settled sync pass so the semantics are frozen in unit tests: a
+    /// tree needs the shared width written when its width measurably
+    /// differs and no (left) mouse button is held — a live divider drag
+    /// is never fought.
+    static func needsSync(
+        currentWidth: CGFloat,
+        sharedWidth: CGFloat,
+        tolerance: CGFloat = 0.5,
+        isLeftMouseButtonDown: Bool
+    ) -> Bool {
+        !isLeftMouseButtonDown && abs(currentWidth - sharedWidth) > tolerance
+    }
+
+    /// Pre-layout cross-tab sync (owner decision, PR #17 review round 3).
+    /// The round-2 sync was a post-settle heal: the re-attaching tab's
+    /// tree first laid out at its own stale NSSplitViewItem thickness,
+    /// rendered that width, and only then snapped to the shared width —
+    /// the owner saw the jump. `viewDidMoveToWindow` (via the divider
+    /// overlay, which rides inside the tree) fires while the tree is
+    /// re-attaching, BEFORE its first layout in the window, so writing
+    /// the shared width here means the stale width never renders. The
+    /// settled-pass sync stays as the backup for paths that slip past
+    /// this moment (e.g. a tab switch made while the mouse is still
+    /// down). Same OSS-established shape as the settled sync: one
+    /// coordinator owns both splits and writes the width of the split
+    /// that is NOT being interacted with.
+    static func treeDidAttach(_ splitView: NSSplitView) {
+        guard splitView.window != nil,
+              let sharedWidth = sharedSidebarWidthProvider?() else {
+            return
+        }
+
+        let currentWidth = splitView.arrangedSubviews.first?.frame.width ?? 0
+        guard needsSync(
+            currentWidth: currentWidth,
+            sharedWidth: sharedWidth,
+            isLeftMouseButtonDown: NSEvent.pressedMouseButtons & 1 != 0
+        ) else {
+            return
+        }
+
+        splitView.setPosition(sharedWidth, ofDividerAt: 0)
+    }
+
     /// Cross-tab width synchronization (owner decision, PR #17 remark 5):
     /// both areas' sidebar columns are ONE column of the shared model
     /// width. Each tab hosts its own bridged `NSSplitView`, and the inactive
@@ -304,8 +357,11 @@ final class SidebarCollapseGuard {
     ///   pre-constraint pin still lands at the ideal width.
     private static func syncToSharedWidth(_ splitView: NSSplitView, currentWidth: CGFloat) {
         guard let sharedWidth = sharedSidebarWidthProvider?(),
-              abs(currentWidth - sharedWidth) > 0.5,
-              NSEvent.pressedMouseButtons & 1 == 0 else {
+              needsSync(
+                currentWidth: currentWidth,
+                sharedWidth: sharedWidth,
+                isLeftMouseButtonDown: NSEvent.pressedMouseButtons & 1 != 0
+              ) else {
             return
         }
 
