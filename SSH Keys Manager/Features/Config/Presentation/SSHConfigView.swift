@@ -14,14 +14,11 @@ struct SSHConfigView: View {
         AppModel.isSidebarToolbarWide(model.sidebarWidth)
     }
 
-    /// Enforced full visibility (owner decision round 6): the binding ignores
-    /// every write, so even a programmatic collapse request cannot change it.
-    private var enforcedVisibility: Binding<NavigationSplitViewVisibility> {
-        Binding(get: { .all }, set: { _ in })
-    }
-
     var body: some View {
-        NavigationSplitView(columnVisibility: enforcedVisibility) {
+        // Enforced full visibility (owner decision round 6): the constant
+        // binding ignores every write, so even a programmatic collapse
+        // request cannot change it.
+        NavigationSplitView(columnVisibility: .constant(.all)) {
             SSHConfigSidebar(
                 entries: model.displayedConfigEntries,
                 sshDirectoryPath: model.sshDirectoryPath,
@@ -49,23 +46,7 @@ struct SSHConfigView: View {
             // round 6): no collapse path exists. The default sidebar toggle
             // is removed; the divider only resizes within [min, max].
             .toolbar(removing: .sidebarToggle)
-            .background(
-                GeometryReader { geo in
-                    // A background reader, not onGeometryChange on the
-                    // sidebar content: the latter stops divider dragging
-                    // (measured on this bridge). No initial onAppear write:
-                    // when this tab's split tree re-attaches it lays out at
-                    // its stale width first, and writing that into the
-                    // shared model would erase the other tab's width
-                    // (PR #17 remark 5). The SidebarCollapseGuard syncs the
-                    // tree to the shared width instead; every later width
-                    // change (drag or heal) flows through onChange.
-                    Color.clear
-                        .onChange(of: geo.size.width) { _, newValue in
-                            model.sidebarWidth = newValue
-                        }
-                }
-            )
+            .modifier(SidebarWidthReporter(width: $model.sidebarWidth))
             .toolbar {
                 // Wide: [refresh][sort][reachability][primary]. Narrow:
                 // [...][primary] (owner decision, round 7: the primary is
@@ -75,12 +56,13 @@ struct SSHConfigView: View {
                 // the item viewer hierarchy.
                 ToolbarItem(placement: .primaryAction) {
                     if showsSeparateActions {
-                        Button("Refresh Config", systemImage: "arrow.clockwise") {
+                        ToolbarRefreshButton(
+                            title: "Refresh Config",
+                            help: "Refresh SSH config from disk",
+                            isDisabled: model.isLoadingConfig
+                        ) {
                             model.loadConfig()
                         }
-                        .font(.body.weight(.medium))
-                        .disabled(model.isLoadingConfig)
-                        .help("Refresh SSH config from disk")
                     }
                 }
 
@@ -115,7 +97,7 @@ struct SSHConfigView: View {
 
                 ToolbarItem(placement: .primaryAction) {
                     if !showsSeparateActions {
-                        Menu {
+                        ToolbarOverflowMenu(help: "Refresh, sort, and check SSH host reachability") {
                             Button("Refresh Config", systemImage: "arrow.clockwise") {
                                 model.loadConfig()
                             }
@@ -135,13 +117,7 @@ struct SSHConfigView: View {
                                 model.checkConfigHostReachability()
                             }
                             .disabled(model.isCheckingConfigHosts)
-                        } label: {
-                            Label("More Actions", systemImage: "ellipsis")
-                                .labelStyle(.iconOnly)
                         }
-                        .menuIndicator(.hidden)
-                        .font(.body.weight(.medium))
-                        .help("Refresh, sort, and check SSH host reachability")
                     }
                 }
 
