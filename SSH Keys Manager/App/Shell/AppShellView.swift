@@ -19,6 +19,13 @@ struct AppShellView: View {
             if model.isReadOnlyModeEnabled {
                 ToolbarItem(placement: .primaryAction) {
                     ReadOnlyModeStatusBadge()
+                        // The shell-level trailing slot ends ~4pt from the
+                        // window edge; every content pane in the app keeps a
+                        // 20pt margin from the window edge (the detail card's
+                        // `.padding(20)` line), so the badge pads the
+                        // remaining distance to sit on that same line
+                        // (owner decision, PR #17 review round 5).
+                        .padding(.trailing, 16)
                 }
                 // The system frames every toolbar item with the shared
                 // Liquid Glass capsule (the same pill as the tab bar). The
