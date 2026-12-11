@@ -101,7 +101,29 @@ struct ExternalToolValidator: Sendable {
         self.fileManager = fileManager
     }
 
-    nonisolated func status(for tool: ExternalTool, path: String) -> ExternalToolStatus {
+    /// Full tool status including the functional subprocess probe (two
+    /// ssh-keygen invocations with 5s timeouts each). Async so callers
+    /// never hold the main thread — app init uses `quickStatus` and
+    /// refines through this asynchronously.
+    nonisolated func status(for tool: ExternalTool, path: String) async -> ExternalToolStatus {
+        let quick = quickStatus(for: tool, path: path)
+        guard quick.isAvailable else {
+            return quick
+        }
+
+        guard await probeSSHKeygenBinary(at: quick.path) else {
+            return .invalidBinary(quick.path)
+        }
+
+        return quick
+    }
+
+    /// Cheap status without the subprocess probe: path normalization,
+    /// existence, and executability only. An existing executable
+    /// optimistically reports `.available` until the probed `status`
+    /// corrects it (an existing executable that is not real ssh-keygen
+    /// reads as Found until the async probe downgrades it).
+    nonisolated func quickStatus(for tool: ExternalTool, path: String) -> ExternalToolStatus {
         let normalizedPath = ExternalToolPath.normalizeExecutablePath(path, defaultPath: tool.defaultPath)
         var isDirectory: ObjCBool = false
 
@@ -113,18 +135,14 @@ struct ExternalToolValidator: Sendable {
             return .notExecutable(normalizedPath)
         }
 
-        guard probeSSHKeygenBinary(at: normalizedPath) else {
-            return .invalidBinary(normalizedPath)
-        }
-
         return .available(normalizedPath)
     }
 
-    nonisolated private func probeSSHKeygenBinary(at path: String) -> Bool {
+    nonisolated private func probeSSHKeygenBinary(at path: String) async -> Bool {
         let executableURL = URL(fileURLWithPath: path)
 
         do {
-            let helpResult = try ExternalToolProbeRunner.run(
+            let helpResult = try await ProcessRunner.run(
                 executableURL: executableURL,
                 arguments: ["-?"],
                 timeout: 5
@@ -135,7 +153,7 @@ struct ExternalToolValidator: Sendable {
             }
 
             // macOS ssh-keygen does not support the OpenSSH `-Q protocol -t ssh` probe shape.
-            let functionalResult = try ExternalToolProbeRunner.run(
+            let functionalResult = try await ProcessRunner.run(
                 executableURL: executableURL,
                 arguments: ["-l", "-f", "/dev/null"],
                 timeout: 5
@@ -163,7 +181,7 @@ struct ExternalToolValidator: Sendable {
             && matchedOptionFlagCount >= 3
     }
 
-    nonisolated private func isValidSSHKeygenPublicKeyFailure(_ result: ExternalToolProbeRunner.Result) -> Bool {
+    nonisolated private func isValidSSHKeygenPublicKeyFailure(_ result: ProcessRunner.Result) -> Bool {
         let output = result.combinedOutput
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
@@ -174,72 +192,9 @@ struct ExternalToolValidator: Sendable {
     }
 }
 
-private extension ExternalToolProbeRunner.Result {
+private extension ProcessRunner.Result {
     nonisolated var combinedOutput: String {
         [standardOutput, standardError]
                 .joined(separator: "\n")
-    }
-}
-
-private enum ExternalToolProbeRunner {
-    struct Result {
-        let terminationStatus: Int32
-        let standardOutput: String
-        let standardError: String
-    }
-
-    nonisolated static func run(
-        executableURL: URL,
-        arguments: [String],
-        timeout: TimeInterval
-    ) throws -> Result {
-        let process = Process()
-        let outputPipe = Pipe()
-        let errorPipe = Pipe()
-        let terminationSemaphore = DispatchSemaphore(value: 0)
-
-        process.executableURL = executableURL
-        process.arguments = arguments
-        process.standardOutput = outputPipe
-        process.standardError = errorPipe
-        process.terminationHandler = { _ in
-            terminationSemaphore.signal()
-        }
-
-        defer {
-            process.terminationHandler = nil
-            try? outputPipe.fileHandleForReading.close()
-            try? errorPipe.fileHandleForReading.close()
-        }
-
-        try process.run()
-
-        if terminationSemaphore.wait(timeout: .now() + timeout) == .timedOut {
-            process.terminate()
-            throw ExternalToolProbeError.timedOut(executableURL.path)
-        }
-
-        return Result(
-            terminationStatus: process.terminationStatus,
-            standardOutput: String(
-                data: outputPipe.fileHandleForReading.readDataToEndOfFile(),
-                encoding: .utf8
-            ) ?? "",
-            standardError: String(
-                data: errorPipe.fileHandleForReading.readDataToEndOfFile(),
-                encoding: .utf8
-            ) ?? ""
-        )
-    }
-}
-
-private enum ExternalToolProbeError: LocalizedError {
-    case timedOut(String)
-
-    var errorDescription: String? {
-        switch self {
-        case .timedOut(let path):
-            return "Timed out while probing \(path)"
-        }
     }
 }

@@ -198,7 +198,10 @@ final class AppModel {
         self.isReadOnlyModeEnabled = resolvedDependencies.preferences.isReadOnlyModeEnabled
         self.isMinimizeToMenuBarEnabled = resolvedDependencies.preferences.isMinimizeToMenuBarEnabled
         self.showsMenuBarItem = resolvedDependencies.preferences.showsMenuBarItem
-        self.sshKeygenStatus = resolvedDependencies.externalToolValidator.status(
+        // Quick status (path/existence/executability only) keeps init
+        // synchronous; the functional subprocess probe runs off the main
+        // thread and refines the status asynchronously.
+        self.sshKeygenStatus = resolvedDependencies.externalToolValidator.quickStatus(
             for: .sshKeygen,
             path: resolvedDependencies.preferences.sshKeygenPath
         )
@@ -207,6 +210,7 @@ final class AppModel {
         // DidSet hooks do not fire during init — seed the derived caches once.
         recomputeDisplayedKeys()
         recomputeSSHDirectoryRevealability()
+        refreshSSHKeygenStatus()
     }
 
     /// Recomputes `displayedKeys` from its inputs. Called by the didSets of
