@@ -277,7 +277,7 @@ private struct PartialSSHConfigHostBlockSnapshot {
         }
 
         let fingerprint = SHA256.hash(data: Data(rawText.utf8))
-            .map { String(format: "%02x", $0) }
+            .map { Self.paddedHex($0) }
             .joined()
         let entry = SSHConfigEntry(
             id: "\(configPath):\(lineNumber):\(host)",
@@ -287,6 +287,13 @@ private struct PartialSSHConfigHostBlockSnapshot {
             sourceFingerprint: fingerprint
         )
         return SSHConfigHostBlockSnapshot(entry: entry, rawText: rawText)
+    }
+
+    /// Two-digit lowercase hex per byte, matching the previous
+    /// `String(format: "%02x")` encoding of the source fingerprint.
+    private nonisolated static func paddedHex(_ byte: UInt8) -> String {
+        let hex = String(byte, radix: 16)
+        return hex.count == 1 ? "0" + hex : hex
     }
 }
 

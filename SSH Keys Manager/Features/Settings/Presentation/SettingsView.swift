@@ -58,7 +58,8 @@ enum MainWindowMetrics {
     static let frameAutosaveName = "MainWindow"
 }
 
-enum SettingsWindowMetrics {    static let minWidth: CGFloat = 480
+enum SettingsWindowMetrics {
+    static let minWidth: CGFloat = 480
     static let maxWidth: CGFloat = 720
     static let minHeight: CGFloat = 320
     /// Portion of the form content height used for a fresh window's height.
@@ -112,6 +113,9 @@ private struct SettingsToggleRow: View {
 }
 
 private struct SettingsFooterAttribution: View {
+    /// Compile-time-known URL; a single auditable unwrap instead of one in body.
+    private static let authorURL = URL(string: "https://github.com/Stmol")!
+
     @State private var heartScale: CGFloat = 1
     @State private var isLinkHovered = false
 
@@ -128,7 +132,7 @@ private struct SettingsFooterAttribution: View {
 
             Text(" by ")
 
-            Link("Stmol", destination: URL(string: "https://github.com/Stmol")!)
+            Link("Stmol", destination: Self.authorURL)
                 .underline()
                 .foregroundStyle(.tint)
                 .onHover { hovering in
@@ -163,9 +167,7 @@ private struct SettingsFooterAttribution: View {
 
         withAnimation(.easeInOut(duration: 0.18)) {
             heartScale = 1.18
-        }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+        } completion: {
             withAnimation(.easeInOut(duration: 0.2)) {
                 heartScale = 1
             }
@@ -214,11 +216,7 @@ private struct ClipboardSafetySection: View {
         } header: {
             Text("Clipboard Safety")
         } footer: {
-            Text(
-                "Private key copies are cleared from the clipboard after this delay, "
-                    + "unless you've already copied something else. If you quit the app before "
-                    + "the timer fires, the clipboard will not be cleared."
-            )
+            Text("Private key copies are cleared from the clipboard after this delay, unless you've already copied something else. If you quit the app before the timer fires, the clipboard will not be cleared.")
         }
     }
 
@@ -406,7 +404,7 @@ private struct SSHSubfolderSelectionSheet: View {
             return availableFolders
         }
 
-        return availableFolders.filter { $0.localizedCaseInsensitiveContains(query) }
+        return availableFolders.filter { $0.localizedStandardContains(query) }
     }
 
     private var selectionSummary: String {
@@ -465,9 +463,9 @@ private struct SSHSubfolderSelectionList: View {
             }
         }
         .frame(height: 280)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
         .overlay {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: 8)
                 .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
         }
     }
@@ -719,9 +717,9 @@ private struct ExternalToolWarning: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(Color.orange.opacity(0.10), in: .rect(cornerRadius: 8))
         .overlay {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: 8)
                 .strokeBorder(Color.orange.opacity(0.22), lineWidth: 1)
         }
     }

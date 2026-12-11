@@ -314,9 +314,9 @@ enum SSHConfigWriter {
     }
 
     nonisolated private static func normalizeLineEndings(in text: String, to lineEnding: String) -> String {
-        text.replacingOccurrences(of: "\r\n", with: "\n")
-            .replacingOccurrences(of: "\r", with: "\n")
-            .replacingOccurrences(of: "\n", with: lineEnding)
+        text.replacing("\r\n", with: "\n")
+            .replacing("\r", with: "\n")
+            .replacing("\n", with: lineEnding)
     }
 }
 

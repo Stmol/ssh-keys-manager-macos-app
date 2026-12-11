@@ -32,7 +32,7 @@ struct DeleteSSHKeyConfirmationView: View {
                             .padding(.vertical, 8)
                             .background(
                                 Color(nsColor: .controlBackgroundColor),
-                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                in: .rect(cornerRadius: 10)
                             )
                     }
                 }
@@ -168,21 +168,17 @@ struct GenerateSSHKeyView: View {
             // THEIR capsule.
             VStack(alignment: .leading, spacing: 12) {
                 // Hidden measurer: sizes the shared label column to the
-                // longest label across all capsules. GeometryReader
-                // re-reports on Dynamic Type changes, so the column
-                // re-measures instead of clipping.
+                // longest label across all capsules. Re-reports on Dynamic
+                // Type changes, so the column re-measures instead of
+                // clipping.
                 Text("Confirm passphrase")
                     .font(.body)
                     .hidden()
-                    .background(
-                        GeometryReader { geo in
-                            Color.clear
-                                .onAppear { labelColumnWidth = geo.size.width }
-                                .onChange(of: geo.size.width) { _, width in
-                                    labelColumnWidth = width
-                                }
-                        }
-                    )
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        proxy.size.width
+                    } action: { width in
+                        labelColumnWidth = width
+                    }
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 12) {

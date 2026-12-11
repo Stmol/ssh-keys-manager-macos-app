@@ -489,7 +489,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        for window in NSApp.windows where window.title == SettingsView.windowTitle {            // The window server resurrects this window BELOW SwiftUI's scene
+        for window in NSApp.windows where window.title == SettingsView.windowTitle {
+            // The window server resurrects this window BELOW SwiftUI's scene
             // bookkeeping, so the scene-native dismissWindow and NSWindow
             // .close() both no-op on it (measured live: both leave the
             // window listed on screen, close() even with the window

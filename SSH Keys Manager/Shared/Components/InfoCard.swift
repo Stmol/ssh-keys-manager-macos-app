@@ -22,31 +22,9 @@ struct InfoCard<Content: View>: View {
         .padding(padding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            SecondarySurfaceBackground(cornerRadius: 16)
-        }
-        .overlay {
             RoundedRectangle(cornerRadius: 16)
+                .fill(.quaternary)
                 .stroke(.quaternary, lineWidth: 1)
-        }
-    }
-}
-
-struct SecondarySurfaceBackground: View {
-    let cornerRadius: CGFloat?
-
-    init(cornerRadius: CGFloat? = nil) {
-        self.cornerRadius = cornerRadius
-    }
-
-    var body: some View {
-        Group {
-            if let cornerRadius {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(.quaternary)
-            } else {
-                Rectangle()
-                    .fill(.quaternary)
-            }
         }
     }
 }

@@ -109,7 +109,7 @@ struct SSHKeyStore: @unchecked Sendable {
         }
 
         let normalizedComment = comment
-            .replacingOccurrences(of: "\n", with: " ")
+            .replacing("\n", with: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let updatedLine: String
         if normalizedComment.isEmpty {
@@ -334,7 +334,7 @@ struct SSHKeyStore: @unchecked Sendable {
 
     nonisolated private func normalizedKeyComment(_ comment: String) -> String {
         comment
-            .replacingOccurrences(of: "\n", with: " ")
+            .replacing("\n", with: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 

@@ -69,10 +69,8 @@ struct SSHKeysView: View {
                 // the item viewer hierarchy.
                 ToolbarItem(placement: .primaryAction) {
                     if showsSeparateActions {
-                        Button {
+                        Button("Refresh Keys", systemImage: "arrow.clockwise") {
                             model.loadKeys()
-                        } label: {
-                            Label("Refresh Keys", systemImage: "arrow.clockwise")
                         }
                         .font(.body.weight(.medium))
                         .disabled(model.isLoadingKeys)
@@ -105,10 +103,8 @@ struct SSHKeysView: View {
                 ToolbarItem(placement: .primaryAction) {
                     if !showsSeparateActions {
                         Menu {
-                            Button {
+                            Button("Refresh Keys", systemImage: "arrow.clockwise") {
                                 model.loadKeys()
-                            } label: {
-                                Label("Refresh Keys", systemImage: "arrow.clockwise")
                             }
                             .disabled(model.isLoadingKeys)
 
@@ -199,10 +195,8 @@ struct SSHKeysView: View {
     /// [primary][...].
     /// One symbol weight (medium) across every toolbar action (round 4).
     private var generateKeyButton: some View {
-        Button {
+        Button("Generate New Key", systemImage: "plus") {
             model.activeKeySheet = .generateKey
-        } label: {
-            Label("Generate New Key", systemImage: "plus")
         }
         .font(.body.weight(.medium))
         .disabled(model.isLoadingKeys)
