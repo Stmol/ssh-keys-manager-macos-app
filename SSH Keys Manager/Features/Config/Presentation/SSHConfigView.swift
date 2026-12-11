@@ -33,8 +33,9 @@ struct SSHConfigView: View {
                 },
                 hostStatuses: model.configHostStatuses,
                 emptyStateContent: SSHConfigSidebarEmptyState.content(
+                    isConfigFileMissing: model.isConfigFileMissing,
                     totalHostCount: model.configEntries.count,
-                    canAddHost: !model.isReadOnlyModeEnabled,
+                    canAddHost: !model.isConfigFileMissing && !model.isReadOnlyModeEnabled,
                     onAddHost: {
                         model.activeConfigSheet = .add
                     }

@@ -51,8 +51,13 @@ private struct KeyRowText: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
+            // One line, middle-truncated (owner round 8 F5): a long
+            // filename would wrap and balloon the row otherwise, and
+            // middle truncation preserves both ends of a name.
             Text(key.displayName)
                 .font(.headline)
+                .lineLimit(1)
+                .truncationMode(.middle)
             Text(key.comment)
                 .font(.caption)
                 .foregroundStyle(.secondary)

@@ -150,6 +150,17 @@ final class SidebarCollapseGuard {
             object: nil,
             queue: .main
         ) { _ in
+            // Notification passes fire during EVERY drag step — mouse,
+            // keyboard, and AX alike. The width sync must NOT run here
+            // (owner round 8 F4): a keyboard/AX divider drag holds no
+            // mouse button, so the notification pass's only no-fight
+            // guard (pressedMouseButtons) never fires, and the sync would
+            // read the model's pre-GeometryReader width and yank the
+            // divider back on every step — Full Keyboard Access arrows
+            // could not move the divider at all. The notification pass
+            // still runs apply() for the launch heal and the item
+            // property reasserts; the cross-tab width sync runs only in
+            // the settled timer pass and the pre-layout attach heal.
             apply()
         })
         observers.append(center.addObserver(
@@ -240,7 +251,15 @@ final class SidebarCollapseGuard {
                         )
                     }
 
-                    syncToSharedWidth(splitView, currentWidth: currentWidth)
+                    // Settled pass only (owner round 8 F4): the timer's
+                    // settledOnly pass touches splits whose width stopped
+                    // moving, so a live drag of any input kind is never
+                    // fought; the notification pass syncs nothing (see the
+                    // observer). The pre-layout attach heal covers the
+                    // tab-switch case before first render.
+                    if settledOnly {
+                        syncToSharedWidth(splitView, currentWidth: currentWidth)
+                    }
                 }
 
                 for item in controller.splitViewItems where item.behavior == .sidebar {
@@ -348,11 +367,16 @@ final class SidebarCollapseGuard {
     /// width. Each tab hosts its own bridged `NSSplitView`, and the inactive
     /// tab's tree detaches — so after a tab switch the newly attached tree
     /// lays out at its own stale width. This heals it back to the shared
-    /// width. Two protections against fighting the user:
-    /// – A live divider drag is never fought: drags hold the (left) mouse
-    ///   button, and a drag's every step reaches the model through the
-    ///   active tab's GeometryReader `onChange` before this runs again, so
-    ///   a settled pass finds the tree already at the shared width.
+    /// width. Called ONLY from the settled timer pass (never the
+    /// notification pass — owner round 8 F4, keyboard/AX drags hold no
+    /// mouse button, so a mid-drag notification sync would fight them);
+    /// the pre-layout attach heal covers the switch itself. Two protections
+    /// against fighting the user:
+    /// – A live divider drag is never fought: the settled pass touches only
+    ///   trees whose width stopped moving, and the mouse-button gate below
+    ///   additionally skips any tree while the (left) button is held (the
+    ///   mouse-held tab-switch escape, which lands after the attach heal
+    ///   refused to run).
     /// – Below-minimum and launch-window heals (above) run first, so a
     ///   pre-constraint pin still lands at the ideal width.
     private static func syncToSharedWidth(_ splitView: NSSplitView, currentWidth: CGFloat) {

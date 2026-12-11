@@ -40,11 +40,18 @@ struct WorkspaceMutationRunner {
         directoryPath == model.sshDirectoryPath
     }
 
-    func restoreSelectedKey(_ selectedKeyID: SSHKeyItem.ID, listKind: SSHKeyListKind? = nil) {
-        if let listKind {
-            model.selectedKeyList = listKind
+    /// Restores the selection after a mutation while PRESERVING the user's
+    /// current filter (owner round 8 F2): the target is selected when it is
+    /// visible under the current filter; only when it is not (a freshly
+    /// generated pair under "Other Files") does the filter move — to All,
+    /// the owner's default (PR #17 remark 2), never a forced kind.
+    func restoreSelectedKey(_ selectedKeyID: SSHKeyItem.ID) {
+        if model.displayedKeys.contains(where: { $0.id == selectedKeyID }) {
+            model.selectedKeyID = selectedKeyID
+            return
         }
 
+        model.selectedKeyList = .all
         if model.displayedKeys.contains(where: { $0.id == selectedKeyID }) {
             model.selectedKeyID = selectedKeyID
         } else {

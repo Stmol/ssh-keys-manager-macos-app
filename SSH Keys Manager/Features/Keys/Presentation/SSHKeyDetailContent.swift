@@ -62,23 +62,26 @@ struct SSHKeyDetailContent: View {
         }
     }
 
+    // Sheet cases capture the rendered key (owner round 8 F1): the action
+    // buttons act on the key the user is looking at, so a mid-sheet filter
+    // change cannot retarget the sheet's operation.
     private func showRenameSheet() {
-        onPresentSheet(.rename)
+        onPresentSheet(.rename(key))
     }
 
     private func showDuplicateSheet() {
-        onPresentSheet(.duplicate)
+        onPresentSheet(.duplicate(key))
     }
 
     private func showEditCommentSheet() {
-        onPresentSheet(.editComment)
+        onPresentSheet(.editComment(key))
     }
 
     private func showChangePassphraseSheet() {
-        onPresentSheet(key.isPassphraseProtected ? .changePassphrase : .addPassphrase)
+        onPresentSheet(key.isPassphraseProtected ? .changePassphrase(key) : .addPassphrase(key))
     }
 
     private func confirmDelete() {
-        onPresentSheet(.delete)
+        onPresentSheet(.delete(key))
     }
 }

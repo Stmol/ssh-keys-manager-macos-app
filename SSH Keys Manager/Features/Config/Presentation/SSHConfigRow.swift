@@ -86,23 +86,31 @@ private struct ConfigHostReachabilityIndicator: View {
     }
 }
 
-/// The user badge is identity information, so it never truncates or shrinks
-/// (owner decision, PR #17 remark 4): inside its row variant it always
-/// renders at its intrinsic width. When the column is too narrow for that
-/// intrinsic width, the row's `ViewThatFits` drops to the badgeless variant
-/// entirely (owner decision, review round 3) — the badge is never clipped
-/// and never drives the title to zero.
+/// The user badge is identity information: it renders at its intrinsic
+/// width when the column allows it (owner decision, PR #17 remark 4), and
+/// the row's `ViewThatFits` drops to the badgeless variant when the column
+/// is genuinely too narrow (owner decision, review round 3). A very long
+/// user no longer makes the badge vanish at EVERY width (owner round 8 F6):
+/// the text caps at a maximum width and truncates in the middle, so wide
+/// columns still show the badge, and the full user string survives on
+/// hover and for accessibility.
 private struct ConfigUserBadge: View {
+    private static let maximumTextWidth: CGFloat = 92
+
     let user: String
 
     var body: some View {
         Text(user)
             .font(.caption2.weight(.semibold))
             .foregroundStyle(.secondary)
-            .fixedSize()
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .frame(maxWidth: Self.maximumTextWidth)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(Color.primary.opacity(0.08), in: Capsule())
+            .help(user)
+            .accessibilityLabel(user)
     }
 }
 
