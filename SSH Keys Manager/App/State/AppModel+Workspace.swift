@@ -54,11 +54,18 @@ extension AppModel {
         selectedSubfolders = folders
     }
 
+    /// Creates the missing SSH config file — a brand-NEW file, so it stays
+    /// allowed in read-only mode (the model rule: read-only blocks mutations
+    /// of EXISTING files; creating new ones — like generating a key — does
+    /// not). The UI CTA is not read-only-gated for the same reason, and this
+    /// write-access flag used to disagree: with read-only ON the button was
+    /// enabled but the mutation threw "Operation is unavailable" (live
+    /// audit, PR #17 review round 6).
     func createEmptyConfigFile() async {
         let runner = WorkspaceMutationRunner(model: self)
 
         do {
-            try await runner.runConfigMutation { directoryPath in
+            try await runner.runConfigMutation(requiresWriteAccess: false) { directoryPath in
                 do {
                     _ = try validateWorkspaceDirectory(at: directoryPath)
                     try await configStorage.createEmptyConfig(inDirectory: directoryPath)
