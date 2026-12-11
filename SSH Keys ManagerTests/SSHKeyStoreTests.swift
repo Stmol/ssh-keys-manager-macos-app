@@ -2613,6 +2613,42 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: configURL, encoding: .utf8), originalConfig)
     }
 
+    /// Creating the missing SSH config file is a NEW-file operation, so it
+    /// stays allowed in read-only mode — the same rule as generating a key.
+    /// The "Create Config" CTA is not read-only-gated in the UI; this test
+    /// pins the model side to agree (PR #17 review round 6 audit: the
+    /// mutation used to request write access, so the enabled button threw
+    /// "Operation is unavailable" and the file was never created).
+    @MainActor
+    func testReadOnlyModeAllowsCreatingMissingConfigFile() async throws {
+        let directory = try makeTemporaryDirectory()
+        let configURL = directory.appendingPathComponent("config")
+        let suiteName = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer {
+            userDefaults.removePersistentDomain(forName: suiteName)
+        }
+        let preferences = AppPreferences(userDefaults: userDefaults)
+        preferences.setReadOnlyModeEnabled(true)
+        preferences.setSSHDirectoryPath(directory.path)
+        let model = AppModel(
+            configEntries: [],
+            dependencies: AppModelDependencies(
+                keyStorage: SSHKeyStorage(keyStore: SSHKeyStore()),
+                configStorage: SSHConfigStorage(),
+                keyActions: SSHKeyFileActions(),
+                preferences: preferences,
+                workspaceValidator: SSHWorkspaceValidator(fileManager: fileManager)
+            )
+        )
+
+        await model.createEmptyConfigFile()
+
+        XCTAssertTrue(fileManager.fileExists(atPath: configURL.path))
+        XCTAssertEqual(model.notification?.message, "Created SSH config file")
+        XCTAssertFalse(model.isConfigFileMissing)
+    }
+
     func testExternalToolValidatorReportsRealSSHKeygenAvailableWhenPresent() throws {
         let sshKeygenPath = "/usr/bin/ssh-keygen"
         try XCTSkipIf(
