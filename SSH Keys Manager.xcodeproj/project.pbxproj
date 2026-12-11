@@ -75,6 +75,7 @@
 		A00000000000000000001047 /* PrivateKeyCopyConfirming.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000047 /* PrivateKeyCopyConfirming.swift */; };
 		A00000000000000000001053 /* HIGParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000053 /* HIGParityTests.swift */; };
 		A00000000000000000001060 /* ProcessRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000060 /* ProcessRunner.swift */; };
+		A00000000000000000001061 /* AppSheetScaffold.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000061 /* AppSheetScaffold.swift */; };
 		A00000000000000000001049 /* SSHHostReachabilityChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000049 /* SSHHostReachabilityChecker.swift */; };
 		A0000000000000000000104A /* AppModel+ConfigReachability.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004A /* AppModel+ConfigReachability.swift */; };
 		A0000000000000000000104B /* WorkspaceMutationRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004B /* WorkspaceMutationRunner.swift */; };
@@ -165,6 +166,7 @@
 		A00000000000000000000047 /* PrivateKeyCopyConfirming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateKeyCopyConfirming.swift; sourceTree = "<group>"; };
 		A00000000000000000000053 /* HIGParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HIGParityTests.swift; sourceTree = "<group>"; };
 		A00000000000000000000060 /* ProcessRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessRunner.swift; sourceTree = "<group>"; };
+		A00000000000000000000061 /* AppSheetScaffold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSheetScaffold.swift; sourceTree = "<group>"; };
 		A00000000000000000000049 /* SSHHostReachabilityChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHHostReachabilityChecker.swift; sourceTree = "<group>"; };
 		A0000000000000000000004A /* AppModel+ConfigReachability.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+ConfigReachability.swift"; sourceTree = "<group>"; };
 		A0000000000000000000004B /* WorkspaceMutationRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceMutationRunner.swift; sourceTree = "<group>"; };
@@ -383,6 +385,7 @@
 		A00000000000000000002011 /* Components */ = {
 			isa = PBXGroup;
 			children = (
+				A00000000000000000000061 /* AppSheetScaffold.swift */,
 				A0000000000000000000002A /* CopyableDetailValue.swift */,
 				A00000000000000000000009 /* DetailField.swift */,
 				A0000000000000000000000A /* DetailTitle.swift */,
@@ -609,6 +612,7 @@
 				A00000000000000000001051 /* SidebarComponents.swift in Sources */,
 				A00000000000000000001029 /* FormControls.swift in Sources */,
 				A00000000000000000001060 /* ProcessRunner.swift in Sources */,
+				A00000000000000000001061 /* AppSheetScaffold.swift in Sources */,
 				A00000000000000000001028 /* SortOrderMenu.swift in Sources */,
 				A0000000000000000000100D /* AppShellView.swift in Sources */,
 				A00000000000000000001052 /* SidebarCollapseGuard.swift in Sources */,

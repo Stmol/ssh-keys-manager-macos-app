@@ -8,15 +8,17 @@ struct DeleteSSHKeyConfirmationView: View {
     @State private var deleteController = AsyncActionController()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SheetHeader(
-                title: deleteTitle,
-                subtitle: key.name,
-                systemImage: "trash"
-            )
-
-            Divider()
-
+        AppSheetScaffold(
+            title: deleteTitle,
+            subtitle: key.name,
+            systemImage: "trash",
+            width: 460,
+            confirmTitle: deleteActionTitle,
+            confirmTone: .destructive,
+            confirmDeliberate: true,
+            controller: deleteController,
+            onConfirm: delete
+        ) {
             VStack(alignment: .leading, spacing: 16) {
                 Text(deleteDescription)
                     .appSheetSupportingText()
@@ -43,32 +45,6 @@ struct DeleteSSHKeyConfirmationView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
-
-            Divider()
-
-            HStack {
-                if deleteController.isPerforming {
-                    ProgressView()
-                        .controlSize(.small)
-                }
-
-                Spacer()
-
-                AppButton("Cancel", action: dismiss.callAsFunction)
-                    .keyboardShortcut(.cancelAction)
-                    .disabled(deleteController.isPerforming)
-
-                AppButton(deleteActionTitle, tone: .destructive, deliberate: true, action: delete)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(deleteController.isPerforming)
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 14)
-        }
-        .frame(width: 460)
-        .disabled(deleteController.isPerforming)
-        .onDisappear {
-            deleteController.cancel()
         }
     }
 
@@ -147,15 +123,20 @@ struct GenerateSSHKeyView: View {
     @State private var labelColumnWidth: CGFloat = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SheetHeader(
-                title: "Generate New Key",
-                subtitle: sshDirectoryPath,
-                systemImage: "plus.circle.fill"
-            )
-
-            Divider()
-
+        AppSheetScaffold(
+            title: "Generate New Key",
+            subtitle: sshDirectoryPath,
+            systemImage: "plus.circle.fill",
+            width: 460,
+            confirmTitle: "Generate",
+            // ⌘↩ submits (round 14): the Comment field is multi-line,
+            // so a bare Return inserts a newline there — the same
+            // resolution as Edit Comment's Save (round 9).
+            confirmUsesCommandReturn: true,
+            canConfirm: canGenerate,
+            controller: submitController,
+            onConfirm: generate
+        ) {
             // Round 13 (owner decision): the five field rows split into
             // THREE capsules with gaps between them (the per-row-capsule
             // language of the host editor, round 9). Round 14 (owner
@@ -266,7 +247,7 @@ struct GenerateSSHKeyView: View {
                         // inserts a newline (the system commit+reselect trap
                         // disarmed by the same onKeyPress mechanism as Edit
                         // Comment), so the sheet's Generate shortcut is
-                        // Command-Return (see the Generate button).
+                        // Command-Return (see the scaffold's confirm button).
                         TextField("Comment", text: $comment, axis: .vertical)
                             .lineLimit(3...8)
                             .font(.body)
@@ -287,33 +268,7 @@ struct GenerateSSHKeyView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
-
-            Divider()
-
-            HStack {
-                if submitController.isPerforming {
-                    ProgressView()
-                        .controlSize(.small)
-                }
-
-                Spacer()
-
-                AppButton("Cancel", action: dismiss.callAsFunction)
-                    .keyboardShortcut(.cancelAction)
-                    .disabled(submitController.isPerforming)
-
-                AppButton("Generate", tone: .primary, action: generate)
-                    // ⌘↩ submits (round 14): the Comment field is multi-line,
-                    // so a bare Return inserts a newline there — the same
-                    // resolution as Edit Comment's Save (round 9).
-                    .keyboardShortcut(.return, modifiers: .command)
-                    .disabled(!canGenerate)
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 14)
         }
-        .frame(width: 460)
-        .disabled(submitController.isPerforming)
         .task(id: sshDirectoryPath) {
             queueSuggestedFileNameRefresh()
         }
@@ -327,7 +282,6 @@ struct GenerateSSHKeyView: View {
         .onDisappear {
             suggestionTask?.cancel()
             suggestionTask = nil
-            submitController.cancel()
         }
     }
 

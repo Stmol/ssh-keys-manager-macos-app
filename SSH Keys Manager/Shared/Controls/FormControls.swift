@@ -211,15 +211,18 @@ enum AppFormCapsuleMetrics {
 /// `.top` so the label pins to the input's first line instead of its
 /// vertical middle.
 struct AppFormCapsule<Content: View>: View {
-    @ViewBuilder let content: () -> Content
+    /// The built content, not an escaping builder closure: the synthesized
+    /// init still accepts a @ViewBuilder trailing closure, and storing the
+    /// result avoids re-running the builder on every body evaluation.
+    @ViewBuilder let content: Content
     let verticalAlignment: VerticalAlignment
 
     init(
         verticalAlignment: VerticalAlignment = .center,
-        @ViewBuilder content: @escaping () -> Content
+        @ViewBuilder content: () -> Content
     ) {
         self.verticalAlignment = verticalAlignment
-        self.content = content
+        self.content = content()
     }
 
     var body: some View {
@@ -228,7 +231,7 @@ struct AppFormCapsule<Content: View>: View {
             horizontalSpacing: AppFormCapsuleMetrics.labelSpacing,
             verticalSpacing: AppFormCapsuleMetrics.rowSpacing
         ) {
-            content()
+            content
         }
         .padding(AppFormCapsuleMetrics.innerPadding)
         .background(
