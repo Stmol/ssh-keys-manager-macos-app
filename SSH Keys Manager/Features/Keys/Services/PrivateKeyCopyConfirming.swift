@@ -50,7 +50,3 @@ final class NSAlertPrivateKeyCopyConfirmer: PrivateKeyCopyConfirming {
         return didConfirm
     }
 }
-
-protocol PrivateKeyCopyConfirmationProviding {
-    var privateKeyCopyConfirmer: any PrivateKeyCopyConfirming { get }
-}

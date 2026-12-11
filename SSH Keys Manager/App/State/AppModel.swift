@@ -157,6 +157,7 @@ final class AppModel {
     let preferences: any AppPreferencesManaging
     let workspaceValidator: any SSHWorkspaceValidating
     let externalToolValidator: ExternalToolValidator
+    let privateKeyCopyConfirmer: any PrivateKeyCopyConfirming
 
     var activeKeyOperationCount = 0
     var activeConfigOperationCount = 0
@@ -188,6 +189,7 @@ final class AppModel {
         self.preferences = resolvedDependencies.preferences
         self.workspaceValidator = resolvedDependencies.workspaceValidator
         self.externalToolValidator = resolvedDependencies.externalToolValidator
+        self.privateKeyCopyConfirmer = resolvedDependencies.privateKeyCopyConfirmer
         self.sshDirectoryPath = resolvedDependencies.preferences.sshDirectoryPath
         self.includeSubfolders = resolvedDependencies.preferences.includeSubfolders
         self.subfolderScope = resolvedDependencies.preferences.subfolderScope

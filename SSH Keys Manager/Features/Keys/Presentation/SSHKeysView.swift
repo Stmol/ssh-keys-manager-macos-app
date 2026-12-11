@@ -124,39 +124,41 @@ struct SSHKeysView: View {
                 key: model.selectedKey,
                 emptyState: keyDetailEmptyState,
                 isReadOnlyModeEnabled: model.isReadOnlyModeEnabled,
-                onReveal: {
-                    model.revealSelectedKeyInFinder()
-                },
-                onCopyPublicKey: {
-                    await model.copySelectedPublicKey()
-                },
-                onCopyPrivateKey: {
-                    await model.copySelectedPrivateKey()
-                },
-                onCopyFingerprint: {
-                    model.copySelectedFingerprint()
-                },
-                onRename: { newName in
-                    try await model.renameSelectedKey(to: newName)
-                },
-                onDuplicate: { newName in
-                    try await model.duplicateSelectedKey(to: newName)
-                },
-                onUpdateComment: { comment in
-                    try await model.updateSelectedKeyComment(comment)
-                },
-                onChangePassphrase: { oldPassphrase, newPassphrase in
-                    try await model.changeSelectedKeyPassphrase(
-                        oldPassphrase: oldPassphrase,
-                        newPassphrase: newPassphrase
-                    )
-                },
-                onDelete: {
-                    try await model.deleteSelectedKey()
-                },
-                onPresentSheet: { sheet in
-                    model.activeKeyDetailSheet = sheet
-                }
+                actions: SSHKeyDetailActions(
+                    reveal: {
+                        model.revealSelectedKeyInFinder()
+                    },
+                    copyPublicKey: {
+                        await model.copySelectedPublicKey()
+                    },
+                    copyPrivateKey: {
+                        await model.copySelectedPrivateKey()
+                    },
+                    copyFingerprint: {
+                        model.copySelectedFingerprint()
+                    },
+                    rename: { newName in
+                        try await model.renameSelectedKey(to: newName)
+                    },
+                    duplicate: { newName in
+                        try await model.duplicateSelectedKey(to: newName)
+                    },
+                    updateComment: { comment in
+                        try await model.updateSelectedKeyComment(comment)
+                    },
+                    changePassphrase: { oldPassphrase, newPassphrase in
+                        try await model.changeSelectedKeyPassphrase(
+                            oldPassphrase: oldPassphrase,
+                            newPassphrase: newPassphrase
+                        )
+                    },
+                    delete: {
+                        try await model.deleteSelectedKey()
+                    },
+                    presentSheet: { sheet in
+                        model.activeKeyDetailSheet = sheet
+                    }
+                )
             )
         }
         .toolbar(removing: .sidebarToggle)

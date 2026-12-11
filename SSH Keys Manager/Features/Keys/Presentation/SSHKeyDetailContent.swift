@@ -5,16 +5,7 @@ struct SSHKeyDetailContent: View {
 
     let key: SSHKeyItem
     let isReadOnlyModeEnabled: Bool
-    let onReveal: () -> Void
-    let onCopyPublicKey: () async -> Void
-    let onCopyPrivateKey: () async -> Void
-    let onCopyFingerprint: () -> Void
-    let onRename: (String) async throws -> Void
-    let onDuplicate: (String) async throws -> Void
-    let onUpdateComment: (String) async throws -> Void
-    let onChangePassphrase: (String, String) async throws -> Void
-    let onDelete: () async throws -> Void
-    let onPresentSheet: (SSHKeyDetailSheet) -> Void
+    let actions: SSHKeyDetailActions
 
     var body: some View {
         ScrollView {
@@ -29,7 +20,7 @@ struct SSHKeyDetailContent: View {
 
                 SSHKeyMetadataCard(
                     key: key,
-                    onCopyFingerprint: onCopyFingerprint
+                    onCopyFingerprint: actions.copyFingerprint
                 )
 
                 SSHKeyActionsView(
@@ -39,15 +30,15 @@ struct SSHKeyDetailContent: View {
                     isReadOnlyModeEnabled: isReadOnlyModeEnabled,
                     hasPrivateKey: key.privateKeyPath != nil,
                     isPassphraseProtected: key.isPassphraseProtected,
-                    onReveal: onReveal,
+                    onReveal: actions.reveal,
                     onCopyPublicKey: {
                         Task {
-                            await onCopyPublicKey()
+                            await actions.copyPublicKey()
                         }
                     },
                     onCopyPrivateKey: {
                         Task {
-                            await onCopyPrivateKey()
+                            await actions.copyPrivateKey()
                         }
                     },
                     onRename: showRenameSheet,
@@ -66,22 +57,22 @@ struct SSHKeyDetailContent: View {
     // buttons act on the key the user is looking at, so a mid-sheet filter
     // change cannot retarget the sheet's operation.
     private func showRenameSheet() {
-        onPresentSheet(.rename(key))
+        actions.presentSheet(.rename(key))
     }
 
     private func showDuplicateSheet() {
-        onPresentSheet(.duplicate(key))
+        actions.presentSheet(.duplicate(key))
     }
 
     private func showEditCommentSheet() {
-        onPresentSheet(.editComment(key))
+        actions.presentSheet(.editComment(key))
     }
 
     private func showChangePassphraseSheet() {
-        onPresentSheet(key.isPassphraseProtected ? .changePassphrase(key) : .addPassphrase(key))
+        actions.presentSheet(key.isPassphraseProtected ? .changePassphrase(key) : .addPassphrase(key))
     }
 
     private func confirmDelete() {
-        onPresentSheet(.delete(key))
+        actions.presentSheet(.delete(key))
     }
 }

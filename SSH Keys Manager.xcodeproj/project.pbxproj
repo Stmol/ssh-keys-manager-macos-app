@@ -79,6 +79,8 @@
 		A00000000000000000001062 /* ToolbarRefreshButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000062 /* ToolbarRefreshButton.swift */; };
 		A00000000000000000001063 /* ToolbarOverflowMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000063 /* ToolbarOverflowMenu.swift */; };
 		A00000000000000000001064 /* SidebarWidthReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000064 /* SidebarWidthReporter.swift */; };
+		A00000000000000000001065 /* SSHConfigDocumentSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000065 /* SSHConfigDocumentSnapshot.swift */; };
+		A00000000000000000001066 /* SSHKeyDetailActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000066 /* SSHKeyDetailActions.swift */; };
 		A00000000000000000001049 /* SSHHostReachabilityChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000049 /* SSHHostReachabilityChecker.swift */; };
 		A0000000000000000000104A /* AppModel+ConfigReachability.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004A /* AppModel+ConfigReachability.swift */; };
 		A0000000000000000000104B /* WorkspaceMutationRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004B /* WorkspaceMutationRunner.swift */; };
@@ -173,6 +175,8 @@
 		A00000000000000000000062 /* ToolbarRefreshButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarRefreshButton.swift; sourceTree = "<group>"; };
 		A00000000000000000000063 /* ToolbarOverflowMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarOverflowMenu.swift; sourceTree = "<group>"; };
 		A00000000000000000000064 /* SidebarWidthReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarWidthReporter.swift; sourceTree = "<group>"; };
+		A00000000000000000000065 /* SSHConfigDocumentSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigDocumentSnapshot.swift; sourceTree = "<group>"; };
+		A00000000000000000000066 /* SSHKeyDetailActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyDetailActions.swift; sourceTree = "<group>"; };
 		A00000000000000000000049 /* SSHHostReachabilityChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHHostReachabilityChecker.swift; sourceTree = "<group>"; };
 		A0000000000000000000004A /* AppModel+ConfigReachability.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+ConfigReachability.swift"; sourceTree = "<group>"; };
 		A0000000000000000000004B /* WorkspaceMutationRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceMutationRunner.swift; sourceTree = "<group>"; };
@@ -329,6 +333,7 @@
 		A0000000000000000000200C /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				A00000000000000000000065 /* SSHConfigDocumentSnapshot.swift */,
 				A00000000000000000000031 /* SSHConfigParser.swift */,
 				A00000000000000000000030 /* SSHConfigStorage.swift */,
 				A0000000000000000000004C /* SSHConfigDocument.swift */,
@@ -354,6 +359,7 @@
 		A0000000000000000000200E /* Presentation */ = {
 			isa = PBXGroup;
 			children = (
+				A00000000000000000000066 /* SSHKeyDetailActions.swift */,
 				A00000000000000000000014 /* SSHKeyDetailView.swift */,
 				A00000000000000000000020 /* SSHKeyDetailContent.swift */,
 				A00000000000000000000021 /* SSHKeyMetadataCard.swift */,
@@ -627,6 +633,8 @@
 				A00000000000000000001063 /* ToolbarOverflowMenu.swift in Sources */,
 
 				A00000000000000000001064 /* SidebarWidthReporter.swift in Sources */,
+				A00000000000000000001065 /* SSHConfigDocumentSnapshot.swift in Sources */,
+				A00000000000000000001066 /* SSHKeyDetailActions.swift in Sources */,
 
 				A00000000000000000001028 /* SortOrderMenu.swift in Sources */,
 				A0000000000000000000100D /* AppShellView.swift in Sources */,

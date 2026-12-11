@@ -383,24 +383,15 @@ private extension AppModel {
             return true
         }
 
-        let confirmer = privateKeyCopyConfirmer()
-        guard confirmer.confirmCopy(keyName: keyName) else {
+        guard privateKeyCopyConfirmer.confirmCopy(keyName: keyName) else {
             return false
         }
 
-        if confirmer.suppressConfirmationUntilAppRestarts {
+        if privateKeyCopyConfirmer.suppressConfirmationUntilAppRestarts {
             isPrivateKeyCopyConfirmationSuppressed = true
         }
 
         return true
-    }
-
-    func privateKeyCopyConfirmer() -> any PrivateKeyCopyConfirming {
-        if let provider = preferences as? PrivateKeyCopyConfirmationProviding {
-            return provider.privateKeyCopyConfirmer
-        }
-
-        return NSAlertPrivateKeyCopyConfirmer()
     }
 
     func privateKeyCopyNotification(clearSeconds: Int) -> String {
