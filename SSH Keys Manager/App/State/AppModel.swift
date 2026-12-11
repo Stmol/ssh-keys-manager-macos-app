@@ -99,6 +99,7 @@ final class AppModel {
         }
     }
     var sshKeygenStatus: ExternalToolStatus
+    private var sshKeygenStatusRefreshGeneration = 0
 
     var keys: [SSHKeyItem] {
         didSet { recomputeDisplayedKeys() }
@@ -209,6 +210,27 @@ final class AppModel {
         recomputeDisplayedKeys()
         recomputeSSHDirectoryRevealability()
         refreshSSHKeygenStatus()
+    }
+
+    /// Refreshes the full (probed) ssh-keygen status off the main thread.
+    /// The probe launches ssh-keygen twice, so it must never run
+    /// synchronously on MainActor. The generation token discards stale
+    /// results: overlapping refreshes (the init probe plus a rapid path
+    /// change in Settings) can resume out of order, and only the latest
+    /// call may write `sshKeygenStatus`.
+    func refreshSSHKeygenStatus() {
+        let validator = externalToolValidator
+        let path = sshKeygenPath
+        sshKeygenStatusRefreshGeneration += 1
+        let generation = sshKeygenStatusRefreshGeneration
+
+        Task {
+            let status = await validator.status(for: .sshKeygen, path: path)
+            guard generation == sshKeygenStatusRefreshGeneration else {
+                return
+            }
+            sshKeygenStatus = status
+        }
     }
 
     /// Recomputes `displayedKeys` from its inputs. Called by the didSets of

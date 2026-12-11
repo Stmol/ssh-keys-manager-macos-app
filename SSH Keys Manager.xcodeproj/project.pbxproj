@@ -71,6 +71,10 @@
 		A000000000000000000010C6 /* KeyAreaSheetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000C6 /* KeyAreaSheetContent.swift */; };
 		A000000000000000000010C7 /* KeyDetailSheetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000C7 /* KeyDetailSheetContent.swift */; };
 		A000000000000000000010C8 /* ConfigSheetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000C8 /* ConfigSheetContent.swift */; };
+		A000000000000000000010C9 /* ScannedKeyFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000C9 /* ScannedKeyFile.swift */; };
+		A000000000000000000010CA /* ScanDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000CA /* ScanDirectory.swift */; };
+		A000000000000000000010CB /* PublicKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000CB /* PublicKey.swift */; };
+		A000000000000000000010CC /* PrivateKeyMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000CC /* PrivateKeyMetadata.swift */; };
 		A00000000000000000001043 /* SSHConfigHostEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000043 /* SSHConfigHostEditorView.swift */; };
 		A00000000000000000001044 /* SSHConfigDeleteHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000044 /* SSHConfigDeleteHostView.swift */; };
 		A00000000000000000001045 /* SSHKeyFileActionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000045 /* SSHKeyFileActionsTests.swift */; };
@@ -264,6 +268,10 @@
 		A000000000000000000000C6 /* KeyAreaSheetContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyAreaSheetContent.swift; sourceTree = "<group>"; };
 		A000000000000000000000C7 /* KeyDetailSheetContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyDetailSheetContent.swift; sourceTree = "<group>"; };
 		A000000000000000000000C8 /* ConfigSheetContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigSheetContent.swift; sourceTree = "<group>"; };
+		A000000000000000000000C9 /* ScannedKeyFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannedKeyFile.swift; sourceTree = "<group>"; };
+		A000000000000000000000CA /* ScanDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanDirectory.swift; sourceTree = "<group>"; };
+		A000000000000000000000CB /* PublicKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PublicKey.swift; sourceTree = "<group>"; };
+		A000000000000000000000CC /* PrivateKeyMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateKeyMetadata.swift; sourceTree = "<group>"; };
 		A00000000000000000000043 /* SSHConfigHostEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigHostEditorView.swift; sourceTree = "<group>"; };
 		A00000000000000000000044 /* SSHConfigDeleteHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigDeleteHostView.swift; sourceTree = "<group>"; };
 		A00000000000000000000045 /* SSHKeyFileActionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyFileActionsTests.swift; sourceTree = "<group>"; };
@@ -627,6 +635,10 @@
 				A0000000000000000000001A /* SSHKeyStore.swift */,
 				A0000000000000000000002F /* SSHKeyStorage.swift */,
 				A0000000000000000000001B /* SSHKeyFileActions.swift */,
+				A000000000000000000000C9 /* ScannedKeyFile.swift */,
+				A000000000000000000000CA /* ScanDirectory.swift */,
+				A000000000000000000000CB /* PublicKey.swift */,
+				A000000000000000000000CC /* PrivateKeyMetadata.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -1066,6 +1078,10 @@
 				A000000000000000000010C6 /* KeyAreaSheetContent.swift in Sources */,
 				A000000000000000000010C7 /* KeyDetailSheetContent.swift in Sources */,
 				A000000000000000000010C8 /* ConfigSheetContent.swift in Sources */,
+				A000000000000000000010C9 /* ScannedKeyFile.swift in Sources */,
+				A000000000000000000010CA /* ScanDirectory.swift in Sources */,
+				A000000000000000000010CB /* PublicKey.swift in Sources */,
+				A000000000000000000010CC /* PrivateKeyMetadata.swift in Sources */,
 				A00000000000000000001015 /* SSHKeyList.swift in Sources */,
 				A00000000000000000001016 /* SSHKeyRow.swift in Sources */,
 				A00000000000000000001017 /* SSHKeysSidebar.swift in Sources */,

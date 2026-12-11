@@ -124,18 +124,6 @@ extension AppModel {
     func resetSSHKeygenPath() async {
         await setSSHKeygenPath(ExternalTool.sshKeygen.defaultPath)
     }
-
-    /// Refreshes the full (probed) ssh-keygen status off the main thread.
-    /// The probe launches ssh-keygen twice, so it must never run
-    /// synchronously on MainActor.
-    func refreshSSHKeygenStatus() {
-        let validator = externalToolValidator
-        let path = sshKeygenPath
-
-        Task {
-            sshKeygenStatus = await validator.status(for: .sshKeygen, path: path)
-        }
-    }
 }
 
 private extension AppModel {

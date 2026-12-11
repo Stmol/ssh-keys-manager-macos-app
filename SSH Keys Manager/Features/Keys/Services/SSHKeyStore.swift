@@ -221,6 +221,12 @@ struct SSHKeyStore: @unchecked Sendable {
         }
     }
 
+    // The keygen run suspends this call, so a concurrent storage operation
+    // (rename/delete of the same target) can interleave mid-generation
+    // where the old synchronous probe blocked the caller. Targets are
+    // validated up front and failures clean up both files, and the UI
+    // busy-gates the key area during generation, so the interleave is
+    // a deliberate tradeoff for the async probe — not an oversight.
     nonisolated func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) async throws -> String {
         let normalizedName = try normalizedGeneratedKeyName(request.fileName)
         let directoryURL = try preparedSSHDirectoryURL(for: directoryPath)
@@ -892,25 +898,4 @@ private extension SSHKeyItem {
             return [filePath]
         }
     }
-}
-
-private struct ScannedKeyFile {
-    let url: URL
-    let relativeDirectory: String
-}
-
-private struct ScanDirectory {
-    let url: URL
-    let relativeDirectory: String
-}
-
-private struct PublicKey {
-    let type: String
-    let comment: String
-    let fingerprint: String
-}
-
-private struct PrivateKeyMetadata {
-    let type: String
-    let isPassphraseProtected: Bool
 }
