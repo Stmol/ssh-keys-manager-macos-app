@@ -112,15 +112,16 @@ private struct SSHConfigHostEditorView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SheetHeader(
-                title: mode.title,
-                subtitle: configPath,
-                systemImage: "server.rack"
-            )
-
-            Divider()
-
+        AppSheetScaffold(
+            title: mode.title,
+            subtitle: configPath,
+            systemImage: "server.rack",
+            width: 660,
+            confirmTitle: mode.saveTitle,
+            canConfirm: canSave,
+            controller: submitController,
+            onConfirm: save
+        ) {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 12) {
                     AppFormCapsule {
@@ -171,34 +172,10 @@ private struct SSHConfigHostEditorView: View {
             }
             .padding(.horizontal, modalHorizontalPadding)
             .padding(.vertical, 16)
-
-            Divider()
-
-            HStack {
-                if submitController.isPerforming {
-                    ProgressView()
-                        .controlSize(.small)
-                }
-
-                Spacer()
-
-                AppButton("Cancel", action: dismiss.callAsFunction)
-                    .keyboardShortcut(.cancelAction)
-                    .disabled(submitController.isPerforming)
-
-                AppButton(mode.saveTitle, tone: .primary, action: save)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(!canSave)
-            }
-            .padding(.horizontal, modalHorizontalPadding)
-            .padding(.vertical, 14)
         }
-        .frame(width: 660)
-        .disabled(submitController.isPerforming)
         .onDisappear {
             moveControlResetTask?.cancel()
             moveControlResetTask = nil
-            submitController.cancel()
         }
     }
 

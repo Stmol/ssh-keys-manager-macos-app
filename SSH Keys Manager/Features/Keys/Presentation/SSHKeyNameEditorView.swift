@@ -17,15 +17,16 @@ struct SSHKeyNameEditorView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SheetHeader(
-                title: mode.title,
-                subtitle: key.name,
-                systemImage: mode.systemImage
-            )
-
-            Divider()
-
+        AppSheetScaffold(
+            title: mode.title,
+            subtitle: key.name,
+            systemImage: mode.systemImage,
+            width: 420,
+            confirmTitle: mode.actionTitle,
+            canConfirm: canSave,
+            controller: submitController,
+            onConfirm: save
+        ) {
             VStack(alignment: .leading, spacing: 12) {
                 AppFormCapsule {
                     GridRow {
@@ -42,32 +43,6 @@ struct SSHKeyNameEditorView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
-
-            Divider()
-
-            HStack {
-                if submitController.isPerforming {
-                    ProgressView()
-                        .controlSize(.small)
-                }
-
-                Spacer()
-
-                AppButton("Cancel", action: dismiss.callAsFunction)
-                    .keyboardShortcut(.cancelAction)
-                    .disabled(submitController.isPerforming)
-
-                AppButton(mode.actionTitle, tone: .primary, action: save)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(!canSave)
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 14)
-        }
-        .frame(width: 420)
-        .disabled(submitController.isPerforming)
-        .onDisappear {
-            submitController.cancel()
         }
     }
 
@@ -106,15 +81,19 @@ struct EditSSHKeyCommentView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SheetHeader(
-                title: "Edit Comment",
-                subtitle: keyName,
-                systemImage: "text.cursor"
-            )
-
-            Divider()
-
+        AppSheetScaffold(
+            title: "Edit Comment",
+            subtitle: keyName,
+            systemImage: "text.cursor",
+            width: 420,
+            confirmTitle: "Save",
+            // ⌘↩ saves: with the multi-line editor focused, a bare
+            // Return must insert a newline, so the default-action
+            // shortcut moves to Command-Return (round 9).
+            confirmUsesCommandReturn: true,
+            controller: submitController,
+            onConfirm: save
+        ) {
             VStack(alignment: .leading, spacing: 12) {
                 // Round 15 (owner decision): the Comment label is REMOVED
                 // and the textarea spans the capsule's full content width;
@@ -132,8 +111,9 @@ struct EditSSHKeyCommentView: View {
                         // makes a bare Return insert the newline instead —
                         // appended at the end of the text, the system
                         // control exposes no caret position. The sheet's
-                        // save shortcut is Command-Return (see the Save
-                        // button) and Esc stays the cancel path.
+                        // save shortcut is Command-Return (see the
+                        // scaffold's confirm button) and Esc stays the
+                        // cancel path.
                         TextField("Comment", text: $comment, axis: .vertical)
                             .lineLimit(3...8)
                             .font(.body)
@@ -154,35 +134,6 @@ struct EditSSHKeyCommentView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
-
-            Divider()
-
-            HStack {
-                if submitController.isPerforming {
-                    ProgressView()
-                        .controlSize(.small)
-                }
-
-                Spacer()
-
-                AppButton("Cancel", action: dismiss.callAsFunction)
-                    .keyboardShortcut(.cancelAction)
-                    .disabled(submitController.isPerforming)
-
-                AppButton("Save", tone: .primary, action: save)
-                    // ⌘↩ saves: with the multi-line editor focused, a bare
-                    // Return must insert a newline, so the default-action
-                    // shortcut moves to Command-Return (round 9).
-                    .keyboardShortcut(.return, modifiers: .command)
-                    .disabled(submitController.isPerforming)
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 14)
-        }
-        .frame(width: 420)
-        .disabled(submitController.isPerforming)
-        .onDisappear {
-            submitController.cancel()
         }
     }
 

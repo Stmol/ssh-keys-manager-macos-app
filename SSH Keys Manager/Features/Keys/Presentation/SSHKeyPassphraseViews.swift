@@ -11,15 +11,16 @@ struct ChangeSSHKeyPassphraseView: View {
     @State private var submitController = AsyncActionController()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SheetHeader(
-                title: "Change Passphrase",
-                subtitle: keyName,
-                systemImage: "key.horizontal"
-            )
-
-            Divider()
-
+        AppSheetScaffold(
+            title: "Change Passphrase",
+            subtitle: keyName,
+            systemImage: "key.horizontal",
+            width: 460,
+            confirmTitle: "Change",
+            canConfirm: canSave,
+            controller: submitController,
+            onConfirm: save
+        ) {
             VStack(alignment: .leading, spacing: 12) {
                 AppFormCapsule {
                     GridRow {
@@ -52,32 +53,6 @@ struct ChangeSSHKeyPassphraseView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
-
-            Divider()
-
-            HStack {
-                if submitController.isPerforming {
-                    ProgressView()
-                        .controlSize(.small)
-                }
-
-                Spacer()
-
-                AppButton("Cancel", action: dismiss.callAsFunction)
-                    .keyboardShortcut(.cancelAction)
-                    .disabled(submitController.isPerforming)
-
-                AppButton("Change", tone: .primary, action: save)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(!canSave)
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 14)
-        }
-        .frame(width: 460)
-        .disabled(submitController.isPerforming)
-        .onDisappear {
-            submitController.cancel()
         }
     }
 
@@ -116,15 +91,16 @@ struct AddSSHKeyPassphraseView: View {
     @State private var submitController = AsyncActionController()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SheetHeader(
-                title: "Add Passphrase",
-                subtitle: keyName,
-                systemImage: "lock"
-            )
-
-            Divider()
-
+        AppSheetScaffold(
+            title: "Add Passphrase",
+            subtitle: keyName,
+            systemImage: "lock",
+            width: 460,
+            confirmTitle: "Add",
+            canConfirm: canSave,
+            controller: submitController,
+            onConfirm: save
+        ) {
             VStack(alignment: .leading, spacing: 12) {
                 AppFormCapsule {
                     GridRow {
@@ -150,32 +126,6 @@ struct AddSSHKeyPassphraseView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
-
-            Divider()
-
-            HStack {
-                if submitController.isPerforming {
-                    ProgressView()
-                        .controlSize(.small)
-                }
-
-                Spacer()
-
-                AppButton("Cancel", action: dismiss.callAsFunction)
-                    .keyboardShortcut(.cancelAction)
-                    .disabled(submitController.isPerforming)
-
-                AppButton("Add", tone: .primary, action: save)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(!canSave)
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 14)
-        }
-        .frame(width: 460)
-        .disabled(submitController.isPerforming)
-        .onDisappear {
-            submitController.cancel()
         }
     }
 
