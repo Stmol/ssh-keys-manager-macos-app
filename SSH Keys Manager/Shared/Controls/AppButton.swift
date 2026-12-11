@@ -77,7 +77,6 @@ struct AppButton: View {
 }
 
 enum AppControlMetrics {
-    static let buttonCornerRadius: CGFloat = 7
     static let iconButtonSize: CGFloat = 28
     /// Desktop hit-target default (`02-design-system.md` §3): the minimum
     /// frame every standalone icon control's hit area must meet (HIG L3
@@ -95,88 +94,5 @@ struct AppInlineButton: View {
                 .lineLimit(1)
         }
         .buttonStyle(.link)
-    }
-}
-
-struct AppPopupPickerItem<SelectionValue: Hashable>: Identifiable {
-    let title: String
-    let value: SelectionValue
-
-    var id: SelectionValue {
-        value
-    }
-}
-
-struct AppPopupPicker<SelectionValue: Hashable, Content: View>: View {
-    private let title: String
-    private let selection: Binding<SelectionValue>
-    private let width: CGFloat?
-    private let hidesLabel: Bool
-    private let expands: Bool
-    private let menuItems: [AppPopupPickerItem<SelectionValue>]
-    @ViewBuilder private let content: Content
-
-    init(
-        _ title: String,
-        selection: Binding<SelectionValue>,
-        width: CGFloat? = nil,
-        hidesLabel: Bool = false,
-        expands: Bool = false,
-        @ViewBuilder content: () -> Content
-    ) {
-        self.title = title
-        self.selection = selection
-        self.width = width
-        self.hidesLabel = hidesLabel
-        self.expands = expands
-        self.menuItems = []
-        self.content = content()
-    }
-
-    var body: some View {
-        picker
-            .pickerStyle(.menu)
-            .frame(width: width, alignment: .leading)
-            .frame(maxWidth: expands ? .infinity : nil, alignment: .leading)
-    }
-
-    @ViewBuilder private var picker: some View {
-        if hidesLabel {
-            pickerContent.labelsHidden()
-        } else {
-            pickerContent
-        }
-    }
-
-    private var pickerContent: some View {
-        Picker(title, selection: selection) {
-            if menuItems.isEmpty {
-                content
-            } else {
-                ForEach(menuItems) { item in
-                    Text(item.title)
-                        .tag(item.value)
-                }
-            }
-        }
-    }
-}
-
-extension AppPopupPicker where Content == EmptyView {
-    init(
-        _ title: String,
-        selection: Binding<SelectionValue>,
-        width: CGFloat? = nil,
-        hidesLabel: Bool = false,
-        expands: Bool = false,
-        menuItems: [AppPopupPickerItem<SelectionValue>]
-    ) {
-        self.title = title
-        self.selection = selection
-        self.width = width
-        self.hidesLabel = hidesLabel
-        self.expands = expands
-        self.menuItems = menuItems
-        self.content = EmptyView()
     }
 }

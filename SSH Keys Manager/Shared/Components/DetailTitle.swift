@@ -44,7 +44,7 @@ struct SheetHeader: View {
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(.primary)
                 .frame(width: 40, height: 40)
-                .background(.quaternary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(.quaternary, in: .rect(cornerRadius: 10))
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)

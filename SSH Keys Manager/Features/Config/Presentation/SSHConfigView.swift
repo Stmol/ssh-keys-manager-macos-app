@@ -75,10 +75,8 @@ struct SSHConfigView: View {
                 // the item viewer hierarchy.
                 ToolbarItem(placement: .primaryAction) {
                     if showsSeparateActions {
-                        Button {
+                        Button("Refresh Config", systemImage: "arrow.clockwise") {
                             model.loadConfig()
-                        } label: {
-                            Label("Refresh Config", systemImage: "arrow.clockwise")
                         }
                         .font(.body.weight(.medium))
                         .disabled(model.isLoadingConfig)
@@ -99,13 +97,11 @@ struct SSHConfigView: View {
 
                 ToolbarItem(placement: .primaryAction) {
                     if showsSeparateActions {
-                        Button {
+                        Button(
+                            "Check SSH host reachability",
+                            systemImage: "dot.radiowaves.left.and.right"
+                        ) {
                             model.checkConfigHostReachability()
-                        } label: {
-                            Label(
-                                "Check SSH host reachability",
-                                systemImage: "dot.radiowaves.left.and.right"
-                            )
                         }
                         .font(.body.weight(.medium))
                         .disabled(model.isCheckingConfigHosts)
@@ -120,10 +116,8 @@ struct SSHConfigView: View {
                 ToolbarItem(placement: .primaryAction) {
                     if !showsSeparateActions {
                         Menu {
-                            Button {
+                            Button("Refresh Config", systemImage: "arrow.clockwise") {
                                 model.loadConfig()
-                            } label: {
-                                Label("Refresh Config", systemImage: "arrow.clockwise")
                             }
                             .disabled(model.isLoadingConfig)
 
@@ -134,13 +128,11 @@ struct SSHConfigView: View {
                                 showsIconOnlyLabel: false
                             )
 
-                            Button {
+                            Button(
+                                "Check SSH host reachability",
+                                systemImage: "dot.radiowaves.left.and.right"
+                            ) {
                                 model.checkConfigHostReachability()
-                            } label: {
-                                Label(
-                                    "Check SSH host reachability",
-                                    systemImage: "dot.radiowaves.left.and.right"
-                                )
                             }
                             .disabled(model.isCheckingConfigHosts)
                         } label: {
@@ -191,10 +183,8 @@ struct SSHConfigView: View {
     /// Stays disabled — never hidden — in read-only mode.
     /// One symbol weight (medium) across every toolbar action (round 4).
     private var addHostEntryButton: some View {
-        Button {
+        Button("Add Host Entry", systemImage: "plus") {
             model.activeConfigSheet = .add
-        } label: {
-            Label("Add Host Entry", systemImage: "plus")
         }
         .font(.body.weight(.medium))
         .disabled(model.isConfigFileMissing || model.isReadOnlyModeEnabled)

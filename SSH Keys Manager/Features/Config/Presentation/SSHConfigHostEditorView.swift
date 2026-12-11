@@ -153,7 +153,7 @@ private struct SSHConfigHostEditorView: View {
 
                     ScrollView {
                         VStack(alignment: .leading, spacing: 12) {
-                            ForEach(Array(properties.enumerated()), id: \.element.id) { index, property in
+                            ForEach(properties.enumerated(), id: \.element.id) { index, property in
                                 propertyRow(property, at: index)
                             }
                         }
@@ -413,10 +413,8 @@ private struct SSHConfigHostEditorView: View {
                 return
             }
 
-            await MainActor.run {
-                moveControlSnapshot = [:]
-                moveControlResetTask = nil
-            }
+            moveControlSnapshot = [:]
+            moveControlResetTask = nil
         }
     }
 

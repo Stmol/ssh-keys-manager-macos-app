@@ -105,27 +105,6 @@ struct AppFormIconMenuButton<SelectionValue: Hashable>: View {
     }
 }
 
-/// Borderless icon button with a ≥28pt hit frame: the frame must wrap the
-/// label *inside* the button, otherwise it only reserves layout space and
-/// the tappable area stays glyph-sized (audit C3; HIG L3 raised the frame
-/// from the old 20pt hard minimum to the 28pt desktop default,
-/// 02-design-system §3).
-struct AppFormIconButton: View {
-    let systemImage: String
-    var help: String?
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Label(help ?? systemImage, systemImage: systemImage)
-                .labelStyle(.iconOnly)
-                .frame(minWidth: AppControlMetrics.controlMinHit, minHeight: AppControlMetrics.controlMinHit)
-        }
-        .buttonStyle(.borderless)
-        .help(help ?? "")
-    }
-}
-
 @Observable
 @MainActor
 final class AsyncActionController {
@@ -254,7 +233,7 @@ struct AppFormCapsule<Content: View>: View {
         .padding(AppFormCapsuleMetrics.innerPadding)
         .background(
             .quinary,
-            in: RoundedRectangle(cornerRadius: AppFormCapsuleMetrics.cornerRadius, style: .continuous)
+            in: .rect(cornerRadius: AppFormCapsuleMetrics.cornerRadius)
         )
         .frame(maxWidth: .infinity, alignment: .leading)
     }

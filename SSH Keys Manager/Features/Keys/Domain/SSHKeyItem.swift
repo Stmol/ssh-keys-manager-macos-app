@@ -1,6 +1,8 @@
 import Foundation
 
-struct SSHKeyItem: Identifiable, Hashable {
+/// Pure key-file inventory value: shared across the MainActor UI layer and
+/// the nonisolated storage services, so it is nonisolated and Sendable.
+nonisolated struct SSHKeyItem: Identifiable, Hashable, Sendable {
     let id: String
     let name: String
     let publicKeyPath: String?
@@ -71,7 +73,7 @@ struct SSHKeyItem: Identifiable, Hashable {
     }
 }
 
-enum SSHKeyKind: String, Hashable {
+nonisolated enum SSHKeyKind: String, Hashable, Sendable {
     case completePair
     case privateKey
     case publicKey

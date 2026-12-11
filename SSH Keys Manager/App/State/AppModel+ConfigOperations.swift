@@ -277,36 +277,32 @@ private extension AppModel {
                 return collected
             }
 
-            await MainActor.run {
-                guard isCurrentReachabilityRun(generation: generation, directoryPath: directoryPath) else {
-                    return
-                }
-
-                for (entryID, result) in results {
-                    switch result {
-                    case .reachable:
-                        configHostStatuses[entryID] = .reachable
-                    case .unreachable:
-                        configHostStatuses[entryID] = .unreachable
-                    case .error:
-                        configHostStatuses[entryID] = .error
-                        errorCount += 1
-                    }
-                }
-            }
-        }
-
-        await MainActor.run {
             guard isCurrentReachabilityRun(generation: generation, directoryPath: directoryPath) else {
                 return
             }
 
-            isCheckingConfigHosts = false
-            configHostReachabilityTask = nil
-
-            if errorCount > 0 {
-                showConfigReachabilityErrorSummary(count: errorCount)
+            for (entryID, result) in results {
+                switch result {
+                case .reachable:
+                    configHostStatuses[entryID] = .reachable
+                case .unreachable:
+                    configHostStatuses[entryID] = .unreachable
+                case .error:
+                    configHostStatuses[entryID] = .error
+                    errorCount += 1
+                }
             }
+        }
+
+        guard isCurrentReachabilityRun(generation: generation, directoryPath: directoryPath) else {
+            return
+        }
+
+        isCheckingConfigHosts = false
+        configHostReachabilityTask = nil
+
+        if errorCount > 0 {
+            showConfigReachabilityErrorSummary(count: errorCount)
         }
     }
 

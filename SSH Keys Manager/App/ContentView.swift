@@ -12,7 +12,12 @@ struct ContentView: View {
 
     var body: some View {
         AppShellView(model: model)
-            .frame(minWidth: 960, idealWidth: 960, minHeight: 660, idealHeight: 660)
+            .frame(
+                minWidth: MainWindowMetrics.defaultSize.width,
+                idealWidth: MainWindowMetrics.defaultSize.width,
+                minHeight: MainWindowMetrics.defaultSize.height,
+                idealHeight: MainWindowMetrics.defaultSize.height
+            )
             .task {
                 await model.loadKeysIfNeeded()
                 await model.loadConfigIfNeeded()
