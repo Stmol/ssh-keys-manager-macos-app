@@ -14,14 +14,11 @@ struct SSHKeysView: View {
         AppModel.isSidebarToolbarWide(model.sidebarWidth)
     }
 
-    /// Enforced full visibility (owner decision round 6): the binding ignores
-    /// every write, so even a programmatic collapse request cannot change it.
-    private var enforcedVisibility: Binding<NavigationSplitViewVisibility> {
-        Binding(get: { .all }, set: { _ in })
-    }
-
     var body: some View {
-        NavigationSplitView(columnVisibility: enforcedVisibility) {
+        // Enforced full visibility (owner decision round 6): the constant
+        // binding ignores every write, so even a programmatic collapse
+        // request cannot change it.
+        NavigationSplitView(columnVisibility: .constant(.all)) {
             SSHKeysSidebar(
                 keys: model.displayedKeys,
                 sshDirectoryPath: model.sshDirectoryPath,
@@ -43,23 +40,7 @@ struct SSHKeysView: View {
             )
             .navigationSplitViewColumnWidth(min: AppModel.sidebarMinColumnWidth, ideal: AppModel.sidebarIdealColumnWidth, max: AppModel.sidebarMaxColumnWidth)
             .toolbar(removing: .sidebarToggle)
-            .background(
-                GeometryReader { geo in
-                    // A background reader, not onGeometryChange on the
-                    // sidebar content: the latter stops divider dragging
-                    // (measured on this bridge). No initial onAppear write:
-                    // when this tab's split tree re-attaches it lays out at
-                    // its stale width first, and writing that into the
-                    // shared model would erase the other tab's width
-                    // (PR #17 remark 5). The SidebarCollapseGuard syncs the
-                    // tree to the shared width instead; every later width
-                    // change (drag or heal) flows through onChange.
-                    Color.clear
-                        .onChange(of: geo.size.width) { _, newValue in
-                            model.sidebarWidth = newValue
-                        }
-                }
-            )
+            .modifier(SidebarWidthReporter(width: $model.sidebarWidth))
             .toolbar {
                 // Wide: [refresh][sort][filter][primary]. Narrow:
                 // [...][primary] (owner decision, round 7: the primary is
@@ -69,12 +50,13 @@ struct SSHKeysView: View {
                 // the item viewer hierarchy.
                 ToolbarItem(placement: .primaryAction) {
                     if showsSeparateActions {
-                        Button("Refresh Keys", systemImage: "arrow.clockwise") {
+                        ToolbarRefreshButton(
+                            title: "Refresh Keys",
+                            help: "Refresh SSH keys from the selected directory",
+                            isDisabled: model.isLoadingKeys
+                        ) {
                             model.loadKeys()
                         }
-                        .font(.body.weight(.medium))
-                        .disabled(model.isLoadingKeys)
-                        .help("Refresh SSH keys from the selected directory")
                     }
                 }
 
@@ -102,7 +84,7 @@ struct SSHKeysView: View {
 
                 ToolbarItem(placement: .primaryAction) {
                     if !showsSeparateActions {
-                        Menu {
+                        ToolbarOverflowMenu(help: "Refresh, sort, and filter SSH keys") {
                             Button("Refresh Keys", systemImage: "arrow.clockwise") {
                                 model.loadKeys()
                             }
@@ -121,13 +103,7 @@ struct SSHKeysView: View {
                                 otherKeyCount: model.otherKeys.count,
                                 showsIconOnlyLabel: false
                             )
-                        } label: {
-                            Label("More Actions", systemImage: "ellipsis")
-                                .labelStyle(.iconOnly)
                         }
-                        .menuIndicator(.hidden)
-                        .font(.body.weight(.medium))
-                        .help("Refresh, sort, and filter SSH keys")
                     }
                 }
 
