@@ -23,6 +23,6 @@ struct ExternalToolStatusBadge: View {
     }
 
     private var backgroundColor: Color {
-        foregroundColor.opacity(0.14)
+        AppColors.statusTint(foregroundColor)
     }
 }

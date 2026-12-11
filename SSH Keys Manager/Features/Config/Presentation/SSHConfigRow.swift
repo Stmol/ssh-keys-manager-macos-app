@@ -105,7 +105,7 @@ private struct ConfigUserBadge: View {
             .fixedSize()
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Color.primary.opacity(0.08), in: Capsule())
+            .background(AppColors.chipFill, in: Capsule())
             .help(user)
             .accessibilityLabel(user)
     }
