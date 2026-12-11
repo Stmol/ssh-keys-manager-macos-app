@@ -1,11 +1,5 @@
 import SwiftUI
 
-enum AppButtonTone {
-    case secondary
-    case primary
-    case destructive
-}
-
 struct AppButton: View {
     private let title: String
     private let systemImage: String?
@@ -73,26 +67,5 @@ struct AppButton: View {
         } else {
             Text(title)
         }
-    }
-}
-
-enum AppControlMetrics {
-    static let iconButtonSize: CGFloat = 28
-    /// Desktop hit-target default (`02-design-system.md` §3): the minimum
-    /// frame every standalone icon control's hit area must meet (HIG L3
-    /// raised the form icon buttons from the former 20pt hard minimum).
-    static let controlMinHit: CGFloat = 28
-}
-
-struct AppInlineButton: View {
-    let title: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .lineLimit(1)
-        }
-        .buttonStyle(.link)
     }
 }

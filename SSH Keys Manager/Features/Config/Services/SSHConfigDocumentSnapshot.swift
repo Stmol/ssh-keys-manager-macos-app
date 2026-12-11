@@ -187,3 +187,29 @@ extension SSHConfigDocumentSnapshot {
     }
 }
 
+
+struct SSHConfigDocumentSnapshot: Equatable {
+    var segments: [SSHConfigDocumentSegment]
+
+    nonisolated var entries: [SSHConfigEntry] {
+        segments.compactMap {
+            guard case .host(let block) = $0 else {
+                return nil
+            }
+
+            return block.entry
+        }
+    }
+
+    nonisolated func renderedContents(
+        normalizingHostIndentation: Bool = false,
+        propertyIndent: String = SSHConfigWriter.propertyIndent
+    ) -> String {
+        segments.map {
+            $0.renderedRawText(
+                normalizingHostIndentation: normalizingHostIndentation,
+                propertyIndent: propertyIndent
+            )
+        }.joined()
+    }
+}
