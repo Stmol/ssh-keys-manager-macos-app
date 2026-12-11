@@ -13,7 +13,7 @@ protocol SSHKeyActionHandling {
 final class SSHKeyFileActions: SSHKeyActionHandling {
     private let pasteboard: NSPasteboard
     private let workspace: NSWorkspace
-    private var pendingClear: DispatchWorkItem?
+    private var pendingClear: Task<Void, Never>?
 
     init(
         pasteboard: NSPasteboard = .general,
@@ -57,6 +57,10 @@ final class SSHKeyFileActions: SSHKeyActionHandling {
         pasteboard.clearContents()
         pasteboard.setString(contents, forType: .string)
         let copiedChangeCount = pasteboard.changeCount
+        // The clear must outlive this instance (the original DispatchWorkItem
+        // captured the pasteboard strongly), so the task captures the
+        // pasteboard directly and only the bookkeeping needs self.
+        let pasteboard = self.pasteboard
 
         pendingClear?.cancel()
         pendingClear = nil
@@ -65,8 +69,9 @@ final class SSHKeyFileActions: SSHKeyActionHandling {
             return
         }
 
-        let workItem = DispatchWorkItem { [weak self] in
-            guard let self else {
+        pendingClear = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled else {
                 return
             }
 
@@ -74,11 +79,8 @@ final class SSHKeyFileActions: SSHKeyActionHandling {
                 pasteboard.clearContents()
             }
 
-            pendingClear = nil
+            self?.pendingClear = nil
         }
-
-        pendingClear = workItem
-        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: workItem)
     }
 }
 
