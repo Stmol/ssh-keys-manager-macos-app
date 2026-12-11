@@ -94,7 +94,7 @@ enum SSHKeysSidebarEmptyState {
     }
 }
 
-/// Keys-area list filter as a native menu with checkmarked toggles.
+/// Keys-area list filter as a native menu with a checkmarked inline picker.
 struct SSHKeyFilterMenu: View {
     @Binding var selectedList: SSHKeyListKind
     let completePairCount: Int
@@ -105,9 +105,15 @@ struct SSHKeyFilterMenu: View {
 
     var body: some View {
         Menu {
-            Toggle("All (\(completePairCount + otherKeyCount))", isOn: listBinding(.all))
-            Toggle("Complete Pairs (\(completePairCount))", isOn: listBinding(.completePairs))
-            Toggle("Other Files (\(otherKeyCount))", isOn: listBinding(.otherKeys))
+            Picker("Filter SSH keys", selection: $selectedList) {
+                Text("All (\(completePairCount + otherKeyCount))")
+                    .tag(SSHKeyListKind.all)
+                Text("Complete Pairs (\(completePairCount))")
+                    .tag(SSHKeyListKind.completePairs)
+                Text("Other Files (\(otherKeyCount))")
+                    .tag(SSHKeyListKind.otherKeys)
+            }
+            .pickerStyle(.inline)
         } label: {
             if showsIconOnlyLabel {
                 Label("Filter SSH keys", systemImage: "line.3.horizontal.decrease.circle")
@@ -118,16 +124,5 @@ struct SSHKeyFilterMenu: View {
         }
         .menuIndicator(showsIconOnlyLabel ? .hidden : .automatic)
         .help("Filter SSH keys")
-    }
-
-    private func listBinding(_ kind: SSHKeyListKind) -> Binding<Bool> {
-        Binding(
-            get: { selectedList == kind },
-            set: { isSelected in
-                if isSelected {
-                    selectedList = kind
-                }
-            }
-        )
     }
 }

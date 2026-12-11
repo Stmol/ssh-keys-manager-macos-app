@@ -1,10 +1,10 @@
 import SwiftUI
 
-protocol SortOrderOption: CaseIterable, Identifiable, Equatable {
+protocol SortOrderOption: CaseIterable, Identifiable, Hashable {
     var title: String { get }
 }
 
-/// Sort order as a native toolbar menu with checkmarked toggles.
+/// Sort order as a native toolbar menu with a checkmarked inline picker.
 struct SortOrderMenu<Option: SortOrderOption>: View {
     @Binding var sortOrder: Option
     let help: String
@@ -15,9 +15,12 @@ struct SortOrderMenu<Option: SortOrderOption>: View {
 
     var body: some View {
         Menu {
-            ForEach(Array(Option.allCases)) { order in
-                Toggle(order.title, isOn: selectionBinding(for: order))
+            Picker(accessibilityLabel, selection: $sortOrder) {
+                ForEach(Array(Option.allCases)) { order in
+                    Text(order.title).tag(order)
+                }
             }
+            .pickerStyle(.inline)
         } label: {
             if showsIconOnlyLabel {
                 Label(accessibilityLabel, systemImage: "arrow.up.arrow.down")
@@ -28,16 +31,5 @@ struct SortOrderMenu<Option: SortOrderOption>: View {
         }
         .menuIndicator(showsIconOnlyLabel ? .hidden : .automatic)
         .help(help)
-    }
-
-    private func selectionBinding(for order: Option) -> Binding<Bool> {
-        Binding(
-            get: { sortOrder == order },
-            set: { isSelected in
-                if isSelected {
-                    sortOrder = order
-                }
-            }
-        )
     }
 }
