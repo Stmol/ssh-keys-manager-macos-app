@@ -28,7 +28,7 @@ struct SSHConfigRow: View {
     }
 
     private func rowContent(showsBadge: Bool) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: AppControlMetrics.rowIconTitleSpacing) {
             ConfigRowIcon(isSelected: isSelected)
             // Flexible with a small ideal: the text claims all leftover
             // width in the chosen variant, but ViewThatFits measures the
@@ -125,7 +125,11 @@ private struct ConfigRowIcon: View {
         Image(systemName: "server.rack")
             .font(.body.weight(.semibold))
             .sidebarRowIconTint(isSelected: isSelected)
-            .frame(width: 24)
+            // 1:1 square cell with symmetric horizontal padding (owner
+            // revision, follow-up round) — mirrors KeyRowIcon through the
+            // same AppControlMetrics tokens.
+            .frame(width: AppControlMetrics.rowIconCellSize, height: AppControlMetrics.rowIconCellSize)
+            .padding(.leading, AppControlMetrics.rowIconLeadingPadding)
     }
 }
 

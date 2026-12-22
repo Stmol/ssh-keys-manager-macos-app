@@ -8,8 +8,8 @@ struct ExternalToolStatusBadge: View {
         Label(status.title, systemImage: systemImage)
             .font(.callout.weight(.semibold))
             .foregroundStyle(foregroundColor)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.horizontal, AppControlMetrics.pillHorizontalPadding)
+            .padding(.vertical, AppControlMetrics.pillVerticalPadding)
             .background(backgroundColor, in: Capsule())
             .accessibilityLabel("ssh-keygen status: \(status.title)")
     }

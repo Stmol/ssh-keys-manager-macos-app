@@ -34,7 +34,7 @@ struct SSHKeyRow: View {
     }
 
     private func rowContent(showsBadge: Bool) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: AppControlMetrics.rowIconTitleSpacing) {
             KeyRowIcon(isPassphraseProtected: key.isPassphraseProtected, isSelected: isSelected)
             // Flexible with a small ideal (see SSHConfigRow): the text
             // claims all leftover width, and the 60pt ideal is the
@@ -57,7 +57,13 @@ private struct KeyRowIcon: View {
         Image(systemName: isPassphraseProtected ? "lock.fill" : "key.fill")
             .font(.body.weight(.semibold))
             .sidebarRowIconTint(isSelected: isSelected)
-            .frame(width: 24)
+            // 1:1 square cell with symmetric horizontal padding (owner
+            // revision, follow-up round): the cell is square, the glyph
+            // centers in it, and the leading pad equalizes the List's
+            // content inset with the title spacing so the icon reads as
+            // sitting in a square box at every sidebar width.
+            .frame(width: AppControlMetrics.rowIconCellSize, height: AppControlMetrics.rowIconCellSize)
+            .padding(.leading, AppControlMetrics.rowIconLeadingPadding)
     }
 }
 
