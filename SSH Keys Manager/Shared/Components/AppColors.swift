@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// One source of truth for the app's custom color recipes (color parity,
@@ -48,4 +49,32 @@ enum AppColors {
     /// Warning card fill: orange at 10% — the external-tool warning card
     /// in Settings.
     static let warningFill = Color.orange.opacity(0.10)
+
+    /// The reachability status dot palette (owner revision, PR #21
+    /// follow-up round): the raw systemGreen/systemRed measured too
+    /// saturated in the host list (cores #00C444 / #FF0036 in light
+    /// mode) and, on the selected row's light glass fill (#D7D7D8 at
+    /// the owner's glass tint setting), the green merged into the fill
+    /// at ~1.7:1. The recipe mixes the status color toward the LABEL
+    /// color: brightness drops (the dots read quiet, not neon) while
+    /// the luminance pulls AWAY from the light fill — the opposite of
+    /// an opacity blend, which would wash the dot toward the very fill
+    /// it must stand apart from (a 50% green-over-fill blend measured
+    /// WORSE than the status quo). The selected row blends slightly
+    /// deeper than plain rows for the extra separation. Two states, not
+    /// three: the focused and unfocused selection fills differ by ~4%
+    /// luminance (#D7D7D8 vs #E7E7E8, measured), so one selected value
+    /// serves both — verified by pixel capture in both focus states.
+    /// Every input stays semantic (systemGreen/systemRed/systemOrange
+    /// and labelColor), so the blend flips automatically in dark mode —
+    /// labelColor turns white and the dot lightens against dark fills —
+    /// and strengthens under increased contrast.
+    static func statusDot(_ color: Color, isSelected: Bool) -> Color {
+        let base = NSColor(color).usingColorSpace(.sRGB) ?? .labelColor
+        let blended = base.blended(
+            withFraction: isSelected ? 0.55 : 0.45,
+            of: .labelColor
+        )
+        return Color(nsColor: blended ?? base)
+    }
 }

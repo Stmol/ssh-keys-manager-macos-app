@@ -41,7 +41,7 @@ struct SSHConfigRow: View {
                 ConfigUserBadge(user: user)
             }
             if let status {
-                ConfigHostReachabilityIndicator(status: status)
+                ConfigHostReachabilityIndicator(status: status, isSelected: isSelected)
             }
         }
     }
@@ -54,6 +54,11 @@ struct SSHConfigRow: View {
 /// all when the user reduced motion.
 private struct ConfigHostReachabilityIndicator: View {
     let status: SSHConfigHostReachabilityStatus
+    /// Driven by the row's single selection binding (one behavior, one
+    /// path): the dot deepens on the selected row through the shared
+    /// AppColors.statusDot recipe so it stays clearly apart from the
+    /// light glass selection fill (owner revision, PR #21 follow-up).
+    let isSelected: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -71,11 +76,11 @@ private struct ConfigHostReachabilityIndicator: View {
         case .checking:
             return .secondary
         case .reachable:
-            return .green
+            return AppColors.statusDot(.green, isSelected: isSelected)
         case .unreachable:
-            return .red
+            return AppColors.statusDot(.red, isSelected: isSelected)
         case .error:
-            return .orange
+            return AppColors.statusDot(.orange, isSelected: isSelected)
         }
     }
 
