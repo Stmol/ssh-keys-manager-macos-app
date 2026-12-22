@@ -33,7 +33,7 @@ struct DeleteSSHKeyConfirmationView: View {
                             .padding(.horizontal, 10)
                             .padding(.vertical, 8)
                             .background(
-                                Color(nsColor: .controlBackgroundColor),
+                                .quaternary,
                                 in: .rect(cornerRadius: 10)
                             )
                     }

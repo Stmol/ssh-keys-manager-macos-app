@@ -18,10 +18,10 @@ struct ExternalToolWarning: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.orange.opacity(0.10), in: .rect(cornerRadius: 8))
+        .background(AppColors.warningFill, in: .rect(cornerRadius: 8))
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(Color.orange.opacity(0.22), lineWidth: 1)
+                .strokeBorder(AppColors.warningStroke, lineWidth: 1)
         }
     }
 }
