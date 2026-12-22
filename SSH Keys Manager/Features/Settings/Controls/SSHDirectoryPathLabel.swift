@@ -10,7 +10,10 @@ struct SSHDirectoryPathLabel: View {
             .textSelection(.enabled)
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+            .background(
+                .quaternary,
+                in: .rect(cornerRadius: AppSectionMetrics.boxCornerRadius, style: .continuous)
+            )
             .lineLimit(1)
             .truncationMode(.head)
             .frame(maxWidth: .infinity, alignment: .leading)

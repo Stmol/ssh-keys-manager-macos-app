@@ -19,12 +19,25 @@ enum AppColors {
         color.opacity(0.14)
     }
 
+    /// Section card fill: quaternary at 30% — the one section gray shared
+    /// by both windows. The Settings window's system grouped-form section
+    /// cards already render this value (pixel-verified light mode
+    /// rgb(247,247,247)); the main window's InfoCards use the same token so
+    /// the two windows cannot drift apart again. Derived from the semantic
+    /// hierarchy color, so it adapts to light, dark, and
+    /// increased-contrast contexts like every other token here.
+    /// A computed property rather than a `let`: the recipe composes the
+    /// semantic hierarchical style with `.opacity`, whose result is an
+    /// opaque `some ShapeStyle` a stored property cannot name.
+    static var sectionFill: some ShapeStyle {
+        HierarchicalShapeStyle.quaternary.opacity(0.3)
+    }
+
     /// Identity chip fill: primary at 8% — the key type badge and the
     /// host user badge in the sidebar lists.
     static let chipFill = Color.primary.opacity(0.08)
 
-    /// Warning card fill and stroke: orange at 10% / 22% — the
-    /// external-tool warning card in Settings.
+    /// Warning card fill: orange at 10% — the external-tool warning card
+    /// in Settings.
     static let warningFill = Color.orange.opacity(0.10)
-    static let warningStroke = Color.orange.opacity(0.22)
 }
