@@ -39,6 +39,7 @@ struct SSHKeyList: View {
                     }
                 }
                 .listStyle(.sidebar)
+                .sidebarListInitialFocus()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

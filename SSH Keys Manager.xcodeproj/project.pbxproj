@@ -163,6 +163,7 @@
 		A000000000000000000010CE /* SidebarRowIconTint.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000CE /* SidebarRowIconTint.swift */; };
 		A000000000000000000010CF /* SidebarSubtitleStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000CF /* SidebarSubtitleStyle.swift */; };
 		A000000000000000000010D0 /* AppSectionMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000D0 /* AppSectionMetrics.swift */; };
+		A000000000000000000010D1 /* SidebarListInitialFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000D1 /* SidebarListInitialFocus.swift */; };
 		A000000000000000000010AE /* DividerCursorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000AE /* DividerCursorView.swift */; };
 		A000000000000000000010AF /* MainWindowMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000AF /* MainWindowMetrics.swift */; };
 		A000000000000000000010B0 /* SettingsWindowMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000B0 /* SettingsWindowMetrics.swift */; };
@@ -364,6 +365,7 @@
 		A000000000000000000000CE /* SidebarRowIconTint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarRowIconTint.swift; sourceTree = "<group>"; };
 		A000000000000000000000CF /* SidebarSubtitleStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarSubtitleStyle.swift; sourceTree = "<group>"; };
 		A000000000000000000000D0 /* AppSectionMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSectionMetrics.swift; sourceTree = "<group>"; };
+		A000000000000000000000D1 /* SidebarListInitialFocus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarListInitialFocus.swift; sourceTree = "<group>"; };
 		A000000000000000000000AE /* DividerCursorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DividerCursorView.swift; sourceTree = "<group>"; };
 		A000000000000000000000AF /* MainWindowMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowMetrics.swift; sourceTree = "<group>"; };
 		A000000000000000000000B0 /* SettingsWindowMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowMetrics.swift; sourceTree = "<group>"; };
@@ -669,6 +671,7 @@
 				A000000000000000000000CE /* SidebarRowIconTint.swift */,
 				A000000000000000000000CF /* SidebarSubtitleStyle.swift */,
 				A000000000000000000000D0 /* AppSectionMetrics.swift */,
+				A000000000000000000000D1 /* SidebarListInitialFocus.swift */,
 				A00000000000000000000061 /* AppSheetScaffold.swift */,
 				A0000000000000000000002A /* CopyableDetailValue.swift */,
 				A00000000000000000000009 /* DetailField.swift */,
@@ -1049,6 +1052,7 @@
 				A000000000000000000010CE /* SidebarRowIconTint.swift in Sources */,
 				A000000000000000000010CF /* SidebarSubtitleStyle.swift in Sources */,
 				A000000000000000000010D0 /* AppSectionMetrics.swift in Sources */,
+				A000000000000000000010D1 /* SidebarListInitialFocus.swift in Sources */,
 				A000000000000000000010AE /* DividerCursorView.swift in Sources */,
 				A000000000000000000010AF /* MainWindowMetrics.swift in Sources */,
 				A000000000000000000010B0 /* SettingsWindowMetrics.swift in Sources */,
