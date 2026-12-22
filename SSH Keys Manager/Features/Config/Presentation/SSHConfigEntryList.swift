@@ -51,6 +51,7 @@ struct SSHConfigEntryList: View {
                     }
                 }
                 .listStyle(.sidebar)
+                .sidebarListInitialFocus()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
