@@ -39,7 +39,11 @@ struct SSHConfigEntryList: View {
             } else {
                 List(selection: $selectedEntryID) {
                     ForEach(entries) { entry in
-                        SSHConfigRow(entry: entry, status: hostStatuses[entry.id])
+                        SSHConfigRow(
+                            entry: entry,
+                            status: hostStatuses[entry.id],
+                            isSelected: entry.id == selectedEntryID
+                        )
                             .tag(entry.id)
                             .contextMenu {
                                 contextMenu(for: entry)

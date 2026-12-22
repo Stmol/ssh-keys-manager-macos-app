@@ -13,8 +13,8 @@ struct ReadOnlyModeStatusBadge: View {
             .font(.caption2.weight(.semibold))
             .labelStyle(.titleAndIcon)
             .foregroundStyle(.green)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.horizontal, AppControlMetrics.pillHorizontalPadding)
+            .padding(.vertical, AppControlMetrics.pillVerticalPadding)
             .background(AppColors.statusTint(.green), in: Capsule())
             .accessibilityLabel("Read-only mode is enabled")
     }

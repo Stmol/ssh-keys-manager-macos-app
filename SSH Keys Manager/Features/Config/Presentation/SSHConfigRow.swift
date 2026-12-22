@@ -12,6 +12,13 @@ import SwiftUI
 struct SSHConfigRow: View {
     let entry: SSHConfigEntry
     let status: SSHConfigHostReachabilityStatus?
+    /// Driven by the list's single selection binding: click, arrow-key,
+    /// and search-filtered selection all flow through it (one behavior,
+    /// one path). Mirrors SSHKeyRow's treatment: accent-color icon,
+    /// regular title, ONLY the selected row emphasized. The selected
+    /// row's icon color comes from the shared SidebarRowIconTint
+    /// (primary when focused, accent when unfocused — see SSHKeyRow).
+    let isSelected: Bool
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -21,20 +28,20 @@ struct SSHConfigRow: View {
     }
 
     private func rowContent(showsBadge: Bool) -> some View {
-        HStack(spacing: 10) {
-            ConfigRowIcon()
+        HStack(spacing: AppControlMetrics.rowIconTitleSpacing) {
+            ConfigRowIcon(isSelected: isSelected)
             // Flexible with a small ideal: the text claims all leftover
             // width in the chosen variant, but ViewThatFits measures the
             // variant's ideal against the column — the 60pt ideal is the
             // guaranteed minimum the title keeps before the badge variant
             // is abandoned.
-            ConfigRowText(entry: entry)
+            ConfigRowText(entry: entry, isSelected: isSelected)
                 .frame(idealWidth: 60, maxWidth: .infinity, alignment: .leading)
             if showsBadge, let user = entry.user {
                 ConfigUserBadge(user: user)
             }
             if let status {
-                ConfigHostReachabilityIndicator(status: status)
+                ConfigHostReachabilityIndicator(status: status, isSelected: isSelected)
             }
         }
     }
@@ -47,6 +54,11 @@ struct SSHConfigRow: View {
 /// all when the user reduced motion.
 private struct ConfigHostReachabilityIndicator: View {
     let status: SSHConfigHostReachabilityStatus
+    /// Driven by the row's single selection binding (one behavior, one
+    /// path): the dot deepens on the selected row through the shared
+    /// AppColors.statusDot recipe so it stays clearly apart from the
+    /// light glass selection fill (owner revision, PR #21 follow-up).
+    let isSelected: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -64,11 +76,11 @@ private struct ConfigHostReachabilityIndicator: View {
         case .checking:
             return .secondary
         case .reachable:
-            return .green
+            return AppColors.statusDot(.green, isSelected: isSelected)
         case .unreachable:
-            return .red
+            return AppColors.statusDot(.red, isSelected: isSelected)
         case .error:
-            return .orange
+            return AppColors.statusDot(.orange, isSelected: isSelected)
         }
     }
 
@@ -103,8 +115,8 @@ private struct ConfigUserBadge: View {
             .font(.caption2.weight(.semibold))
             .foregroundStyle(.secondary)
             .fixedSize()
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.horizontal, AppControlMetrics.pillHorizontalPadding)
+            .padding(.vertical, AppControlMetrics.pillVerticalPadding)
             .background(AppColors.chipFill, in: Capsule())
             .help(user)
             .accessibilityLabel(user)
@@ -112,26 +124,37 @@ private struct ConfigUserBadge: View {
 }
 
 private struct ConfigRowIcon: View {
+    let isSelected: Bool
+
     var body: some View {
         Image(systemName: "server.rack")
             .font(.body.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .frame(width: 24)
+            .sidebarRowIconTint(isSelected: isSelected)
+            // 1:1 square cell with symmetric horizontal padding (owner
+            // revision, follow-up round) — mirrors KeyRowIcon through the
+            // same AppControlMetrics tokens.
+            .frame(width: AppControlMetrics.rowIconCellSize, height: AppControlMetrics.rowIconCellSize)
+            .padding(.leading, AppControlMetrics.rowIconLeadingPadding)
     }
 }
 
 private struct ConfigRowText: View {
     let entry: SSHConfigEntry
+    let isSelected: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
+            // Regular body weight unselected, semibold ONLY for the
+            // selected row — the classic macOS sidebar pattern where
+            // the selected item's label is the one emphasized label.
             Text(entry.host)
-                .font(.headline)
+                .font(isSelected ? .headline : .body)
                 .lineLimit(1)
                 .truncationMode(.tail)
+            // The shared sidebar subtitle token (owner revision 2): the
+            // header path label renders through this same style.
             Text(entry.hostName)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .sidebarSubtitleStyle()
                 .lineLimit(1)
                 .truncationMode(.tail)
         }

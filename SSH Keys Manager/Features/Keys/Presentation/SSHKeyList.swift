@@ -31,7 +31,7 @@ struct SSHKeyList: View {
             } else {
                 List(selection: $selectedKeyID) {
                     ForEach(keys) { key in
-                        SSHKeyRow(key: key)
+                        SSHKeyRow(key: key, isSelected: key.id == selectedKeyID)
                             .tag(key.id)
                             .contextMenu {
                                 contextMenu(for: key)
