@@ -51,30 +51,53 @@ enum AppColors {
     static let warningFill = Color.orange.opacity(0.10)
 
     /// The reachability status dot palette (owner revision, PR #21
-    /// follow-up round): the raw systemGreen/systemRed measured too
-    /// saturated in the host list (cores #00C444 / #FF0036 in light
-    /// mode) and, on the selected row's light glass fill (#D7D7D8 at
-    /// the owner's glass tint setting), the green merged into the fill
-    /// at ~1.7:1. The recipe mixes the status color toward the LABEL
-    /// color: brightness drops (the dots read quiet, not neon) while
-    /// the luminance pulls AWAY from the light fill — the opposite of
-    /// an opacity blend, which would wash the dot toward the very fill
-    /// it must stand apart from (a 50% green-over-fill blend measured
-    /// WORSE than the status quo). The selected row blends slightly
-    /// deeper than plain rows for the extra separation. Two states, not
-    /// three: the focused and unfocused selection fills differ by ~4%
-    /// luminance (#D7D7D8 vs #E7E7E8, measured), so one selected value
-    /// serves both — verified by pixel capture in both focus states.
-    /// Every input stays semantic (systemGreen/systemRed/systemOrange
-    /// and labelColor), so the blend flips automatically in dark mode —
-    /// labelColor turns white and the dot lightens against dark fills —
-    /// and strengthens under increased contrast.
-    static func statusDot(_ color: Color, isSelected: Bool) -> Color {
-        let base = NSColor(color).usingColorSpace(.sRGB) ?? .labelColor
-        let blended = base.blended(
-            withFraction: isSelected ? 0.55 : 0.45,
-            of: .labelColor
-        )
-        return Color(nsColor: blended ?? base)
+    /// follow-up): exact Apple system-color variants, owner-specified.
+    /// Plain rows use the current appearance's system color (green
+    /// #34C759 / red #FF3B30 in light mode); the selected row uses the
+    /// paired variant (green #30D158 / red #FF453A) so the dot stands
+    /// out against the light glass selection fill instead of sinking
+    /// into it. Dark mode mirrors the same pairs: the system dark
+    /// variants on plain rows, the brighter light variants on the
+    /// selected row's dark fill. The values are Apple's own
+    /// systemGreen/systemRed (and systemOrange) light + dark pair —
+    /// intentionally exact rather than derived, per the owner's
+    /// palette decision.
+    static func statusDot(_ tint: StatusDotTint, isSelected: Bool) -> Color {
+        switch (tint, isSelected) {
+        case (.green, false):
+            return dynamicStatusDot(light: 0x34C759, dark: 0x30D158)
+        case (.green, true):
+            return dynamicStatusDot(light: 0x30D158, dark: 0x34C759)
+        case (.red, false):
+            return dynamicStatusDot(light: 0xFF3B30, dark: 0xFF453A)
+        case (.red, true):
+            return dynamicStatusDot(light: 0xFF453A, dark: 0xFF3B30)
+        case (.orange, false):
+            return dynamicStatusDot(light: 0xFF9500, dark: 0xFF9F0A)
+        case (.orange, true):
+            return dynamicStatusDot(light: 0xFF9F0A, dark: 0xFF9500)
+        }
+    }
+
+    /// The semantic status tints the reachability dot palette covers.
+    enum StatusDotTint {
+        case green
+        case red
+        case orange
+    }
+
+    /// An exact-value status dot color that flips with the appearance:
+    /// `light` renders in light mode (and `dark` in dark mode).
+    private static func dynamicStatusDot(light: UInt32, dark: UInt32) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.darkAqua, .vibrantDark]) != nil
+            let hex = isDark ? dark : light
+            return NSColor(
+                srgbRed: CGFloat((hex >> 16) & 0xFF) / 255.0,
+                green: CGFloat((hex >> 8) & 0xFF) / 255.0,
+                blue: CGFloat(hex & 0xFF) / 255.0,
+                alpha: 1
+            )
+        })
     }
 }
