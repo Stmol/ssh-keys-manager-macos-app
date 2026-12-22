@@ -37,10 +37,9 @@ struct SSHSubfolderSelectionList: View {
             }
         }
         .frame(height: 280)
-        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
-        }
+        .background(
+            AppColors.sectionFill,
+            in: .rect(cornerRadius: AppSectionMetrics.boxCornerRadius, style: .continuous)
+        )
     }
 }

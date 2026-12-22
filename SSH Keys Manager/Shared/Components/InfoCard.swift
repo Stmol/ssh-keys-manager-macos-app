@@ -21,10 +21,9 @@ struct InfoCard<Content: View>: View {
         }
         .padding(padding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 16)
-                .fill(.quaternary)
-                .stroke(.quaternary, lineWidth: 1)
-        }
+        .background(
+            AppColors.sectionFill,
+            in: .rect(cornerRadius: AppSectionMetrics.cardCornerRadius, style: .continuous)
+        )
     }
 }

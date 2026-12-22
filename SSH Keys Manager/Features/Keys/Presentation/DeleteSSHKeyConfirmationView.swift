@@ -34,7 +34,7 @@ struct DeleteSSHKeyConfirmationView: View {
                             .padding(.vertical, 8)
                             .background(
                                 .quaternary,
-                                in: .rect(cornerRadius: 10)
+                                in: .rect(cornerRadius: AppSectionMetrics.boxCornerRadius, style: .continuous)
                             )
                     }
                 }

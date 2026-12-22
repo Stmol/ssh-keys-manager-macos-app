@@ -18,10 +18,9 @@ struct ExternalToolWarning: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.warningFill, in: .rect(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(AppColors.warningStroke, lineWidth: 1)
-        }
+        .background(
+            AppColors.warningFill,
+            in: .rect(cornerRadius: AppSectionMetrics.boxCornerRadius, style: .continuous)
+        )
     }
 }
