@@ -23,6 +23,14 @@ enum AppColors {
     /// host user badge in the sidebar lists.
     static let chipFill = Color.primary.opacity(0.08)
 
+    /// Hover affordance fill: the system quaternary label color — the
+    /// light neutral pill that fades in behind the sidebar path label
+    /// on hover (RevealPathButton), matching the first-party hover
+    /// treatment for clickable inline labels. Derived from a semantic
+    /// system color, so it adapts to light, dark, and
+    /// increased-contrast contexts automatically.
+    static let hoverFill = Color(nsColor: .quaternaryLabelColor)
+
     /// Warning card fill and stroke: orange at 10% / 22% — the
     /// external-tool warning card in Settings.
     static let warningFill = Color.orange.opacity(0.10)
