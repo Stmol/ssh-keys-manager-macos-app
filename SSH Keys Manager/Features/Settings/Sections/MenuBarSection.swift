@@ -1,24 +1,32 @@
 import AppKit
 import SwiftUI
 
+/// The "Show app icon" presence setting: one pop-up picker with the three
+/// mutually exclusive presence modes, replacing the former "Show in Menu
+/// Bar" / "Minimize to Menu Bar" toggle pair. The row description names
+/// the current mode's behavior (HIG writing.md: "If the setting label
+/// isn't enough, add an explanation"); the change applies immediately
+/// through the presence coordinator, without reopening Settings.
 struct MenuBarSection: View {
     @Bindable var model: AppModel
 
     var body: some View {
         Section {
-            SettingsToggleRow(
-                title: "Show in Menu Bar",
-                description: "Show the app's icon in the menu bar with quick access to your recent keys.",
-                help: "Show or hide the app's menu bar icon",
-                isOn: $model.showsMenuBarItem
-            )
+            HStack(alignment: .center) {
+                SettingsRowLabel(
+                    title: "Show app icon",
+                    description: model.appPresenceMode.settingsDescription
+                )
+                Spacer(minLength: 0)
 
-            SettingsToggleRow(
-                title: "Minimize to Menu Bar",
-                description: "Hides the Dock icon and keeps the app available from the menu bar when the yellow window button is clicked.",
-                help: "Hide the app in the menu bar instead of minimizing it to the Dock",
-                isOn: $model.isMinimizeToMenuBarEnabled
-            )
+                AppFormMenuPicker(
+                    selection: $model.appPresenceMode,
+                    items: AppPresenceMode.allCases.map {
+                        AppFormMenuItem(title: $0.title, value: $0)
+                    },
+                    help: "Choose where the app is shown while it runs"
+                )
+            }
         } header: {
             Text("Menu Bar")
         }

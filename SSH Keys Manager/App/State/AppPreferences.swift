@@ -9,8 +9,7 @@ protocol AppPreferencesManaging {
     var hostPropertyIndentation: SSHConfigHostPropertyIndentation { get }
     var configBackupLimit: Int { get }
     var isReadOnlyModeEnabled: Bool { get }
-    var isMinimizeToMenuBarEnabled: Bool { get }
-    var showsMenuBarItem: Bool { get }
+    var appPresenceMode: AppPresenceMode { get }
     var clipboardClearSeconds: Int { get }
     var confirmPrivateKeyCopy: Bool { get }
     func setSSHDirectoryPath(_ path: String)
@@ -21,8 +20,7 @@ protocol AppPreferencesManaging {
     func setHostPropertyIndentation(_ indentation: SSHConfigHostPropertyIndentation)
     func setConfigBackupLimit(_ limit: Int)
     func setReadOnlyModeEnabled(_ isEnabled: Bool)
-    func setMinimizeToMenuBarEnabled(_ isEnabled: Bool)
-    func setShowsMenuBarItem(_ isEnabled: Bool)
+    func setAppPresenceMode(_ mode: AppPresenceMode)
     func setClipboardClearSeconds(_ seconds: Int)
     func setConfirmPrivateKeyCopy(_ isEnabled: Bool)
 }
@@ -40,8 +38,13 @@ struct AppPreferences: AppPreferencesManaging {
         static let hostPropertyIndentation = "hostPropertyIndentation"
         static let configBackupLimit = "configBackupLimit"
         static let isReadOnlyModeEnabled = "isReadOnlyModeEnabled"
-        static let isMinimizeToMenuBarEnabled = "isMinimizeToMenuBarEnabled"
-        static let showsMenuBarItem = "showsMenuBarItem"
+        static let appPresenceMode = "appPresenceMode"
+        // Legacy keys of the pre-mode "Show in Menu Bar" / "Minimize to
+        // Menu Bar" toggles: read once to migrate into appPresenceMode,
+        // never written. Kept so an upgrade maps every user's combination
+        // onto a presence mode (see `migratedLegacyPresenceMode()`).
+        static let legacyMinimizeToMenuBarEnabled = "isMinimizeToMenuBarEnabled"
+        static let legacyShowsMenuBarItem = "showsMenuBarItem"
         static let clipboardClearSeconds = "clipboardClearSeconds"
         static let confirmPrivateKeyCopy = "confirmPrivateKeyCopy"
     }
@@ -93,12 +96,34 @@ struct AppPreferences: AppPreferencesManaging {
         userDefaults.bool(forKey: Keys.isReadOnlyModeEnabled)
     }
 
-    var isMinimizeToMenuBarEnabled: Bool {
-        userDefaults.bool(forKey: Keys.isMinimizeToMenuBarEnabled)
+    var appPresenceMode: AppPresenceMode {
+        guard let storedMode = userDefaults.string(forKey: Keys.appPresenceMode) else {
+            let mode = migratedLegacyPresenceMode()
+            if userDefaults.object(forKey: Keys.legacyMinimizeToMenuBarEnabled) != nil ||
+                userDefaults.object(forKey: Keys.legacyShowsMenuBarItem) != nil {
+                setAppPresenceMode(mode)
+            }
+            return mode
+        }
+
+        return AppPresenceMode(rawValue: storedMode) ?? .default
     }
 
-    var showsMenuBarItem: Bool {
-        userDefaults.object(forKey: Keys.showsMenuBarItem) as? Bool ?? true
+    /// One-time migration from the legacy boolean pair onto the presence
+    /// mode: "Minimize to Menu Bar" on meant a menu-bar-only app (the
+    /// minimize flow hid the Dock icon), "Show in Menu Bar" off meant
+    /// Dock only, and the untouched default (menu bar icon on, minimize
+    /// off) maps to Dock and menu bar. Legacy keys are only read here.
+    private func migratedLegacyPresenceMode() -> AppPresenceMode {
+        if userDefaults.bool(forKey: Keys.legacyMinimizeToMenuBarEnabled) {
+            return .menuBarOnly
+        }
+
+        if userDefaults.object(forKey: Keys.legacyShowsMenuBarItem) as? Bool == false {
+            return .dockOnly
+        }
+
+        return .default
     }
 
     var clipboardClearSeconds: Int {
@@ -154,12 +179,8 @@ struct AppPreferences: AppPreferencesManaging {
         userDefaults.set(isEnabled, forKey: Keys.isReadOnlyModeEnabled)
     }
 
-    func setMinimizeToMenuBarEnabled(_ isEnabled: Bool) {
-        userDefaults.set(isEnabled, forKey: Keys.isMinimizeToMenuBarEnabled)
-    }
-
-    func setShowsMenuBarItem(_ isEnabled: Bool) {
-        userDefaults.set(isEnabled, forKey: Keys.showsMenuBarItem)
+    func setAppPresenceMode(_ mode: AppPresenceMode) {
+        userDefaults.set(mode.rawValue, forKey: Keys.appPresenceMode)
     }
 
     func setClipboardClearSeconds(_ seconds: Int) {

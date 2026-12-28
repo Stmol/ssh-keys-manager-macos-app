@@ -3,12 +3,21 @@ import AppKit
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
     private let menu = NSMenu()
-    private var model: AppModel
-    private var showApp: () -> Void
+    private let model: AppModel
+    private let showApp: () -> Void
+    private let hideApp: () -> Void
+    private let isMainWindowVisible: () -> Bool
 
-    init(model: AppModel, showApp: @escaping () -> Void) {
+    init(
+        model: AppModel,
+        showApp: @escaping () -> Void,
+        hideApp: @escaping () -> Void,
+        isMainWindowVisible: @escaping () -> Bool
+    ) {
         self.model = model
         self.showApp = showApp
+        self.hideApp = hideApp
+        self.isMainWindowVisible = isMainWindowVisible
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         super.init()
@@ -17,26 +26,24 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.delegate = self
         statusItem.menu = menu
 
-        Task {
-            await model.loadKeysIfNeeded()
-        }
-    }
-
-    func update(model: AppModel, showApp: @escaping () -> Void) {
-        self.model = model
-        self.showApp = showApp
+        requestKeysIfNeeded()
     }
 
     func removeFromStatusBar() {
+        statusItem.menu = nil
         NSStatusBar.system.removeStatusItem(statusItem)
     }
 
-    func menuWillOpen(_ menu: NSMenu) {
+    func menuNeedsUpdate(_ menu: NSMenu) {
         rebuildMenu()
+        // Retry failed loads for the next opening without mutating a tracking menu.
+        requestKeysIfNeeded()
+    }
 
-        Task {
+    private func requestKeysIfNeeded() {
+        Task { [model] in
+            guard !model.isLoadingKeys else { return }
             await model.loadKeysIfNeeded()
-            rebuildMenu()
         }
     }
 
@@ -61,7 +68,15 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.removeAllItems()
 
         if model.recentKeys.isEmpty {
-            let emptyItem = NSMenuItem(title: "No SSH keys found", action: nil, keyEquivalent: "")
+            let title: String
+            if model.loadedKeysDirectoryPath == model.sshDirectoryPath {
+                title = "No SSH keys found"
+            } else if model.isLoadingKeys || model.keyErrorMessage == nil {
+                title = "Loading SSH keys…"
+            } else {
+                title = "Unable to load SSH keys"
+            }
+            let emptyItem = NSMenuItem(title: title, action: nil, keyEquivalent: "")
             emptyItem.isEnabled = false
             menu.addItem(emptyItem)
         } else {
@@ -72,11 +87,35 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
 
-        let openItem = NSMenuItem(title: "Open App", action: #selector(openAppWindow), keyEquivalent: "")
-        openItem.target = self
-        menu.addItem(openItem)
+        // Changeable label per HIG menus.md › Toggled items: "Consider
+        // using a changeable label that describes an item's current
+        // state."
+        let windowItem = NSMenuItem(
+            title: isMainWindowVisible() ? "Hide Main Window" : "Show Main Window",
+            action: #selector(toggleMainWindow),
+            keyEquivalent: ""
+        )
+        windowItem.target = self
+        menu.addItem(windowItem)
 
-        let quitItem = NSMenuItem(title: "Quit App", action: #selector(quitApp), keyEquivalent: "q")
+        let settingsItem = NSMenuItem(
+            title: "Settings…",
+            action: #selector(openSettings),
+            keyEquivalent: ""
+        )
+        settingsItem.target = self
+        menu.addItem(settingsItem)
+
+        menu.addItem(.separator())
+
+        // No key equivalent: a status item menu's shortcuts only fire
+        // while the menu is open, so a "⌘Q" glyph would advertise a
+        // global shortcut that does not exist.
+        let quitItem = NSMenuItem(
+            title: "Quit SSH Keys Manager",
+            action: #selector(quitApp),
+            keyEquivalent: ""
+        )
         quitItem.target = self
         menu.addItem(quitItem)
     }
@@ -129,8 +168,17 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         }
     }
 
-    @objc private func openAppWindow() {
-        showApp()
+    @objc private func toggleMainWindow() {
+        if isMainWindowVisible() {
+            hideApp()
+        } else {
+            showApp()
+        }
+    }
+
+    @objc private func openSettings() {
+        NSApp.activate(ignoringOtherApps: true)
+        AppScenePresenter.shared.presentSettings()
     }
 
     @objc private func quitApp() {
