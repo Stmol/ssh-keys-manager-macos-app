@@ -70,7 +70,7 @@
 		A0000000000000000000103F /* ExternalToolSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000003F /* ExternalToolSupport.swift */; };
 		A00000000000000000001040 /* SSHKeyNameEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000040 /* SSHKeyNameEditorView.swift */; };
 		A00000000000000000001041 /* SSHKeyPassphraseViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000041 /* SSHKeyPassphraseViews.swift */; };
-				A000000000000000000010C5 /* KeyTypePopUpButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000C5 /* KeyTypePopUpButton.swift */; };
+				A000000000000000000010C5 /* AppFormPopUpButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000C5 /* AppFormPopUpButton.swift */; };
 		A000000000000000000010C6 /* KeyAreaSheetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000C6 /* KeyAreaSheetContent.swift */; };
 		A000000000000000000010C7 /* KeyDetailSheetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000C7 /* KeyDetailSheetContent.swift */; };
 		A000000000000000000010C8 /* ConfigSheetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000C8 /* ConfigSheetContent.swift */; };
@@ -276,7 +276,7 @@
 		A0000000000000000000003F /* ExternalToolSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalToolSupport.swift; sourceTree = "<group>"; };
 		A00000000000000000000040 /* SSHKeyNameEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyNameEditorView.swift; sourceTree = "<group>"; };
 		A00000000000000000000041 /* SSHKeyPassphraseViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyPassphraseViews.swift; sourceTree = "<group>"; };
-		A000000000000000000000C5 /* KeyTypePopUpButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyTypePopUpButton.swift; sourceTree = "<group>"; };
+		A000000000000000000000C5 /* AppFormPopUpButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFormPopUpButton.swift; sourceTree = "<group>"; };
 		A000000000000000000000C6 /* KeyAreaSheetContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyAreaSheetContent.swift; sourceTree = "<group>"; };
 		A000000000000000000000C7 /* KeyDetailSheetContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyDetailSheetContent.swift; sourceTree = "<group>"; };
 		A000000000000000000000C8 /* ConfigSheetContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigSheetContent.swift; sourceTree = "<group>"; };
@@ -640,7 +640,6 @@
 				A00000000000000000000023 /* SSHKeyEditSheets.swift */,
 				A00000000000000000000040 /* SSHKeyNameEditorView.swift */,
 				A00000000000000000000041 /* SSHKeyPassphraseViews.swift */,
-				A000000000000000000000C5 /* KeyTypePopUpButton.swift */,
 				A00000000000000000000015 /* SSHKeyList.swift */,
 				A00000000000000000000016 /* SSHKeyRow.swift */,
 				A00000000000000000000017 /* SSHKeysSidebar.swift */,
@@ -703,6 +702,7 @@
 				A0000000000000000000009D /* AppFormControlMetrics.swift */,
 				A0000000000000000000009E /* AppFormMenuItem.swift */,
 				A0000000000000000000009F /* AppFormMenuPicker.swift */,
+				A000000000000000000000C5 /* AppFormPopUpButton.swift */,
 				A000000000000000000000A0 /* AppFormMenuButton.swift */,
 				A000000000000000000000A1 /* AppFormIconMenuButton.swift */,
 				A000000000000000000000A2 /* AsyncActionController.swift */,
@@ -1110,7 +1110,7 @@
 				A00000000000000000001023 /* SSHKeyEditSheets.swift in Sources */,
 				A00000000000000000001040 /* SSHKeyNameEditorView.swift in Sources */,
 				A00000000000000000001041 /* SSHKeyPassphraseViews.swift in Sources */,
-				A000000000000000000010C5 /* KeyTypePopUpButton.swift in Sources */,
+				A000000000000000000010C5 /* AppFormPopUpButton.swift in Sources */,
 				A000000000000000000010C6 /* KeyAreaSheetContent.swift in Sources */,
 				A000000000000000000010C7 /* KeyDetailSheetContent.swift in Sources */,
 				A000000000000000000010C8 /* ConfigSheetContent.swift in Sources */,
