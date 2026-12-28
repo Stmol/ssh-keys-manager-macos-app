@@ -2,9 +2,10 @@ import AppKit
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private var statusMenuController: StatusMenuController?
+    private var presenceCoordinator: AppPresenceCoordinator?
     private weak var model: AppModel?
     private var hasConfiguredSettingsWindow = false
+    private var hasPresentedMainWindow = false
     private var hasConfiguredMainWindow = false
 
     override init() {
@@ -33,9 +34,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         UserDefaults.standard.set(false, forKey: "NSQuitAlwaysKeepsWindows")
     }
 
+    /// Try the launch policy before the first window appears. The coordinator
+    /// checks it again once the model and status item are available.
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        let mode = AppPreferences().appPresenceMode
+        if !AppPresenceCoordinator.applyActivationPolicy(for: mode, preserveActivation: false) {
+            NSLog("Could not apply the launch activation policy. Will retry during configuration.")
+        }
+    }
+
     func configureStatusItem(model: AppModel) {
         self.model = model
-        syncStatusItemWithPreference()
+        if presenceCoordinator == nil {
+            presenceCoordinator = AppPresenceCoordinator(
+                model: model,
+                showAppWindow: { [weak self] in
+                    self?.showAppWindow()
+                }
+            )
+        }
+        presenceCoordinator?.applyMode()
         installWindowDelegates()
         ReadOnlyMenuValidation.installIfNeeded(model: model)
         KeysShortcutRouter.installIfNeeded(model: model)
@@ -44,12 +62,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         })
     }
 
+    /// Keep the app reachable through its Dock icon or status item.
     @MainActor
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        model?.isMinimizeToMenuBarEnabled != true
+        false
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // An accessory app may launch behind the frontmost app.
+        if NSApp.activationPolicy() == .accessory {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(windowDidBecomeKey(_:)),
@@ -66,8 +90,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(showsMenuBarItemDidChange(_:)),
-            name: .appShowsMenuBarItemDidChange,
+            selector: #selector(presenceModeDidChange(_:)),
+            name: .appPresenceModeDidChange,
+            object: nil
+        )
+
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self,
+            selector: #selector(activeSpaceDidChange(_:)),
+            name: NSWorkspace.activeSpaceDidChangeNotification,
             object: nil
         )
 
@@ -116,8 +147,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// windowless (which would end the session when
     /// `applicationShouldTerminateAfterLastWindowClosed` says so).
     private func guaranteeWindowsAtLaunch() {
-        if let mainWindow = NSApp.windows.first(where: isMainWindow) {
-            if !mainWindow.isVisible {
+        // Once the main window has appeared, respect subsequent user actions.
+        if hasPresentedMainWindow || NSApp.isHidden {
+            closeUnrequestedSettingsWindow()
+            return
+        }
+        if let mainWindow = NSApp.windows.first(where: MainWindowPredicate.isMainWindow) {
+            if !mainWindow.isVisible && !mainWindow.isMiniaturized {
                 showAppWindow()
             }
             closeUnrequestedSettingsWindow()
@@ -152,29 +188,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    @objc private func showsMenuBarItemDidChange(_ notification: Notification) {
-        syncStatusItemWithPreference()
+    @objc private func presenceModeDidChange(_ notification: Notification) {
+        // The mode changes from the Settings picker while its NSMenu is still
+        // tracking. Apply the activation-policy and status-item changes only
+        // after that menu finishes tracking and closes, so app code never
+        // mutates the menu bar or status item synchronously from a menu action.
+        RunLoop.main.perform(inModes: [.default]) { [weak self] in
+            MainActor.assumeIsolated {
+                self?.presenceCoordinator?.applyMode()
+            }
+        }
     }
 
-    private func syncStatusItemWithPreference() {
-        guard let model else {
-            return
-        }
+    @objc private func activeSpaceDidChange(_ notification: Notification) {
+        presenceCoordinator?.cancelFocusRecovery()
+    }
 
-        if model.showsMenuBarItem {
-            let showApp: () -> Void = { [weak self] in
-                self?.showAppWindow()
-            }
+    func applicationDidResignActive(_ notification: Notification) {
+        presenceCoordinator?.scheduleWindowOrdering()
+    }
 
-            if let statusMenuController {
-                statusMenuController.update(model: model, showApp: showApp)
-            } else {
-                statusMenuController = StatusMenuController(model: model, showApp: showApp)
-            }
-        } else if let statusMenuController {
-            statusMenuController.removeFromStatusBar()
-            self.statusMenuController = nil
-        }
+    func applicationDidBecomeActive(_ notification: Notification) {
+        presenceCoordinator?.scheduleWindowOrdering()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -193,37 +228,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func windowDidBecomeKey(_ notification: Notification) {
-        guard notification.object is NSWindow else {
+        guard let window = notification.object as? NSWindow else {
             return
         }
 
+        if MainWindowPredicate.isMainWindow(window) {
+            hasPresentedMainWindow = true
+        }
         installWindowDelegates()
     }
 
     private func installWindowDelegates() {
-        // The minimize-to-menu-bar interception is the MAIN window's flow
-        // only (HIG M4): the settings window's miniaturize button is
-        // disabled instead, so it must never take this path.
-        for window in NSApp.windows where isMainWindow(window) {
+        // Traffic-light interception is the MAIN window's flow only: the
+        // settings window keeps its standard close button and its
+        // minimize/zoom buttons are dimmed instead (HIG settings.md).
+        // Target/action on the standard buttons is the one channel that
+        // reaches past the SwiftUI scene's own window management — the
+        // scene owns the window delegate, so windowShouldClose is not
+        // available. Re-asserted on every windowDidBecomeKey, because the
+        // scene resets window properties on layout passes.
+        for window in NSApp.windows where MainWindowPredicate.isMainWindow(window) {
+            if window.isVisible || window.isMiniaturized {
+                hasPresentedMainWindow = true
+            }
+            let closeButton = window.standardWindowButton(.closeButton)
+            closeButton?.target = self
+            closeButton?.action = #selector(closeButtonClicked(_:))
+
             let miniaturizeButton = window.standardWindowButton(.miniaturizeButton)
             miniaturizeButton?.target = self
             miniaturizeButton?.action = #selector(miniaturizeButtonClicked(_:))
         }
 
-        for window in NSApp.windows where isMainWindow(window) {
+        for window in NSApp.windows where MainWindowPredicate.isMainWindow(window) {
             configureMainWindow(window)
         }
 
         for window in NSApp.windows where window.title == SettingsView.windowTitle {
             configureSettingsWindow(window)
         }
-    }
-
-    /// The single-window app's main window. Its title follows the active tab
-    /// ("SSH Keys" / "SSH Config"), so it is identified by exclusion: a
-    /// controllable standard window that is not the settings window.
-    private func isMainWindow(_ window: NSWindow) -> Bool {
-        window.title != SettingsView.windowTitle && canControlMinimizeBehavior(for: window)
     }
 
     /// Startup geometry for the main window (phase 6 round 3). The Window
@@ -404,13 +447,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
     }
 
-    private func canControlMinimizeBehavior(for window: NSWindow) -> Bool {
-        window.styleMask.contains(.miniaturizable) && !(window is NSPanel)
-    }
-
     private func showAppWindow() {
-        NSApp.setActivationPolicy(.regular)
-
         Task { [weak self] in
             self?.presentAppWindow()
         }
@@ -420,9 +457,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The main window is THE app window: prefer it over the settings
         // window, and create it when it does not exist (a relaunch whose
         // restoration delivered no main window). Otherwise Dock reopens and
-        // the menu bar item's Show App would be dead ends in a windowless
-        // app (phase 6 round 3).
-        if let window = NSApp.windows.first(where: isMainWindow) {
+        // the status menu's Show Main Window would be dead ends in a
+        // windowless app (phase 6 round 3). The activation policy is NOT
+        // touched here: it belongs to the presence coordinator alone.
+        if let window = NSApp.windows.first(where: MainWindowPredicate.isMainWindow) {
+            let behavior = window.collectionBehavior
+            defer { window.collectionBehavior = behavior }
+            if !window.isOnActiveSpace && !behavior.contains(.canJoinAllSpaces) {
+                window.collectionBehavior.insert(.moveToActiveSpace)
+            }
             if window.isMiniaturized {
                 window.deminiaturize(nil)
             }
@@ -436,27 +479,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
     }
 
-    private func hideWindowToMenuBar(_ window: NSWindow) {
-        window.orderOut(nil)
-        NSApp.hide(nil)
-        NSApp.setActivationPolicy(.accessory)
+    /// The red traffic-light button hides the main window instead of
+    /// closing it (owner decision, presence-mode rework): the app keeps
+    /// running in the Dock and/or the menu bar, and the window comes back
+    /// through the Dock reopen path or the status menu. Cmd+W / File ▸
+    /// Close keeps the system behavior — HIG the-menu-bar.md › File menu:
+    /// "Close — Closes the current window or document."
+    @objc private func closeButtonClicked(_ sender: NSButton) {
+        sender.window?.orderOut(nil)
     }
 
+    /// Window > Minimize and Command-M use performMiniaturize, which
+    /// invokes this same yellow button action. Dock modes minimize to the Dock —
+    /// the system behavior (HIG the-menu-bar.md › Window menu: "Minimize
+    /// minimizes the active window to the Dock"). In Menu bar only the
+    /// window hides instead, because an accessory app has no Dock to
+    /// minimize into; the app stays reachable through its menu bar extra.
     @MainActor
     @objc private func miniaturizeButtonClicked(_ sender: NSButton) {
         guard let window = sender.window else {
             return
         }
 
-        guard model?.isMinimizeToMenuBarEnabled == true else {
-            window.miniaturize(nil)
+        if model?.appPresenceMode == .menuBarOnly {
+            window.orderOut(nil)
             return
         }
 
-        hideWindowToMenuBar(window)
+        window.miniaturize(nil)
     }
-}
-
-extension Notification.Name {
-    static let appShowsMenuBarItemDidChange = Notification.Name("AppShowsMenuBarItemDidChange")
 }

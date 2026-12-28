@@ -67,20 +67,7 @@ struct GenerateSSHKeyView: View {
                         GridRow {
                             AppFormFieldLabel(title: "Key type")
                                 .frame(minWidth: labelColumnWidth, alignment: .leading)
-                            // Round 11 (owner decision): the picker renders as
-                            // the native bordered menu control — the same boxed
-                            // style as the Settings dropdowns — replacing the
-                            // rounds-5/7 borderless treatment. Round 12 (owner
-                            // correction): the bezel must span the row's
-                            // remaining width to line up with the text fields'
-                            // trailing edge. The SwiftUI menu picker sizes its
-                            // bezel to the widest menu item and ignores the
-                            // proposed width (measured 117.5pt regardless of
-                            // frame), so this is a direct NSPopUpButton — the
-                            // same native control — which accepts the full row
-                            // width; vertical fixedSize keeps its native
-                            // 24pt bezel height.
-                            KeyTypePopUpButton(selection: $keyType)
+                            AppFormPopUpButton(selection: $keyType, title: \.title)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .fixedSize(horizontal: false, vertical: true)
                         }

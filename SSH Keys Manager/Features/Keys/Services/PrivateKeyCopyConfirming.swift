@@ -24,9 +24,9 @@ final class NSAlertPrivateKeyCopyConfirmer: PrivateKeyCopyConfirming {
     func confirmCopy(keyName: String) -> Bool {
         suppressConfirmationUntilAppRestarts = false
 
-        let wasAccessoryPolicy = NSApp.activationPolicy() == .accessory
-        if wasAccessoryPolicy {
-            NSApp.setActivationPolicy(.regular)
+        // A status menu action can arrive while another app is active.
+        // The alert works in both presence policies.
+        if !NSApp.isActive {
             NSApp.activate(ignoringOtherApps: true)
         }
 
@@ -41,11 +41,6 @@ final class NSAlertPrivateKeyCopyConfirmer: PrivateKeyCopyConfirming {
 
         let didConfirm = alert.runModal() == .alertFirstButtonReturn
         suppressConfirmationUntilAppRestarts = didConfirm && alert.suppressionButton?.state == .on
-
-        if wasAccessoryPolicy {
-            NSApp.hide(nil)
-            NSApp.setActivationPolicy(.accessory)
-        }
 
         return didConfirm
     }

@@ -2190,22 +2190,7 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertTrue(preferences.isReadOnlyModeEnabled)
     }
 
-    func testAppPreferencesPersistsMinimizeToMenuBar() throws {
-        let suiteName = "SSHKeyStoreTests-\(UUID().uuidString)"
-        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
-        defer {
-            userDefaults.removePersistentDomain(forName: suiteName)
-        }
-
-        let preferences = AppPreferences(userDefaults: userDefaults)
-        XCTAssertFalse(preferences.isMinimizeToMenuBarEnabled)
-
-        preferences.setMinimizeToMenuBarEnabled(true)
-
-        XCTAssertTrue(preferences.isMinimizeToMenuBarEnabled)
-    }
-
-    func testAppPreferencesShowsMenuBarItemByDefault() throws {
+    func testAppPreferencesDefaultsToDockAndMenuBarPresence() throws {
         let suiteName = "SSHKeyStoreTests-\(UUID().uuidString)"
         let userDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer {
@@ -2214,22 +2199,7 @@ final class SSHKeyStoreTests: XCTestCase {
 
         let preferences = AppPreferences(userDefaults: userDefaults)
 
-        XCTAssertTrue(preferences.showsMenuBarItem)
-    }
-
-    func testAppPreferencesPersistsShowsMenuBarItem() throws {
-        let suiteName = "SSHKeyStoreTests-\(UUID().uuidString)"
-        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
-        defer {
-            userDefaults.removePersistentDomain(forName: suiteName)
-        }
-
-        let preferences = AppPreferences(userDefaults: userDefaults)
-        XCTAssertTrue(preferences.showsMenuBarItem)
-
-        preferences.setShowsMenuBarItem(false)
-
-        XCTAssertFalse(preferences.showsMenuBarItem)
+        XCTAssertEqual(preferences.appPresenceMode, .dockAndMenuBar)
     }
 
     @MainActor
@@ -2299,7 +2269,7 @@ final class SSHKeyStoreTests: XCTestCase {
     }
 
     @MainActor
-    func testAppModelPersistsMinimizeToMenuBarChange() throws {
+    func testAppModelPersistsAppPresenceModeChange() throws {
         let suiteName = "SSHKeyStoreTests-\(UUID().uuidString)"
         let userDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer {
@@ -2315,9 +2285,9 @@ final class SSHKeyStoreTests: XCTestCase {
             )
         )
 
-        model.isMinimizeToMenuBarEnabled = true
+        model.appPresenceMode = .menuBarOnly
 
-        XCTAssertTrue(preferences.isMinimizeToMenuBarEnabled)
+        XCTAssertEqual(preferences.appPresenceMode, .menuBarOnly)
     }
 
     @MainActor
