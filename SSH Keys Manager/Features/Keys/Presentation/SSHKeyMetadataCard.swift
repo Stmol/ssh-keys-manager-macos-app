@@ -7,7 +7,7 @@ struct SSHKeyMetadataCard: View {
     let actions: SSHKeyActions
 
     var body: some View {
-        InfoCard(spacing: 10, padding: 16) {
+        InfoCard(spacing: 6, padding: 16) {
             DetailField(
                 title: "Type",
                 value: key.type,
@@ -30,8 +30,8 @@ struct SSHKeyMetadataCard: View {
             .contextMenu {
                 Button("Copy Fingerprint") { actions.copyFingerprint(key) }
             }
-            keyPath("Private Key", path: key.privateKeyPath, copyTitle: "Copy Private Key Path")
-            keyPath("Public Key", path: key.publicKeyPath, copyTitle: "Copy Public Key Path")
+            keyPath("Private Key Path", path: key.privateKeyPath, copyTitle: "Copy Private Key Path")
+            keyPath("Public Key Path", path: key.publicKeyPath, copyTitle: "Copy Public Key Path")
             DetailField(
                 title: "Created",
                 value: key.createdAt.formatted(date: .abbreviated, time: .omitted),

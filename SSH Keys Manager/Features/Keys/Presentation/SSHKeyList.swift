@@ -51,7 +51,7 @@ struct SSHKeyList: View {
         Button("Copy Public Key") {
             rowActions.copyPublicKey(key)
         }
-        .disabled(key.publicKeyPath == nil)
+        .disabled(key.publicKeyLine == nil)
 
         Button("Copy Private Key") {
             rowActions.copyPrivateKey(key)

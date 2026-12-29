@@ -681,6 +681,7 @@ struct SSHKeyStore: @unchecked Sendable {
             id: privateKeyURL.path,
             name: privateKeyURL.lastPathComponent,
             publicKeyPath: publicKeyURL.path,
+            publicKeyLine: publicKey.line,
             privateKeyPath: privateKeyURL.path,
             filePath: privateKeyURL.path,
             kind: .completePair,
@@ -699,6 +700,7 @@ struct SSHKeyStore: @unchecked Sendable {
                 id: fileURL.path,
                 name: fileURL.lastPathComponent,
                 publicKeyPath: fileURL.path,
+                publicKeyLine: publicKey.line,
                 privateKeyPath: nil,
                 filePath: fileURL.path,
                 kind: .publicKey,
@@ -731,6 +733,20 @@ struct SSHKeyStore: @unchecked Sendable {
         )
     }
 
+    nonisolated func publicKeyContents(for key: SSHKeyItem) throws -> String {
+        guard let path = key.publicKeyPath else {
+            throw SSHKeyFileActionError.missingPublicKey
+        }
+
+        // A file can be replaced between scanning and copying. Never put
+        // unreviewed contents or extra lines from the file on the pasteboard.
+        guard let line = key.publicKeyLine,
+              readPublicKey(at: URL(fileURLWithPath: path))?.line == line else {
+            throw SSHKeyStoreError.invalidPublicKey
+        }
+        return line
+    }
+
     nonisolated private func readPublicKey(at url: URL) -> PublicKey? {
         guard
             let contents = try? String(contentsOf: url, encoding: .utf8),
@@ -748,9 +764,15 @@ struct SSHKeyStore: @unchecked Sendable {
             return nil
         }
 
-        let comment = parts.dropFirst(2).joined(separator: " ")
+        // Keep malformed records manageable, but only expose the line if
+        // the SSH blob starts with the advertised algorithm (RFC 4253 §6.6).
+        var offset = 0
+        let matchesType = readOpenSSHString(from: keyData, offset: &offset) == Data(parts[0].utf8)
+        let containsPrivateHeader = line.contains("PRIVATE KEY-----")
+        let comment = containsPrivateHeader ? "" : parts.dropFirst(2).joined(separator: " ")
         return PublicKey(
             type: String(parts[0]),
+            line: matchesType && !containsPrivateHeader ? String(line) : nil,
             comment: comment.isEmpty ? "No comment" : comment,
             fingerprint: fingerprint(forPublicKeyData: keyData)
         )

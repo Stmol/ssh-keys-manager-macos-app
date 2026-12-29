@@ -131,7 +131,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         )
         publicKeyItem.target = self
         publicKeyItem.representedObject = MenuBarKeyCommand(key: key)
-        publicKeyItem.isEnabled = key.publicKeyPath != nil
+        publicKeyItem.isEnabled = key.publicKeyLine != nil
         submenu.addItem(publicKeyItem)
 
         let privateKeyItem = NSMenuItem(

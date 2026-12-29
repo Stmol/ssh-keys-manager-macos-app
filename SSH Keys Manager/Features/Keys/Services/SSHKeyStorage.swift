@@ -58,11 +58,7 @@ actor SSHKeyStorage: SSHKeyStorageManaging {
     }
 
     func publicKeyContents(for key: SSHKeyItem) async throws -> String {
-        guard let publicKeyPath = key.publicKeyPath else {
-            throw SSHKeyFileActionError.missingPublicKey
-        }
-
-        return try String(contentsOf: URL(fileURLWithPath: publicKeyPath), encoding: .utf8)
+        try keyStore.publicKeyContents(for: key)
     }
 
     func privateKeyContents(for key: SSHKeyItem) async throws -> String {

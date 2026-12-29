@@ -6,6 +6,8 @@ nonisolated struct SSHKeyItem: Identifiable, Hashable, Sendable {
     let id: String
     let name: String
     let publicKeyPath: String?
+    /// Only the public record from the scan that produced this fingerprint.
+    let publicKeyLine: String?
     let privateKeyPath: String?
     let filePath: String
     let kind: SSHKeyKind
@@ -22,6 +24,7 @@ nonisolated struct SSHKeyItem: Identifiable, Hashable, Sendable {
         id: String,
         name: String,
         publicKeyPath: String?,
+        publicKeyLine: String? = nil,
         privateKeyPath: String?,
         filePath: String,
         kind: SSHKeyKind,
@@ -35,6 +38,7 @@ nonisolated struct SSHKeyItem: Identifiable, Hashable, Sendable {
         self.id = id
         self.name = name
         self.publicKeyPath = publicKeyPath
+        self.publicKeyLine = publicKeyLine
         self.privateKeyPath = privateKeyPath
         self.filePath = filePath
         self.kind = kind

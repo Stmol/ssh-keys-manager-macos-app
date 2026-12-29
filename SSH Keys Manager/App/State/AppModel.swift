@@ -285,7 +285,7 @@ final class AppModel {
     }
 
     var canCopySelectedPublicKey: Bool {
-        selectedKey?.publicKeyPath != nil
+        selectedKey?.publicKeyLine != nil
     }
 
     var canCopySelectedPrivateKey: Bool {

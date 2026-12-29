@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import SSH_Keys_Manager
 
@@ -55,6 +56,65 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertNil(inventory.otherKeys.first { $0.name == "not_a_key" })
         XCTAssertEqual(inventory.otherKeys.first?.name, "not_a_key.pub")
         XCTAssertEqual(inventory.otherKeys.first?.kind, .publicKey)
+    }
+
+    func testOnlyTheScannedPublicRecordIsDisplayedAndCopied() throws {
+        let directory = try makeTemporaryDirectory()
+        let publicURL = directory.appendingPathComponent("deploy.pub")
+        let line = "ssh-ed25519 \(publicKeyData) deploy  key"
+        let contents = "\(line)\r\n-----BEGIN OPENSSH PRIVATE KEY-----\nprivate-data\n"
+        try contents.write(to: publicURL, atomically: true, encoding: .utf8)
+
+        let store = SSHKeyStore()
+        let key = try XCTUnwrap(store.loadKeys(from: directory.path).otherKeys.first)
+        XCTAssertEqual(key.publicKeyLine, line)
+        XCTAssertEqual(try store.publicKeyContents(for: key), line)
+    }
+
+    func testMislabeledPublicBlobCannotBePreviewedOrCopied() throws {
+        let directory = try makeTemporaryDirectory()
+        try writePublicKey(to: directory.appendingPathComponent("mismatch.pub"), type: "ssh-rsa")
+
+        let store = SSHKeyStore()
+        let key = try XCTUnwrap(store.loadKeys(from: directory.path).otherKeys.first)
+        XCTAssertNil(key.publicKeyLine)
+        XCTAssertThrowsError(try store.publicKeyContents(for: key))
+    }
+
+    @MainActor
+    func testReplacedPublicFileLeavesPasteboardAndListIntactUntilRefresh() async throws {
+        let directory = try makeTemporaryDirectory()
+        try writeCompletePair(named: "work", in: directory)
+        let store = SSHKeyStore()
+        let key = try XCTUnwrap(store.loadKeys(from: directory.path).completePairs.first)
+        XCTAssertEqual(key.publicKeyLine, "ssh-ed25519 \(publicKeyData) test@example.com")
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        pasteboard.setString("existing", forType: .string)
+        let model = AppModel(
+            keys: [key],
+            dependencies: AppModelDependencies(
+                keyStorage: SSHKeyStorage(keyStore: store),
+                configStorage: RecordingSSHConfigStorage(),
+                keyActions: SSHKeyFileActions(pasteboard: pasteboard)
+            )
+        )
+
+        let publicURL = directory.appendingPathComponent("work.pub")
+        try writePublicKey(to: publicURL, comment: "replaced")
+        await model.copySelectedPublicKey()
+        XCTAssertEqual(pasteboard.string(forType: .string), "existing")
+        XCTAssertNil(model.keyErrorMessage)
+        XCTAssertEqual(model.notification?.kind, .danger)
+
+        model.keys = try store.loadKeys(from: directory.path).completePairs
+        await model.copySelectedPublicKey()
+        XCTAssertEqual(pasteboard.string(forType: .string), "ssh-ed25519 \(publicKeyData) replaced")
+
+        try writePrivateKey(to: publicURL)
+        await model.copySelectedPublicKey()
+        XCTAssertEqual(pasteboard.string(forType: .string), "ssh-ed25519 \(publicKeyData) replaced")
+        XCTAssertEqual(model.notification?.kind, .danger)
     }
 
     func testLoadKeysMarksEncryptedPrivateKeysAsPassphraseProtected() throws {
@@ -3274,7 +3334,11 @@ final class SSHKeyStoreTests: XCTestCase {
     }
 
     private var publicKeyData: String {
-        Data("public-key-data".utf8).base64EncodedString()
+        var blob = Data([0, 0, 0, 11])
+        blob.append(contentsOf: "ssh-ed25519".utf8)
+        blob.append(contentsOf: [0, 0, 0, 32])
+        blob.append(contentsOf: 0..<32)
+        return blob.base64EncodedString()
     }
 
     private func makeTemporaryDirectory() throws -> URL {
