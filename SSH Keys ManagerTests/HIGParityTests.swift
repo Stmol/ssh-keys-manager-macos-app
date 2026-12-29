@@ -280,10 +280,18 @@ final class HIGParityTests: XCTestCase {
         let model = makeIsolatedModel(keyStorage: storage, keys: [pair])
         model.otherKeys = [otherFile]
         model.selectedKeyList = .all
-        model.selectedKeyID = pair.id
+        model.selectedKeyID = otherFile.id
 
-        // The Delete sheet is presented for the PAIR: the case captures it.
-        model.activeKeyDetailSheet = .delete(pair)
+        // A context click can target a different row. Opening another
+        // sheet while Delete is active must preserve the original target.
+        let actions = SSHKeyActions(model: model)
+        actions.presentSheet(.delete(pair))
+        actions.presentSheet(.rename(otherFile))
+        XCTAssertEqual(model.selectedKeyID, pair.id)
+        guard case .delete(let target) = model.activeKeyDetailSheet else {
+            return XCTFail("The original Delete sheet should stay open")
+        }
+        XCTAssertEqual(target.id, pair.id)
 
         // The menu-bar filter toggle moves the LIVE selection to the other
         // file — and hides the captured pair — while the sheet stays open

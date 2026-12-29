@@ -4,7 +4,7 @@ struct SSHKeyMetadataCard: View {
     private let labelWidth: CGFloat = 110
 
     let key: SSHKeyItem
-    let onCopyFingerprint: () -> Void
+    let actions: SSHKeyActions
 
     var body: some View {
         InfoCard(spacing: 10, padding: 16) {
@@ -25,32 +25,35 @@ struct SSHKeyMetadataCard: View {
                 value: key.fingerprint,
                 isMonospaced: true,
                 truncatesValue: true,
-                labelWidth: labelWidth,
-                copyHelpText: "Copy fingerprint to clipboard",
-                onCopy: onCopyFingerprint
+                labelWidth: labelWidth
             )
-            DetailField(
-                title: "Private Key",
-                value: key.privateKeyPath ?? "Unavailable",
-                isMonospaced: true,
-                truncatesValue: true,
-                labelWidth: labelWidth,
-                copyHelpText: key.privateKeyPath == nil ? nil : "Copy private key path to clipboard"
-            )
-            DetailField(
-                title: "Public Key",
-                value: key.publicKeyPath ?? "Unavailable",
-                isMonospaced: true,
-                truncatesValue: true,
-                labelWidth: labelWidth,
-                copyHelpText: key.publicKeyPath == nil ? nil : "Copy public key path to clipboard"
-            )
+            .contextMenu {
+                Button("Copy Fingerprint") { actions.copyFingerprint(key) }
+            }
+            keyPath("Private Key", path: key.privateKeyPath, copyTitle: "Copy Private Key Path")
+            keyPath("Public Key", path: key.publicKeyPath, copyTitle: "Copy Public Key Path")
             DetailField(
                 title: "Created",
                 value: key.createdAt.formatted(date: .abbreviated, time: .omitted),
                 isMonospaced: true,
                 labelWidth: labelWidth
             )
+        }
+    }
+
+    private func keyPath(_ title: String, path: String?, copyTitle: LocalizedStringKey) -> some View {
+        DetailField(
+            title: title,
+            value: path ?? "Unavailable",
+            isMonospaced: true,
+            truncatesValue: true,
+            labelWidth: labelWidth
+        )
+        .help(path ?? "Unavailable")
+        .contextMenu {
+            if let path {
+                Button(copyTitle) { actions.copyPath(path) }
+            }
         }
     }
 }

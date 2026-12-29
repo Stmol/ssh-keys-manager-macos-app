@@ -42,6 +42,14 @@ extension AppModel {
         keyActions.openDirectory(atPath: sshDirectoryPath)
     }
 
+    /// A context click can target a row other than the selection. Capture
+    /// that row in the sheet and show its details while the sheet is open.
+    func presentKeyDetailSheet(_ sheet: SSHKeyDetailSheet) {
+        guard !hasActiveSheet else { return }
+        selectedKeyID = sheet.key.id
+        activeKeyDetailSheet = sheet
+    }
+
     func revealSelectedKeyInFinder() {
         guard let selectedKey else {
             return

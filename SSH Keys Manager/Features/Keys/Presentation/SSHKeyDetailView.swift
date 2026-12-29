@@ -3,15 +3,13 @@ import SwiftUI
 struct SSHKeyDetailView: View {
     let key: SSHKeyItem?
     let emptyState: AppEmptyStateContent
-    let isReadOnlyModeEnabled: Bool
-    let actions: SSHKeyDetailActions
+    let actions: SSHKeyActions
 
     var body: some View {
         ZStack {
             if let key {
                 SSHKeyDetailContent(
                     key: key,
-                    isReadOnlyModeEnabled: isReadOnlyModeEnabled,
                     actions: actions
                 )
             } else {

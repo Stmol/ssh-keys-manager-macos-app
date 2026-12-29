@@ -20,7 +20,7 @@ struct SSHKeysView: View {
                 }
             ),
             searchText: $model.searchText,
-            rowActions: keyRowActions,
+            rowActions: SSHKeyActions(model: model),
             selectedKeyID: $model.selectedKeyID
         )
     }
@@ -29,84 +29,26 @@ struct SSHKeysView: View {
         SSHKeyDetailView(
             key: model.selectedKey,
             emptyState: keyDetailEmptyState,
-            isReadOnlyModeEnabled: model.isReadOnlyModeEnabled,
-            actions: SSHKeyDetailActions(
-                reveal: {
-                    model.revealSelectedKeyInFinder()
-                },
-                copyPublicKey: {
-                    await model.copySelectedPublicKey()
-                },
-                copyPrivateKey: {
-                    await model.copySelectedPrivateKey()
-                },
-                copyFingerprint: {
-                    model.copySelectedFingerprint()
-                },
-                rename: { newName in
-                    try await model.renameSelectedKey(to: newName)
-                },
-                duplicate: { newName in
-                    try await model.duplicateSelectedKey(to: newName)
-                },
-                updateComment: { comment in
-                    try await model.updateSelectedKeyComment(comment)
-                },
-                changePassphrase: { oldPassphrase, newPassphrase in
-                    try await model.changeSelectedKeyPassphrase(
-                        oldPassphrase: oldPassphrase,
-                        newPassphrase: newPassphrase
-                    )
-                },
-                delete: {
-                    try await model.deleteSelectedKey()
-                },
-                presentSheet: { sheet in
-                    model.activeKeyDetailSheet = sheet
-                }
-            )
+            actions: SSHKeyActions(model: model)
         )
         .task(id: model.sshDirectoryPath) {
             await model.loadKeysIfNeeded()
         }
     }
 
-    /// Context-menu actions for key rows. Sheet-presenting actions select the
-    /// row first: the sheets present the model's selected key. Generating and
-    /// duplicating stay available in read-only mode; renaming and deleting
-    /// mutate existing files and disable in read-only mode.
-    private var keyRowActions: SSHKeyRowActions {
-        SSHKeyRowActions(
-            canMutateExistingFiles: !model.isReadOnlyModeEnabled,
-            copyPublicKey: { key in
-                Task {
-                    await model.copyPublicKey(for: key)
-                }
-            },
-            copyPrivateKey: { key in
-                Task {
-                    await model.copyPrivateKey(for: key)
-                }
-            },
-            copyFingerprint: { key in
-                model.copyFingerprint(for: key)
-            },
-            rename: { key in
-                model.selectedKeyID = key.id
-                model.activeKeyDetailSheet = .rename(key)
-            },
-            duplicate: { key in
-                model.selectedKeyID = key.id
-                model.activeKeyDetailSheet = .duplicate(key)
-            },
-            reveal: { key in
-                model.revealKeyInFinder(key)
-            },
-            delete: { key in
-                model.selectedKeyID = key.id
-                model.activeKeyDetailSheet = .delete(key)
+    var keyActionsMenu: some View {
+        let key = model.selectedKey
+        return Menu {
+            if let key {
+                SSHKeyMenuItems(key: key, actions: SSHKeyActions(model: model))
             }
-        )
+        } label: {
+            Label("Key Actions", systemImage: "ellipsis")
+                .labelStyle(.iconOnly)
+        }
+        .menuIndicator(.hidden)
+        .help("Actions for the selected key")
+        .disabled(key == nil || model.hasActiveSheet)
     }
 
     private var keyDetailEmptyState: AppEmptyStateContent {
