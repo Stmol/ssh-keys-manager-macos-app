@@ -5,7 +5,7 @@ struct NotificationOverlayModifier: ViewModifier {
 
     @Binding private var notification: AppNotification?
     @State private var dismissTask: Task<Void, Never>?
-    @State private var isHovered = false
+    @State private var hoveredID: UUID?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(notification: Binding<AppNotification?>, duration: Duration = .seconds(2.5)) {
@@ -20,21 +20,16 @@ struct NotificationOverlayModifier: ViewModifier {
                     NotificationBannerView(notification: notification) {
                         dismissNow()
                     }
+                    .onHover { hovering in
+                        guard self.notification?.id == notification.id else { return }
+                        hoveredID = hovering ? notification.id : nil
+                        scheduleAutoDismiss()
+                    }
                     .id(notification.id)
+                    .frame(maxWidth: 420)
                     .padding(.top, 12)
                     .padding(.horizontal, 24)
                     .transition(bannerTransition)
-                    .onHover { hovering in
-                        // Hover pauses the auto-dismiss; the full duration
-                        // restarts when the pointer leaves, so the banner is
-                        // never cut short while being read.
-                        isHovered = hovering
-                        if hovering {
-                            dismissTask?.cancel()
-                        } else {
-                            scheduleAutoDismiss()
-                        }
-                    }
                 }
             }
             .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.9), value: notification?.id)
@@ -43,6 +38,7 @@ struct NotificationOverlayModifier: ViewModifier {
                 scheduleAutoDismiss()
             }
             .onDisappear {
+                hoveredID = nil
                 dismissTask?.cancel()
                 dismissTask = nil
             }
@@ -61,7 +57,7 @@ struct NotificationOverlayModifier: ViewModifier {
     private func scheduleAutoDismiss() {
         dismissTask?.cancel()
 
-        guard let notification, !isHovered else {
+        guard let notification, hoveredID != notification.id else {
             dismissTask = nil
             return
         }
@@ -85,7 +81,7 @@ struct NotificationOverlayModifier: ViewModifier {
     private func dismissNow() {
         dismissTask?.cancel()
         dismissTask = nil
-        isHovered = false
+        hoveredID = nil
 
         withAnimation(dismissAnimation) {
             notification = nil

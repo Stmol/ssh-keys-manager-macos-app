@@ -3,6 +3,8 @@ import SwiftUI
 
 struct ExternalToolsSection: View {
     @Bindable var model: AppModel
+    @State private var selectionError: String?
+    @State private var isValidating = false
 
     var body: some View {
         Section {
@@ -15,13 +17,12 @@ struct ExternalToolsSection: View {
                 path: model.sshKeygenPath,
                 onChoose: chooseSSHKeygen,
                 onReset: {
-                    Task {
-                        await model.resetSSHKeygenPath()
-                    }
+                    updatePath { await model.resetSSHKeygenPath() }
                 }
             )
+            .disabled(isValidating)
 
-            if let warningMessage = model.sshKeygenStatus.warningMessage {
+            if let warningMessage = selectionError ?? model.sshKeygenStatus.warningMessage {
                 ExternalToolWarning(message: warningMessage)
             }
         } header: {
@@ -46,8 +47,14 @@ struct ExternalToolsSection: View {
             return
         }
 
+        updatePath { await model.setSSHKeygenPath(selectedURL.path) }
+    }
+
+    private func updatePath(_ validate: @escaping @MainActor () async -> String?) {
+        isValidating = true
         Task {
-            await model.setSSHKeygenPath(selectedURL.path)
+            selectionError = await validate()
+            isValidating = false
         }
     }
 }

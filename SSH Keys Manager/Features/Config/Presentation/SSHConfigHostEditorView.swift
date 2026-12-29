@@ -59,7 +59,7 @@ struct SSHConfigHostEditorView: View {
                         }
                     }
 
-                    FormHintText(text: mode.helperText)
+                    FormHintText(text: validationError == .emptyHost ? "Enter a host alias to continue." : mode.helperText)
                 }
 
                 Divider()
@@ -94,7 +94,9 @@ struct SSHConfigHostEditorView: View {
                 }
                 .padding(.horizontal, -modalHorizontalPadding)
 
-                if let errorMessage = submitController.errorMessage {
+                if let validationError, validationError != .emptyHost {
+                    FormErrorText(message: validationError.localizedDescription)
+                } else if let errorMessage = submitController.errorMessage {
                     FormErrorText(message: errorMessage)
                 }
             }
@@ -107,10 +109,16 @@ struct SSHConfigHostEditorView: View {
         }
     }
 
+    private var saveRequest: SSHConfigHostSaveRequest {
+        SSHConfigHostSaveRequest(host: host, properties: properties)
+    }
+
+    private var validationError: SSHConfigWriterError? {
+        SSHConfigWriter.validationError(for: saveRequest)
+    }
+
     private var canSave: Bool {
-        !submitController.isPerforming
-            && !host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && hasUniquePropertyNames
+        !submitController.isPerforming && validationError == nil
     }
 
     private var propertyReorderAnimation: Animation? {
@@ -122,11 +130,6 @@ struct SSHConfigHostEditorView: View {
         return SSHConfigHostPropertyDefinition.all.filter { definition in
             !selectedNames.contains(normalizedPropertyName(definition.name))
         }
-    }
-
-    private var hasUniquePropertyNames: Bool {
-        let names = properties.map { normalizedPropertyName($0.name) }
-        return Set(names).count == names.count
     }
 
     private func propertyDefinitions(for property: SSHConfigHostPropertyValue) -> [SSHConfigHostPropertyDefinition] {
@@ -142,7 +145,7 @@ struct SSHConfigHostEditorView: View {
     private func selectedPropertyNames(excluding excludedID: SSHConfigHostPropertyValue.ID? = nil) -> Set<String> {
         Set(
             properties
-                .filter { $0.id != excludedID }
+                .filter { $0.id != excludedID && !SSHConfigHostPropertyDefinition.allowsMultipleValues($0.name) }
                 .map { normalizedPropertyName($0.name) }
         )
     }
@@ -238,7 +241,8 @@ struct SSHConfigHostEditorView: View {
 
     private func propertyMenuItems(for property: SSHConfigHostPropertyValue) -> [AppFormMenuItem<String>] {
         propertyDefinitions(for: property).map {
-            AppFormMenuItem(title: $0.name, value: $0.name)
+            let isCurrent = normalizedPropertyName($0.name) == normalizedPropertyName(property.name)
+            return AppFormMenuItem(title: $0.name, value: isCurrent ? property.name : $0.name)
         }
     }
 
@@ -328,7 +332,7 @@ struct SSHConfigHostEditorView: View {
             return
         }
 
-        let request = SSHConfigHostSaveRequest(host: host, properties: properties)
+        let request = saveRequest
 
         submitController.run(
             operation: {

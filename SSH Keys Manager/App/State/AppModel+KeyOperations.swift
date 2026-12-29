@@ -13,10 +13,11 @@ extension AppModel {
 
     var confirmPrivateKeyCopy: Bool {
         get {
-            preferences.confirmPrivateKeyCopy
+            preferences.confirmPrivateKeyCopy && !isPrivateKeyCopyConfirmationSuppressed
         }
         set {
             preferences.setConfirmPrivateKeyCopy(newValue)
+            isPrivateKeyCopyConfirmationSuppressed = false
         }
     }
 
@@ -79,42 +80,59 @@ extension AppModel {
     }
 
     func copyPublicKey(for key: SSHKeyItem) async {
-        do {
-            let contents = try await keyStorage.publicKeyContents(for: key)
-            copyToClipboard(contents, successMessage: "Public key was copied to the clipboard")
-        } catch {
-            showNotification("Couldn’t copy the public key. Refresh Keys and try again.", kind: .danger)
-        }
+        notification = await publicKeyCopyResult(for: key)
     }
 
     func copyPrivateKey(for key: SSHKeyItem) async {
+        if let result = await privateKeyCopyResult(for: key, includeClearDelay: true) {
+            notification = result
+        }
+    }
+
+    // The window and the status menu present the same result on their own surface.
+    func publicKeyCopyResult(for key: SSHKeyItem) async -> AppNotification {
+        do {
+            let contents = try await keyStorage.publicKeyContents(for: key)
+            return copyToClipboard(contents, successMessage: "Public key was copied to the clipboard")
+        } catch {
+            return AppNotification(message: "Couldn’t copy the public key. Refresh Keys and try again.", kind: .danger)
+        }
+    }
+
+    func privateKeyCopyResult(for key: SSHKeyItem, includeClearDelay: Bool = false) async -> AppNotification? {
         guard shouldCopyPrivateKey(named: key.displayName) else {
-            return
+            return nil
         }
 
         do {
             let contents = try await keyStorage.privateKeyContents(for: key)
             let clearSeconds = clipboardClearSeconds
-            keyActions.copySensitiveToPasteboard(
+            guard keyActions.copySensitiveToPasteboard(
                 contents,
                 clearAfter: TimeInterval(clearSeconds)
-            )
-            showNotification(privateKeyCopyNotification(clearSeconds: clearSeconds), kind: .success)
+            ) else {
+                return AppNotification(message: "Couldn’t copy the private key to the clipboard. Try again.", kind: .danger)
+            }
+            // The status menu may reopen long after the clipboard has cleared.
+            let message = includeClearDelay
+                ? privateKeyCopyNotification(clearSeconds: clearSeconds)
+                : "Private key was copied to the clipboard"
+            return AppNotification(message: message, kind: .success)
         } catch {
-            keyErrorMessage = "Unable to copy private key for \(key.name): \(error.localizedDescription)"
+            return AppNotification(message: "Couldn’t read the private key. Check the file and its permissions.", kind: .danger)
         }
     }
 
     func copyDetailValue(_ value: String?) {
         guard let value, !value.isEmpty else { return }
-        copyToClipboard(value, successMessage: "Copied to clipboard")
+        notification = copyToClipboard(value, successMessage: "Copied to clipboard")
     }
 
-    private func copyToClipboard(_ contents: String, successMessage: String) {
+    private func copyToClipboard(_ contents: String, successMessage: String) -> AppNotification {
         if keyActions.copyToPasteboard(contents) {
-            showNotification(successMessage, kind: .success)
+            return AppNotification(message: successMessage, kind: .success)
         } else {
-            showNotification("Couldn’t copy to the clipboard.", kind: .danger)
+            return AppNotification(message: "Couldn’t copy to the clipboard. Try again.", kind: .danger)
         }
     }
 
@@ -386,7 +404,7 @@ private extension AppModel {
     }
 
     func shouldCopyPrivateKey(named keyName: String) -> Bool {
-        guard confirmPrivateKeyCopy, !isPrivateKeyCopyConfirmationSuppressed else {
+        guard confirmPrivateKeyCopy else {
             return true
         }
 

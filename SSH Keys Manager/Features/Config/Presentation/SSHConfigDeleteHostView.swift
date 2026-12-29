@@ -21,7 +21,7 @@ struct DeleteSSHConfigHostView: View {
             onConfirm: delete
         ) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Only the selected Host block will be removed from the SSH config file.")
+                Text("Only the Host block starting on line \(entry.lineNumber) will be removed from the SSH config file.")
                     .appSheetSupportingText()
                     .foregroundStyle(.secondary)
 

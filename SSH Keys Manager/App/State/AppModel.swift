@@ -53,7 +53,7 @@ final class AppModel {
         }
     }
     var availableSubfolders: [String] = []
-    var sshKeygenPath: String
+    private(set) var sshKeygenPath: String
     var hostPropertyIndentation: SSHConfigHostPropertyIndentation {
         didSet {
             preferences.setHostPropertyIndentation(hostPropertyIndentation)
@@ -88,7 +88,7 @@ final class AppModel {
             }
         }
     }
-    var sshKeygenStatus: ExternalToolStatus
+    private(set) var sshKeygenStatus: ExternalToolStatus
     private var sshKeygenStatusRefreshGeneration = 0
 
     var keys: [SSHKeyItem] {
@@ -151,7 +151,7 @@ final class AppModel {
     var activeDirectoryChangeCount = 0
     var loadedKeysDirectoryPath: String?
     var loadedConfigDirectoryPath: String?
-    @ObservationIgnored var isPrivateKeyCopyConfirmationSuppressed = false
+    var isPrivateKeyCopyConfirmationSuppressed = false
     @ObservationIgnored var configHostCheckGeneration = 0
     @ObservationIgnored var configHostReachabilityTask: Task<Void, Never>?
 
@@ -201,21 +201,28 @@ final class AppModel {
         refreshSSHKeygenStatus()
     }
 
+    func applyValidatedSSHKeygenStatus(_ status: ExternalToolStatus) {
+        // A newly validated choice supersedes earlier probes even for the same path.
+        sshKeygenStatusRefreshGeneration += 1
+        sshKeygenPath = status.path
+        sshKeygenStatus = status
+    }
+
     /// Refreshes the full (probed) ssh-keygen status off the main thread.
     /// The probe launches ssh-keygen twice, so it must never run
-    /// synchronously on MainActor. The generation token discards stale
-    /// results: overlapping refreshes (the init probe plus a rapid path
-    /// change in Settings) can resume out of order, and only the latest
-    /// call may write `sshKeygenStatus`.
-    func refreshSSHKeygenStatus() {
+    /// synchronously on MainActor. Choose and Reset publish their own
+    /// validated status without starting another refresh, so check both
+    /// the generation and the selected path.
+    @discardableResult
+    func refreshSSHKeygenStatus() -> Task<Void, Never> {
         let validator = externalToolValidator
         let path = sshKeygenPath
         sshKeygenStatusRefreshGeneration += 1
         let generation = sshKeygenStatusRefreshGeneration
 
-        Task {
+        return Task {
             let status = await validator.status(for: .sshKeygen, path: path)
-            guard generation == sshKeygenStatusRefreshGeneration else {
+            guard generation == sshKeygenStatusRefreshGeneration, path == sshKeygenPath else {
                 return
             }
             sshKeygenStatus = status

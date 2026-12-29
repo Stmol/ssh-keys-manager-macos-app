@@ -5,6 +5,7 @@ enum SSHConfigWriterError: LocalizedError, Equatable, Sendable {
     case invalidHost
     case invalidPropertyName(String)
     case invalidPropertyValue(String)
+    case duplicateProperty(String)
     case hostBlockNotFound
 
     var errorDescription: String? {
@@ -17,8 +18,10 @@ enum SSHConfigWriterError: LocalizedError, Equatable, Sendable {
             return "\(name) is not a valid SSH config property name."
         case .invalidPropertyValue(let name):
             return "\(name) value cannot contain line breaks."
+        case .duplicateProperty(let name):
+            return "Keep only one \(name) value. Remove or clear the extra rows."
         case .hostBlockNotFound:
-            return "The selected Host block could not be found in SSH config."
+            return "SSH config changed. Reload it and select the entry again."
         }
     }
 }
@@ -131,39 +134,61 @@ enum SSHConfigWriter {
         try apply(.delete(entry: entry), in: configURL)
     }
 
-    nonisolated static func renderedEntry(
-        for request: SSHConfigHostSaveRequest,
-        lineEnding: String = newline,
-        propertyIndentation: SSHConfigHostPropertyIndentation = .default
-    ) throws -> String {
+    nonisolated static func validationError(for request: SSHConfigHostSaveRequest) -> SSHConfigWriterError? {
         let host = request.trimmedHost
 
         guard !host.isEmpty else {
-            throw SSHConfigWriterError.emptyHost
+            return .emptyHost
         }
 
         guard !host.contains(where: \.isNewline) else {
-            throw SSHConfigWriterError.invalidHost
+            return .invalidHost
         }
 
-        var lines = ["Host \(host)"]
-
+        var seenNames = Set<String>()
         for property in request.writableProperties {
             let name = property.name.trimmingCharacters(in: .whitespacesAndNewlines)
             let value = property.value.trimmingCharacters(in: .whitespacesAndNewlines)
 
             guard isValidPropertyName(name) else {
-                throw SSHConfigWriterError.invalidPropertyName(name)
+                return .invalidPropertyName(name)
             }
 
             guard !value.contains(where: \.isNewline) else {
-                throw SSHConfigWriterError.invalidPropertyValue(name)
+                return .invalidPropertyValue(name)
             }
 
-            lines.append("\(propertyIndentation.value)\(name) \(value)")
+            if !seenNames.insert(name.lowercased()).inserted,
+               !SSHConfigHostPropertyDefinition.allowsMultipleValues(name) {
+                return .duplicateProperty(name)
+            }
+        }
+        return nil
+    }
+
+    nonisolated static func renderedEntry(
+        for request: SSHConfigHostSaveRequest,
+        lineEnding: String = newline,
+        propertyIndentation: SSHConfigHostPropertyIndentation = .default
+    ) throws -> String {
+        if let error = validationError(for: request) {
+            throw error
+        }
+
+        var lines = [renderedDirective("Host", value: request.trimmedHost)]
+        for property in request.writableProperties {
+            let name = property.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            let value = property.value.trimmingCharacters(in: .whitespacesAndNewlines)
+            lines.append(propertyIndentation.value + renderedDirective(name, value: value))
         }
 
         return lines.joined(separator: lineEnding) + lineEnding
+    }
+
+    nonisolated private static func renderedDirective(_ name: String, value: String) -> String {
+        // OpenSSH consumes the first unquoted '=' after the keyword as a separator.
+        let separator = value.first == "=" ? " = " : " "
+        return name + separator + value
     }
 
     nonisolated static func append(entry: String, to existingContents: String) -> String {

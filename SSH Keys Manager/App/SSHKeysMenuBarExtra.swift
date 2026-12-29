@@ -3,6 +3,7 @@ import AppKit
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
     private let menu = NSMenu()
+    private var copyResult: AppNotification?
     private let model: AppModel
     private let showApp: () -> Void
     private let hideApp: () -> Void
@@ -47,25 +48,52 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         }
     }
 
+    func menuDidClose(_ menu: NSMenu) {
+        // Only consume the result displayed in this menu, never a new one
+        // that arrived while the menu was already tracking.
+        guard let copyResult, menu.items.first?.representedObject as? UUID == copyResult.id else { return }
+        showCopyResult(nil)
+    }
+
+    private func showCopyResult(_ result: AppNotification?) {
+        copyResult = result
+        configureButton()
+    }
+
     private func configureButton() {
         guard let button = statusItem.button else {
             return
         }
 
-        let image = NSImage(systemSymbolName: "key.horizontal.fill", accessibilityDescription: "SSH Keys Manager")
+        let label = copyResult.map { "SSH Keys Manager. \($0.kind.accessibilityName). \($0.message)" } ?? "SSH Keys Manager"
+        let image = NSImage(systemSymbolName: "key.horizontal.fill", accessibilityDescription: label)
             ?? NSImage(systemSymbolName: "key.fill", accessibilityDescription: "SSH Keys Manager")
         image?.size = NSSize(width: 18, height: 18)
         image?.isTemplate = true
 
         button.image = image
-        button.imagePosition = .imageOnly
+        button.title = copyResult.map { $0.kind == .success ? "✓" : "!" } ?? ""
+        button.imagePosition = copyResult == nil ? .imageOnly : .imageLeading
         button.imageScaling = .scaleProportionallyDown
-        button.toolTip = "SSH Keys Manager"
+        button.toolTip = label
+        button.setAccessibilityLabel(label)
     }
 
     @MainActor
     private func rebuildMenu() {
         menu.removeAllItems()
+
+        if let copyResult {
+            let item = NSMenuItem(title: copyResult.message, action: nil, keyEquivalent: "")
+            item.image = NSImage(
+                systemSymbolName: copyResult.kind.systemImage,
+                accessibilityDescription: copyResult.kind.accessibilityName
+            )
+            item.representedObject = copyResult.id
+            item.isEnabled = false
+            menu.addItem(item)
+            menu.addItem(.separator())
+        }
 
         if model.recentKeys.isEmpty {
             let title: String
@@ -155,7 +183,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         }
 
         Task {
-            await model.copyPublicKey(for: command.key)
+            showCopyResult(await model.publicKeyCopyResult(for: command.key))
         }
     }
 
@@ -165,7 +193,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         }
 
         Task {
-            await model.copyPrivateKey(for: command.key)
+            showCopyResult(await model.privateKeyCopyResult(for: command.key))
         }
     }
 

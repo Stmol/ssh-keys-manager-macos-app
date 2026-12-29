@@ -21,7 +21,12 @@ extension AppModel {
             return
         }
 
-        keyActions.openDirectory(atPath: sshDirectoryPath)
+        let configPath = SSHWorkspacePath.configFilePath(for: sshDirectoryPath)
+        if FileManager.default.fileExists(atPath: configPath) {
+            keyActions.reveal(fileAtPath: configPath)
+        } else {
+            keyActions.openDirectory(atPath: sshDirectoryPath)
+        }
     }
 
     func addConfigHost(_ request: SSHConfigHostSaveRequest) async throws {
@@ -80,6 +85,8 @@ extension AppModel {
                 runner.invalidateConfigHostReachability()
                 runner.restoreSelectedConfigEntry(host: request.trimmedHost, fallbackID: entry.id)
                 showNotification("Updated SSH config host \(request.trimmedHost)", kind: .success)
+            } catch SSHConfigWriterError.hostBlockNotFound {
+                throw SSHConfigWriterError.hostBlockNotFound
             } catch {
                 configErrorMessage = "Unable to update SSH config host: \(error.localizedDescription)"
                 throw error
@@ -87,38 +94,46 @@ extension AppModel {
         }
     }
 
-    func deleteSelectedConfigEntry() async throws {
-        guard let selectedConfigEntry else {
-            return
-        }
-
-        let previousIndex = configEntries.firstIndex { $0.id == selectedConfigEntry.id } ?? 0
+    func deleteConfigHost(_ entry: SSHConfigEntry) async throws {
         let runner = WorkspaceMutationRunner(model: self)
 
-        try await runner.runConfigMutation { directoryPath in
-            do {
-                try await configStorage.apply(
-                    .delete(entry: selectedConfigEntry),
-                    inDirectory: directoryPath,
-                    propertyIndentation: hostPropertyIndentation,
-                    backupLimit: configBackupLimit
-                )
-                guard runner.isCurrentWorkspace(directoryPath) else {
-                    return
-                }
-
-                try await reloadConfigEntries(from: directoryPath)
-                guard runner.isCurrentWorkspace(directoryPath) else {
-                    return
-                }
-
-                runner.invalidateConfigHostReachability()
-                runner.selectNextConfigEntry(afterDeletingAt: previousIndex)
-                showNotification("Deleted SSH config host \(selectedConfigEntry.host)", kind: .success)
-            } catch {
-                configErrorMessage = "Unable to delete SSH config host \(selectedConfigEntry.host): \(error.localizedDescription)"
-                throw error
+        try await runner.runConfigMutation(resetError: false, resetMissingFlag: false) { directoryPath in
+            guard let previousIndex = configEntries.firstIndex(of: entry) else {
+                throw SSHConfigWriterError.hostBlockNotFound
             }
+
+            try await configStorage.apply(
+                .delete(entry: entry),
+                inDirectory: directoryPath,
+                propertyIndentation: hostPropertyIndentation,
+                backupLimit: configBackupLimit
+            )
+            guard runner.isCurrentWorkspace(directoryPath) else {
+                return
+            }
+
+            do {
+                try await reloadConfigEntries(from: directoryPath)
+            } catch {
+                guard runner.isCurrentWorkspace(directoryPath) else { return }
+                // The deletion is committed. Return normally so the sheet can't retry it.
+                runner.invalidateConfigHostReachability()
+                configEntries = []
+                originalConfigEntries = []
+                selectedConfigEntryID = nil
+                loadedConfigDirectoryPath = nil
+                let message = "Deleted SSH config host \(entry.host), but the list couldn’t reload. Choose Refresh Config to try again."
+                configErrorMessage = message
+                showNotification(message, kind: .warning)
+                return
+            }
+            guard runner.isCurrentWorkspace(directoryPath) else {
+                return
+            }
+
+            runner.invalidateConfigHostReachability()
+            runner.selectNextConfigEntry(afterDeletingAt: previousIndex)
+            showNotification("Deleted SSH config host \(entry.host)", kind: .success)
         }
     }
 

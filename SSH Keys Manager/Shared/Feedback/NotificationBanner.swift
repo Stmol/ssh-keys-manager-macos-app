@@ -19,13 +19,14 @@ struct NotificationBannerView: View {
                 Text(notification.message)
                     .font(.callout.weight(.semibold))
                     .foregroundStyle(.primary)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                     .truncationMode(.tail)
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 11)
-            .frame(maxWidth: 420, alignment: .center)
+            .contentShape(.capsule)
         }
         .buttonStyle(.plain)
         // Interactive glass: the banner is a click-to-dismiss control, and
@@ -34,7 +35,7 @@ struct NotificationBannerView: View {
         .glassEffect(.regular.interactive(), in: .capsule)
         .accessibilityLabel("\(notification.kind.accessibilityName). \(notification.message)")
         .accessibilityHint("Dismisses the notification")
-        .help("Dismiss")
+        .help("\(notification.message)\nDismiss")
     }
 }
 

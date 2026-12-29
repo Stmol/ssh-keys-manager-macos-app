@@ -18,7 +18,7 @@ struct EditSSHConfigHostView: View {
     }
 }
 
-private extension SSHConfigEntry {
+extension SSHConfigEntry {
     var editableProperties: [SSHConfigHostPropertyValue] {
         fields
             .filter { $0.normalizedName != "host" }

@@ -30,12 +30,15 @@ struct AppShellView: View {
             TabView(selection: $model.selectedTab) {
                 Tab(AppTab.keys.title, systemImage: AppTab.keys.systemImage, value: AppTab.keys) {
                     SSHKeysView(model: model).detail
+                        .focusedValue(\.detailTab, AppTab.keys)
                 }
 
                 Tab(AppTab.config.title, systemImage: AppTab.config.systemImage, value: AppTab.config) {
                     SSHConfigView(model: model).detail
+                        .focusedValue(\.detailTab, AppTab.config)
                 }
             }
+            .notificationOverlay($model.notification)
             .toolbar {
                 if model.isReadOnlyModeEnabled {
                     ToolbarItem(placement: .navigation) {
@@ -56,7 +59,6 @@ struct AppShellView: View {
         }
         .toolbar(removing: .sidebarToggle)
         .navigationTitle(model.selectedTab.windowTitle)
-        .notificationOverlay($model.notification)
         .sheet(item: $model.activeKeySheet) { sheet in
             KeyAreaSheetContent(sheet: sheet, model: model)
         }

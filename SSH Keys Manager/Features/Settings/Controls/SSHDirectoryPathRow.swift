@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SSHDirectoryPathRow: View {
     @Bindable var model: AppModel
+    @State private var selectionError: String?
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -17,6 +18,10 @@ struct SSHDirectoryPathRow: View {
             ChooseFolderButton(isDisabled: model.isChangingSSHDirectory) {
                 chooseFolder()
             }
+        }
+
+        if let selectionError {
+            ExternalToolWarning(message: selectionError)
         }
     }
 
@@ -36,7 +41,7 @@ struct SSHDirectoryPathRow: View {
         }
 
         Task {
-            await model.changeSSHDirectory(to: selectedURL.path)
+            selectionError = await model.changeSSHDirectory(to: selectedURL.path)
         }
     }
 }

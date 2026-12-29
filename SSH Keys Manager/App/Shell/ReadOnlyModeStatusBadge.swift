@@ -7,12 +7,13 @@ struct ReadOnlyModeStatusBadge: View {
     var body: some View {
         HStack(spacing: 0) {
             Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(.green)
                 .frame(width: badgeHeight, height: badgeHeight)
             Text("Read-only")
+                .foregroundStyle(.primary)
                 .padding(.trailing, AppControlMetrics.pillHorizontalPadding)
         }
         .font(.caption2.weight(.semibold))
-        .foregroundStyle(.green)
         .fixedSize()
         .background(AppColors.statusTint(.green), in: Capsule())
         .accessibilityElement(children: .ignore)

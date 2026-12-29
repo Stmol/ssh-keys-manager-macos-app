@@ -144,13 +144,8 @@ struct SSHConfigDocument: Equatable {
         }
 
         let afterKeyword = remainder.dropFirst(keyword.count)
-        guard let firstSeparator = afterKeyword.first, firstSeparator == " " || firstSeparator == "\t" else {
-            return line
-        }
-
-        let separator = afterKeyword.prefix { $0 == " " || $0 == "\t" }
-        let valueAndSuffix = afterKeyword.dropFirst(separator.count)
-        guard let parsedValue = sshConfigValue(in: valueAndSuffix) else {
+        guard let valueAndSuffix = SSHConfigDirective.argument(afterKeyword: afterKeyword),
+              let parsedValue = sshConfigValue(in: valueAndSuffix) else {
             return line
         }
 
@@ -165,7 +160,7 @@ struct SSHConfigDocument: Equatable {
             updatedValue = replacement
         }
 
-        return "\(leadingWhitespace)\(keyword)\(separator)\(updatedValue)\(parsedValue.suffix)\(lineEnding)"
+        return "\(contentLine[..<valueAndSuffix.startIndex])\(updatedValue)\(parsedValue.suffix)\(lineEnding)"
     }
 
     nonisolated private static func sshConfigValue(in valueAndSuffix: Substring) -> SSHConfigValue? {

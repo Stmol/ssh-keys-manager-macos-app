@@ -1,16 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// One source of truth for the app's custom color recipes (color parity,
-/// the Settings and main windows render from the same definitions): every
-/// recipe is DERIVED from a semantic system color — no fixed values, no
-/// hard-coded RGB — so each token adapts to light, dark, and
-/// increased-contrast contexts automatically (HIG color.md: "Avoid
-/// hard-coding system color values", "Make sure all your app's colors work
-/// well in light, dark, and increased contrast contexts").
-///
-/// One color means one thing: a recipe used for the same meaning in both
-/// windows is the same token, so the two windows cannot drift apart again.
+/// Shared color recipes for both windows. Only the standard-contrast
+/// reachability dots use a fixed, selection-specific palette.
 enum AppColors {
     /// Status chip fill: the status tint (green / orange) at the shared
     /// 14% strength. The read-only badge (main window) and the
@@ -62,7 +54,16 @@ enum AppColors {
     /// systemGreen/systemRed (and systemOrange) light + dark pair —
     /// intentionally exact rather than derived, per the owner's
     /// palette decision.
-    static func statusDot(_ tint: StatusDotTint, isSelected: Bool) -> Color {
+    static func statusDot(_ tint: StatusDotTint, isSelected: Bool, contrast: ColorSchemeContrast) -> Color {
+        if contrast == .increased {
+            // Let the system supply its accessible variants for either selection state.
+            switch tint {
+            case .green: return .green
+            case .red: return .red
+            case .orange: return .orange
+            }
+        }
+
         switch (tint, isSelected) {
         case (.green, false):
             return dynamicStatusDot(light: 0x34C759, dark: 0x30D158)
@@ -90,7 +91,7 @@ enum AppColors {
     /// `light` renders in light mode (and `dark` in dark mode).
     private static func dynamicStatusDot(light: UInt32, dark: UInt32) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
-            let isDark = appearance.bestMatch(from: [.darkAqua, .vibrantDark]) != nil
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
             let hex = isDark ? dark : light
             return NSColor(
                 srgbRed: CGFloat((hex >> 16) & 0xFF) / 255.0,

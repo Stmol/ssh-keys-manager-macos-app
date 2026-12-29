@@ -18,8 +18,8 @@ struct ClipboardSafetySection: View {
 
             SettingsToggleRow(
                 title: "Confirm before copying private keys",
-                description: "Show a confirmation dialog before placing a private key in the clipboard.",
-                help: "Show a confirmation dialog before placing a private key in the clipboard.",
+                description: confirmationDescription,
+                help: confirmationDescription,
                 isOn: $model.confirmPrivateKeyCopy
             )
         } header: {
@@ -27,6 +27,12 @@ struct ClipboardSafetySection: View {
         } footer: {
             Text("Private key copies are cleared from the clipboard after this delay, unless you've already copied something else. If you quit the app before the timer fires, the clipboard will not be cleared.")
         }
+    }
+
+    private var confirmationDescription: String {
+        model.isPrivateKeyCopyConfirmationSuppressed
+            ? "Off until the app restarts. Turn this on to resume confirmations now."
+            : "Show a confirmation dialog before copying a private key to the clipboard."
     }
 
     private func clipboardClearTitle(for seconds: Int) -> String {

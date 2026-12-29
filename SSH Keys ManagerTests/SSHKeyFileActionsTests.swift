@@ -18,7 +18,7 @@ final class SSHKeyFileActionsTests: XCTestCase {
         let pasteboard = try makePasteboard()
         let actions = SSHKeyFileActions(pasteboard: pasteboard)
 
-        actions.copySensitiveToPasteboard("PRIVATE_KEY", clearAfter: 0.05)
+        XCTAssertTrue(actions.copySensitiveToPasteboard("PRIVATE_KEY", clearAfter: 0.05))
 
         wait(for: 0.12)
         XCTAssertNil(pasteboard.string(forType: .string))
@@ -28,7 +28,7 @@ final class SSHKeyFileActionsTests: XCTestCase {
         let pasteboard = try makePasteboard()
         let actions = SSHKeyFileActions(pasteboard: pasteboard)
 
-        actions.copySensitiveToPasteboard("PRIVATE_KEY", clearAfter: 0.08)
+        XCTAssertTrue(actions.copySensitiveToPasteboard("PRIVATE_KEY", clearAfter: 0.08))
         pasteboard.clearContents()
         pasteboard.setString("new clipboard value", forType: .string)
 
@@ -40,9 +40,9 @@ final class SSHKeyFileActionsTests: XCTestCase {
         let pasteboard = try makePasteboard()
         let actions = SSHKeyFileActions(pasteboard: pasteboard)
 
-        actions.copySensitiveToPasteboard("FIRST_PRIVATE_KEY", clearAfter: 0.05)
+        XCTAssertTrue(actions.copySensitiveToPasteboard("FIRST_PRIVATE_KEY", clearAfter: 0.05))
         wait(for: 0.02)
-        actions.copySensitiveToPasteboard("SECOND_PRIVATE_KEY", clearAfter: 0.15)
+        XCTAssertTrue(actions.copySensitiveToPasteboard("SECOND_PRIVATE_KEY", clearAfter: 0.15))
 
         wait(for: 0.08)
         XCTAssertEqual(pasteboard.string(forType: .string), "SECOND_PRIVATE_KEY")
@@ -55,10 +55,30 @@ final class SSHKeyFileActionsTests: XCTestCase {
         let pasteboard = try makePasteboard()
         let actions = SSHKeyFileActions(pasteboard: pasteboard)
 
-        actions.copySensitiveToPasteboard("PRIVATE_KEY", clearAfter: 0)
+        XCTAssertTrue(actions.copySensitiveToPasteboard("PRIVATE_KEY", clearAfter: 0))
 
         wait(for: 0.08)
         XCTAssertEqual(pasteboard.string(forType: .string), "PRIVATE_KEY")
+    }
+
+    func testFailedWriteDoesNotScheduleClear() {
+        let pasteboard = TestKeyPasteboard(writeSucceeds: false)
+        let actions = SSHKeyFileActions(pasteboard: pasteboard)
+
+        XCTAssertFalse(actions.copySensitiveToPasteboard("PRIVATE_KEY", clearAfter: 0.05))
+
+        wait(for: 0.12)
+        XCTAssertEqual(pasteboard.clearCount, 1)
+    }
+
+    func testSensitiveCopyPreservesOwnershipChangeDuringWrite() {
+        let pasteboard = TestKeyPasteboard(writeSucceeds: true, replacedDuringWrite: true)
+        let actions = SSHKeyFileActions(pasteboard: pasteboard)
+
+        XCTAssertTrue(actions.copySensitiveToPasteboard("PRIVATE_KEY", clearAfter: 0.05))
+
+        wait(for: 0.12)
+        XCTAssertEqual(pasteboard.clearCount, 1)
     }
 
     private func makePasteboard() throws -> NSPasteboard {
@@ -75,5 +95,30 @@ final class SSHKeyFileActionsTests: XCTestCase {
             expectation.fulfill()
         }
         wait(for: [expectation], timeout: seconds + 1)
+    }
+}
+
+final class TestKeyPasteboard: KeyPasteboard {
+    private let writeSucceeds: Bool
+    private let replacedDuringWrite: Bool
+    private(set) var changeCount = 0
+    private(set) var clearCount = 0
+
+    init(writeSucceeds: Bool, replacedDuringWrite: Bool = false) {
+        self.writeSucceeds = writeSucceeds
+        self.replacedDuringWrite = replacedDuringWrite
+    }
+
+    func clearContents() -> Int {
+        clearCount += 1
+        changeCount += 1
+        return changeCount
+    }
+
+    func setString(_ string: String, forType type: NSPasteboard.PasteboardType) -> Bool {
+        if replacedDuringWrite {
+            changeCount += 1
+        }
+        return writeSucceeds
     }
 }
