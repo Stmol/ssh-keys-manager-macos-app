@@ -18,7 +18,8 @@ Every user-facing command, mapped across the three delivery surfaces: menu bar, 
 | Edit Comment | Keys › Edit Comment… | Key Actions › Edit Comment… | Edit Comment… | Requires a public file and write access |
 | Change / Add Passphrase | Keys › Change Passphrase… | Key Actions › Change / Add Passphrase… | Change / Add Passphrase… | Requires a private file and write access. The sheet follows the key’s protection state |
 | Delete Key | Keys › Delete… | Key Actions › Delete… | Delete… | Requires confirmation and write access |
-| Copy Key Path | — | Private Key Path or Public Key Path row context menu | — | Secondary-click anywhere in the row to copy the full path, even if it is truncated |
+| Copy Public Key Path | Keys › Copy Public Key Path | Public Key Path row context menu | — | Copies the full path. Disabled in Keys when the public key path is missing |
+| Copy Private Key Path | Keys › Copy Private Key Path | Private Key Path row context menu | — | Copies the full path. Disabled in Keys when the private key path is missing |
 | Copy from menu bar extra | — | — | — | Status-item NSMenu offers Copy Public/Private Key per key (quick-access surface, not a window command) |
 
 ## Config area
