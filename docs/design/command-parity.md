@@ -9,7 +9,7 @@ Every user-facing command, mapped across the three delivery surfaces: menu bar, 
 | Generate New Key… | Keys › Generate New Key… (⌘N, never disabled in read-only) | Toolbar primary button (every width mode, both clusters) | — | Sheet-hosted at shell root; read-only-safe (new file creation) |
 | Copy Public Key | Keys › Copy Public Key (selected key) | Button below the selectable public key | Copy Public Key | Disabled without a target or a usable public key record. If the record changes on disk, refresh the list before copying. |
 | Copy Private Key | Keys › Copy Private Key (selected key) | Detail action card button | Copy Private Key | Filled this phase: selected-key counterpart added to the Keys menu; disabled when no selection or no private key file |
-| Copy Fingerprint | Keys › Copy Fingerprint (selected key) | Fingerprint context menu and selectable text | Copy Fingerprint | Filled this phase: selected-key counterpart added to the Keys menu; disabled when no selection |
+| Copy Fingerprint | Keys › Copy Fingerprint (selected key) | Fingerprint row context menu | Copy Fingerprint | Copies the full fingerprint |
 | Refresh Keys | Keys › Refresh Keys (⌘R) | Toolbar Refresh button (+ overflow menu in narrow cluster) | — | Acts on the active area per the ⌘R semantics |
 | Reveal SSH Directory | Keys › Reveal SSH Directory (⇧⌘R) | — | — | Area-level command; per-key reveal lives below |
 | Reveal Key in Finder | Keys › Reveal Key in Finder | Key Actions › Reveal in Finder | Reveal in Finder | Reveals the available files |
@@ -18,7 +18,7 @@ Every user-facing command, mapped across the three delivery surfaces: menu bar, 
 | Edit Comment | Keys › Edit Comment… | Key Actions › Edit Comment… | Edit Comment… | Requires a public file and write access |
 | Change / Add Passphrase | Keys › Change Passphrase… | Key Actions › Change / Add Passphrase… | Change / Add Passphrase… | Requires a private file and write access. The sheet follows the key’s protection state |
 | Delete Key | Keys › Delete… | Key Actions › Delete… | Delete… | Requires confirmation and write access |
-| Copy Key Path | Edit › Copy (selected text) | Selectable path or metadata context menu | — | The metadata menu copies the full path even if it is truncated |
+| Copy Key Path | — | Private Key Path or Public Key Path row context menu | — | Secondary-click anywhere in the row to copy the full path, even if it is truncated |
 | Copy from menu bar extra | — | — | — | Status-item NSMenu offers Copy Public/Private Key per key (quick-access surface, not a window command) |
 
 ## Config area

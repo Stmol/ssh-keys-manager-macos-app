@@ -26,8 +26,10 @@ struct SSHKeyMetadataCard: View {
                 isMonospaced: true,
                 truncatesValue: true,
                 valueTruncationMode: .middle,
+                isValueSelectable: false,
                 labelWidth: labelWidth
             )
+            .contentShape(Rectangle())
             .contextMenu {
                 Button("Copy Fingerprint") { actions.copyFingerprint(key) }
             }
@@ -49,8 +51,10 @@ struct SSHKeyMetadataCard: View {
             isMonospaced: true,
             truncatesValue: true,
             valueTruncationMode: .middle,
+            isValueSelectable: false,
             labelWidth: labelWidth
         )
+        .contentShape(Rectangle())
         .help(path ?? "Unavailable")
         .contextMenu {
             if let path {

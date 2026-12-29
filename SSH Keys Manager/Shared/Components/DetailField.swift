@@ -7,6 +7,7 @@ struct DetailField: View {
     let isMonospaced: Bool
     let truncatesValue: Bool
     let valueTruncationMode: Text.TruncationMode
+    let isValueSelectable: Bool
     let labelWidth: CGFloat
     let copyHelpText: String?
     let onCopy: (() -> Void)?
@@ -18,6 +19,7 @@ struct DetailField: View {
         isMonospaced: Bool = false,
         truncatesValue: Bool = false,
         valueTruncationMode: Text.TruncationMode = .tail,
+        isValueSelectable: Bool = true,
         labelWidth: CGFloat = 150,
         copyHelpText: String? = nil,
         onCopy: (() -> Void)? = nil
@@ -28,6 +30,7 @@ struct DetailField: View {
         self.isMonospaced = isMonospaced
         self.truncatesValue = truncatesValue
         self.valueTruncationMode = valueTruncationMode
+        self.isValueSelectable = isValueSelectable
         self.labelWidth = labelWidth
         self.copyHelpText = copyHelpText
         self.onCopy = onCopy
@@ -54,8 +57,7 @@ struct DetailField: View {
                         onCopy: onCopy
                     )
                 } else {
-                    Text(value)
-                        .textSelection(.enabled)
+                    valueText
                         .font(isMonospaced ? .system(.body, design: .monospaced) : .body)
                         .lineLimit(truncatesValue ? 1 : nil)
                         .truncationMode(valueTruncationMode)
@@ -66,6 +68,15 @@ struct DetailField: View {
             .frame(maxWidth: .infinity, minHeight: rowHeight, maxHeight: rowHeight, alignment: .leading)
         }
         .frame(maxWidth: .infinity, minHeight: rowHeight, maxHeight: rowHeight, alignment: .leading)
+    }
+
+    @ViewBuilder private var valueText: some View {
+        if isValueSelectable {
+            Text(value).textSelection(.enabled)
+        } else {
+            // A selectable text view intercepts secondary clicks meant for the row menu.
+            Text(value)
+        }
     }
 
     private var rowHeight: CGFloat {
