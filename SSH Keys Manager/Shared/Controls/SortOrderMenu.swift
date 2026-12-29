@@ -30,6 +30,7 @@ struct SortOrderMenu<Option: SortOrderOption>: View {
             }
         }
         .menuIndicator(showsIconOnlyLabel ? .hidden : .automatic)
+        .accessibilityLabel(accessibilityLabel)
         .help(help)
     }
 }

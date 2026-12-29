@@ -111,6 +111,7 @@ extension AppSidebarToolbar {
         Button("Generate New Key", systemImage: "plus") {
             model.activeKeySheet = .generateKey
         }
+        .accessibilityLabel("Generate New Key")
         .font(.body.weight(.medium))
         .disabled(model.isLoadingKeys)
         // State-aware help (owner decision, PR #17 review round 7): the

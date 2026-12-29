@@ -71,7 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // An accessory app may launch behind the frontmost app.
         if NSApp.activationPolicy() == .accessory {
-            NSApp.activate(ignoringOtherApps: true)
+            NSApp.activate()
         }
 
         NotificationCenter.default.addObserver(
@@ -476,7 +476,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         NSApp.unhide(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
     }
 
     /// The red traffic-light button hides the main window instead of

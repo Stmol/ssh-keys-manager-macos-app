@@ -163,6 +163,7 @@ extension AppSidebarToolbar {
             ) {
                 model.checkConfigHostReachability()
             }
+            .accessibilityLabel("Check SSH host reachability")
             .disabled(model.isCheckingConfigHosts)
             .help(
                 model.isCheckingConfigHosts
@@ -176,6 +177,7 @@ extension AppSidebarToolbar {
         Button("Add Host Entry", systemImage: "plus") {
             model.activeConfigSheet = .add
         }
+        .accessibilityLabel("Add Host Entry")
         .font(.body.weight(.medium))
         .disabled(model.isConfigFileMissing || model.isReadOnlyModeEnabled)
         .help(addHostHelp)

@@ -27,7 +27,7 @@ final class NSAlertPrivateKeyCopyConfirmer: PrivateKeyCopyConfirming {
         // A status menu action can arrive while another app is active.
         // The alert works in both presence policies.
         if !NSApp.isActive {
-            NSApp.activate(ignoringOtherApps: true)
+            NSApp.activate()
         }
 
         let alert = NSAlert()

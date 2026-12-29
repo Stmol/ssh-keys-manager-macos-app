@@ -34,7 +34,7 @@ struct SSHDirectoryPathRow: View {
         panel.canChooseDirectories = true
         panel.canCreateDirectories = false
         panel.allowsMultipleSelection = false
-        panel.directoryURL = URL(fileURLWithPath: model.sshDirectoryPath, isDirectory: true)
+        panel.directoryURL = URL(filePath: model.sshDirectoryPath, directoryHint: .isDirectory)
 
         guard panel.runModal() == .OK, let selectedURL = panel.urls.first else {
             return

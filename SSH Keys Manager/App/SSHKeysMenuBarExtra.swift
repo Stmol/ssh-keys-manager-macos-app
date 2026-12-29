@@ -206,7 +206,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
 
     @objc private func openSettings() {
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         AppScenePresenter.shared.presentSettings()
     }
 

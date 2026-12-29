@@ -510,9 +510,11 @@ private actor RecordingDeleteKeySSHKeyStorage: SSHKeyStorageManaging {
     }
 
     func loadKeys(from directoryPath: String) async throws -> SSHKeyInventory {
-        SSHKeyInventory(
-            completePairs: inventory.completePairs.filter { !deletedKeyIDs.contains($0.id) },
-            otherKeys: inventory.otherKeys.filter { !deletedKeyIDs.contains($0.id) }
+        let pairs = await inventory.completePairs
+        let otherKeys = await inventory.otherKeys
+        return SSHKeyInventory(
+            completePairs: pairs.filter { !deletedKeyIDs.contains($0.id) },
+            otherKeys: otherKeys.filter { !deletedKeyIDs.contains($0.id) }
         )
     }
 

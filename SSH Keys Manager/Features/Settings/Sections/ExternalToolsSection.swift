@@ -41,7 +41,7 @@ struct ExternalToolsSection: View {
         panel.canChooseDirectories = false
         panel.canCreateDirectories = false
         panel.allowsMultipleSelection = false
-        panel.directoryURL = URL(fileURLWithPath: model.sshKeygenPath).deletingLastPathComponent()
+        panel.directoryURL = URL(filePath: model.sshKeygenPath).deletingLastPathComponent()
 
         guard panel.runModal() == .OK, let selectedURL = panel.urls.first else {
             return

@@ -2,9 +2,9 @@ import SwiftUI
 
 /// Reveals the workspace path in Finder when clicked. A real borderless button:
 /// keyboard-focusable in Full Keyboard Access, disabled (not hidden) when the
-/// directory no longer exists on disk. The path itself is the VoiceOver label
-/// (it is the information); the reveal action rides in the accessibility
-/// value. A minimum frame grows the hit area to the 28pt desktop default
+/// directory no longer exists on disk. VoiceOver reads the Finder action as
+/// the label and the full path as the value. A minimum frame grows the hit
+/// area to the 28pt desktop default
 /// without changing the visible row. In the sidebar header row (PR #17
 /// remark 1) the button hugs its content — the row's Spacer separates it from
 /// the count title — and a long path truncates from the middle instead of
@@ -70,6 +70,7 @@ struct RevealPathButton: View {
         }
         .animation(.easeInOut(duration: 0.12), value: showsHoverAffordance)
         .help(helpText)
-        .accessibilityValue(helpText)
+        .accessibilityLabel(helpText)
+        .accessibilityValue(path)
     }
 }

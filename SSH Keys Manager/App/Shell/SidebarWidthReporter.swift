@@ -8,13 +8,13 @@ struct SidebarWidthReporter: ViewModifier {
     @Binding var width: CGFloat
 
     func body(content: Content) -> some View {
-        content.background(
+        content.background {
             GeometryReader { geo in
                 Color.clear
                     .onChange(of: geo.size.width) { _, newValue in
                         width = newValue
                     }
             }
-        )
+        }
     }
 }
