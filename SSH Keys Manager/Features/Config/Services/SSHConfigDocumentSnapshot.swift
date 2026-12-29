@@ -142,35 +142,16 @@ extension SSHConfigDocumentSnapshot {
     }
 
     nonisolated private func matchingHostIndex(for entry: SSHConfigEntry) throws -> Int {
-        let fingerprintMatchedIndexes = segments.indices.filter { index in
-            guard case .host(let block) = segments[index] else {
-                return false
-            }
-
-            return block.entry.host == entry.host
+        // An identical sibling can move into the selected line after an external edit.
+        guard let index = segments.firstIndex(where: { segment in
+            guard case .host(let block) = segment else { return false }
+            return block.entry.id == entry.id
                 && block.entry.sourceFingerprint == entry.sourceFingerprint
-        }
-
-        switch fingerprintMatchedIndexes.count {
-        case 1:
-            return fingerprintMatchedIndexes[0]
-        case 0:
+                && block.entry.documentFingerprint == entry.documentFingerprint
+        }) else {
             throw SSHConfigWriterError.hostBlockNotFound
-        default:
-            let lineMatchedIndexes = fingerprintMatchedIndexes.filter { index in
-                guard case .host(let block) = segments[index] else {
-                    return false
-                }
-
-                return block.entry.lineNumber == entry.lineNumber
-            }
-
-            guard lineMatchedIndexes.count == 1 else {
-                throw SSHConfigWriterError.hostBlockNotFound
-            }
-
-            return lineMatchedIndexes[0]
         }
+        return index
     }
 
     nonisolated private func hostBlock(

@@ -23,8 +23,7 @@ struct ConfigSheetContent: View {
             )
         case .delete(let entry):
             DeleteSSHConfigHostView(entry: entry) {
-                model.selectedConfigEntryID = entry.id
-                try await model.deleteSelectedConfigEntry()
+                try await model.deleteConfigHost(entry)
             }
         }
     }

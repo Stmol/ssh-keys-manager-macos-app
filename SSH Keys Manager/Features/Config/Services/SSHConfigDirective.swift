@@ -13,14 +13,24 @@ struct SSHConfigDirective {
             return nil
         }
 
-        let parts = trimmedLine.split(maxSplits: 1, whereSeparator: { $0.isWhitespace })
-
-        guard parts.count == 2 else {
+        let keyword = trimmedLine.prefix { !$0.isWhitespace && $0 != "=" }
+        guard !keyword.isEmpty, let argument = Self.argument(afterKeyword: trimmedLine.dropFirst(keyword.count)) else {
             return nil
         }
 
-        key = parts[0].lowercased()
-        name = String(parts[0])
-        value = String(parts[1]).trimmingCharacters(in: .whitespaces)
+        key = keyword.lowercased()
+        name = String(keyword)
+        value = String(argument)
+    }
+
+    nonisolated static func argument(afterKeyword remainder: Substring) -> Substring? {
+        guard let separator = remainder.first, separator.isWhitespace || separator == "=" else {
+            return nil
+        }
+        var argument = remainder.drop(while: \.isWhitespace)
+        if argument.first == "=" {
+            argument = argument.dropFirst().drop(while: \.isWhitespace)
+        }
+        return argument.isEmpty ? nil : argument
     }
 }

@@ -141,8 +141,17 @@ struct SSHConfigHostPropertyDefinition: Identifiable, Hashable, Sendable {
         definitionsByName[name] ?? .init(name: name, comment: "Custom SSH config field")
     }
 
-    static func normalizedPropertyName(_ name: String) -> String {
+    nonisolated static func normalizedPropertyName(_ name: String) -> String {
         name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    nonisolated static func allowsMultipleValues(_ name: String) -> Bool {
+        switch normalizedPropertyName(name) {
+        case "identityfile", "certificatefile", "localforward", "remoteforward", "dynamicforward", "sendenv", "include":
+            true
+        default:
+            false
+        }
     }
 
     static func isIdentityFilePropertyName(_ name: String) -> Bool {

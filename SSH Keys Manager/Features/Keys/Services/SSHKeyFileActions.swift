@@ -6,16 +6,24 @@ protocol SSHKeyActionHandling {
     func reveal(fileAtPath path: String)
     func openDirectory(atPath path: String)
     func copyToPasteboard(_ contents: String) -> Bool
-    func copySensitiveToPasteboard(_ contents: String, clearAfter seconds: TimeInterval)
+    func copySensitiveToPasteboard(_ contents: String, clearAfter seconds: TimeInterval) -> Bool
 }
 
+protocol KeyPasteboard: AnyObject {
+    var changeCount: Int { get }
+    @discardableResult func clearContents() -> Int
+    func setString(_ string: String, forType type: NSPasteboard.PasteboardType) -> Bool
+}
+
+extension NSPasteboard: KeyPasteboard {}
+
 final class SSHKeyFileActions: SSHKeyActionHandling {
-    private let pasteboard: NSPasteboard
+    private let pasteboard: any KeyPasteboard
     private let workspace: NSWorkspace
     private var pendingClear: Task<Void, Never>?
 
     init(
-        pasteboard: NSPasteboard = .general,
+        pasteboard: any KeyPasteboard = NSPasteboard.general,
         workspace: NSWorkspace = .shared
     ) {
         self.pasteboard = pasteboard
@@ -48,24 +56,22 @@ final class SSHKeyFileActions: SSHKeyActionHandling {
         return pasteboard.setString(contents, forType: .string)
     }
 
-    func copySensitiveToPasteboard(_ contents: String, clearAfter seconds: TimeInterval) {
-        pasteboard.clearContents()
-        pasteboard.setString(contents, forType: .string)
-        let copiedChangeCount = pasteboard.changeCount
-        // The clear must still fire after this instance is gone (the old
-        // DispatchWorkItem bailed when its weak self died, dropping the
-        // clear), so the task captures the pasteboard directly and only
-        // the bookkeeping needs self.
-        let pasteboard = self.pasteboard
-
+    func copySensitiveToPasteboard(_ contents: String, clearAfter seconds: TimeInterval) -> Bool {
         pendingClear?.cancel()
         pendingClear = nil
 
-        guard seconds > 0 else {
-            return
+        // A later changeCount could already belong to another app.
+        let copiedChangeCount = pasteboard.clearContents()
+        guard pasteboard.setString(contents, forType: .string) else {
+            return false
         }
 
-        pendingClear = Task { [weak self] in
+        guard seconds > 0 else {
+            return true
+        }
+
+        // Keep the clear alive even if the file actions instance goes away.
+        pendingClear = Task { [weak self, pasteboard] in
             try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled else {
                 return
@@ -77,6 +83,7 @@ final class SSHKeyFileActions: SSHKeyActionHandling {
 
             self?.pendingClear = nil
         }
+        return true
     }
 }
 

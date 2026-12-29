@@ -17,6 +17,42 @@ final class PrivateKeyCopyConfirmationTests: XCTestCase {
         XCTAssertEqual(confirmer.requestedKeyNames, ["id_ed25519"])
     }
 
+    func testReadFailureKeepsKeysVisibleAndOmitsUnderlyingError() async throws {
+        let pasteboard = try makePasteboard()
+        let model = try makeModel(
+            pasteboard: pasteboard,
+            confirmer: RecordingPrivateKeyCopyConfirmer(result: true),
+            storage: TestSSHKeyStorage(failRead: true)
+        )
+        let key = makeKeyItem()
+        model.keys = [key]
+        model.selectedKeyID = key.id
+
+        await model.copySelectedPrivateKey()
+
+        XCTAssertNil(model.keyErrorMessage)
+        XCTAssertEqual(model.displayedKeys.map(\.id), [key.id])
+        XCTAssertEqual(model.selectedKeyID, key.id)
+        XCTAssertNil(pasteboard.string(forType: .string))
+        XCTAssertEqual(model.notification?.kind, .danger)
+        XCTAssertEqual(model.notification?.message, "Couldn’t read the private key. Check the file and its permissions.")
+    }
+
+    func testStatusMenuGetsCopyResultWithoutPublishingWindowBanner() async throws {
+        let model = try makeModel(
+            pasteboard: makePasteboard(),
+            confirmer: RecordingPrivateKeyCopyConfirmer(result: false)
+        )
+        let key = makeKeyItem()
+
+        let publicResult = await model.publicKeyCopyResult(for: key)
+        let cancelled = await model.privateKeyCopyResult(for: key)
+
+        XCTAssertEqual(publicResult.kind, .success)
+        XCTAssertNil(cancelled)
+        XCTAssertNil(model.notification)
+    }
+
     func testConfirmedPrivateKeyCopyWritesPasteboard() async throws {
         let pasteboard = try makePasteboard()
         let confirmer = RecordingPrivateKeyCopyConfirmer(result: true)
@@ -27,6 +63,16 @@ final class PrivateKeyCopyConfirmationTests: XCTestCase {
         XCTAssertEqual(pasteboard.string(forType: .string), TestSSHKeyStorage.privateKeyContents)
         XCTAssertEqual(model.notification?.message, "Private key copied - clearing in 60s")
         XCTAssertEqual(confirmer.requestedKeyNames, ["id_ed25519"])
+    }
+
+    func testFailedPrivateKeyWriteReportsClipboardError() async throws {
+        let confirmer = RecordingPrivateKeyCopyConfirmer(result: true)
+        let model = try makeModel(pasteboard: TestKeyPasteboard(writeSucceeds: false), confirmer: confirmer)
+
+        await model.copyPrivateKey(for: makeKeyItem())
+
+        XCTAssertEqual(model.notification?.kind, .danger)
+        XCTAssertEqual(model.notification?.message, "Couldn’t copy the private key to the clipboard. Try again.")
     }
 
     func testDisabledPreferenceBypassesConfirmerAndCopiesPrivateKey() async throws {
@@ -57,6 +103,22 @@ final class PrivateKeyCopyConfirmationTests: XCTestCase {
         XCTAssertEqual(confirmer.requestedKeyNames, ["first"])
     }
 
+    func testTurningConfirmationBackOnRestoresPromptDuringSameSession() async throws {
+        let pasteboard = try makePasteboard()
+        let confirmer = RecordingPrivateKeyCopyConfirmer(result: true, suppressAfterConfirm: true)
+        let model = try makeModel(pasteboard: pasteboard, confirmer: confirmer)
+
+        await model.copyPrivateKey(for: makeKeyItem(name: "first"))
+        XCTAssertFalse(model.confirmPrivateKeyCopy)
+        XCTAssertTrue(model.preferences.confirmPrivateKeyCopy)
+
+        model.confirmPrivateKeyCopy = true
+        XCTAssertTrue(model.confirmPrivateKeyCopy)
+        await model.copyPrivateKey(for: makeKeyItem(name: "second"))
+
+        XCTAssertEqual(confirmer.requestedKeyNames, ["first", "second"])
+    }
+
     func testConfirmPrivateKeyCopyDefaultsToTrueAndPersists() throws {
         let suiteName = "PrivateKeyCopyConfirmationTests-\(UUID().uuidString)"
         let userDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
@@ -73,19 +135,27 @@ final class PrivateKeyCopyConfirmationTests: XCTestCase {
     }
 
     private func makeModel(
-        pasteboard: NSPasteboard,
+        pasteboard: any KeyPasteboard,
         confirmer: RecordingPrivateKeyCopyConfirmer,
+        storage: TestSSHKeyStorage = TestSSHKeyStorage(),
         configurePreferences: (AppPreferences) -> Void = { _ in }
     ) throws -> AppModel {
         let suiteName = "PrivateKeyCopyConfirmationTests-\(UUID().uuidString)"
         let userDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         userDefaults.removePersistentDomain(forName: suiteName)
+        addTeardownBlock {
+            UserDefaults(suiteName: suiteName)?.removePersistentDomain(forName: suiteName)
+        }
         let preferences = AppPreferences(userDefaults: userDefaults)
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        addTeardownBlock { try FileManager.default.removeItem(at: directory) }
+        preferences.setSSHDirectoryPath(directory.path)
         configurePreferences(preferences)
 
         return AppModel(
             dependencies: AppModelDependencies(
-                keyStorage: TestSSHKeyStorage(),
+                keyStorage: storage,
                 configStorage: TestSSHConfigStorage(),
                 keyActions: SSHKeyFileActions(pasteboard: pasteboard),
                 preferences: preferences,
@@ -136,7 +206,9 @@ private final class RecordingPrivateKeyCopyConfirmer: PrivateKeyCopyConfirming {
     }
 }
 
-private actor TestSSHKeyStorage: SSHKeyStorageManaging {
+private struct TestSSHKeyStorage: SSHKeyStorageManaging {
+    var failRead = false
+
     static let privateKeyContents = "-----BEGIN OPENSSH PRIVATE KEY-----\nprivate\n-----END OPENSSH PRIVATE KEY-----\n"
 
     func loadKeys(from directoryPath: String) async throws -> SSHKeyInventory {
@@ -144,12 +216,14 @@ private actor TestSSHKeyStorage: SSHKeyStorageManaging {
     }
 
     func publicKeyContents(for key: SSHKeyItem) async throws -> String {
-        XCTFail("publicKeyContents should not be called")
-        return ""
+        "test public key"
     }
 
     func privateKeyContents(for key: SSHKeyItem) async throws -> String {
-        Self.privateKeyContents
+        if failRead {
+            throw NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: Self.privateKeyContents])
+        }
+        return Self.privateKeyContents
     }
 
     func delete(_ key: SSHKeyItem) async throws {

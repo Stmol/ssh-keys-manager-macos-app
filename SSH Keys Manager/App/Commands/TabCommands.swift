@@ -1,12 +1,26 @@
 import AppKit
 import SwiftUI
 
-/// Numbered window-area commands in the View menu (system Show Toolbar and
-/// tab bar items stay untouched above them).
+/// Commands shared by the Keys and Config tabs in the Edit and View menus.
 struct TabCommands: Commands {
     let model: AppModel
 
+    @FocusedValue(\.detailFieldValue) private var detailFieldValue
+    @FocusedValue(\.detailTab) private var detailTab
+
+    private var canCopyField: Bool {
+        detailFieldValue != nil && detailTab == model.selectedTab && !model.hasActiveSheet
+    }
+
     var body: some Commands {
+        CommandGroup(after: .pasteboard) {
+            Button("Copy Field") {
+                guard canCopyField else { return }
+                model.copyDetailValue(detailFieldValue)
+            }
+            .disabled(!canCopyField)
+        }
+
         CommandGroup(after: .toolbar) {
             ForEach(AppTab.allCases) { tab in
                 Button("Show \(tab.title)") {

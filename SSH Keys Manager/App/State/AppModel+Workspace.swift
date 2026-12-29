@@ -2,10 +2,11 @@ import Foundation
 
 @MainActor
 extension AppModel {
-    func changeSSHDirectory(to selectedPath: String) async {
+    @discardableResult
+    func changeSSHDirectory(to selectedPath: String) async -> String? {
         let normalizedPath = SSHWorkspacePath.normalizeDirectoryPath(selectedPath)
         guard normalizedPath != sshDirectoryPath else {
-            return
+            return nil
         }
 
         beginDirectoryChange()
@@ -22,8 +23,9 @@ extension AppModel {
             async let configReload: Void = loadConfigIfNeeded()
             async let subfoldersReload: Void = refreshAvailableSubfolders()
             _ = await (keysReload, configReload, subfoldersReload)
+            return nil
         } catch {
-            showNotification(error.localizedDescription, kind: .danger)
+            return "Couldn’t open the SSH directory. Choose a readable folder."
         }
     }
 
@@ -97,7 +99,8 @@ extension AppModel {
         }
     }
 
-    func setSSHKeygenPath(_ path: String) async {
+    @discardableResult
+    func setSSHKeygenPath(_ path: String) async -> String? {
         let normalizedPath = ExternalToolPath.normalizeExecutablePath(
             path,
             defaultPath: ExternalTool.sshKeygen.defaultPath
@@ -105,23 +108,18 @@ extension AppModel {
         let status = await externalToolValidator.status(for: .sshKeygen, path: normalizedPath)
 
         guard status.isAvailable else {
-            showNotification("Wrong binary selected", kind: .danger)
-            return
+            let warning = status.warningMessage ?? "Choose a valid ssh-keygen executable."
+            return "Path unchanged. \(warning)"
         }
 
-        sshKeygenPath = normalizedPath
+        applyValidatedSSHKeygenStatus(status)
         preferences.setSSHKeygenPath(normalizedPath)
-        sshKeygenStatus = status
         await keyStorage.updateSSHKeygenPath(normalizedPath)
-
-        if sshKeygenStatus.isAvailable {
-            showNotification("Updated ssh-keygen path", kind: .success)
-        } else if let warningMessage = sshKeygenStatus.warningMessage {
-            showNotification(warningMessage, kind: .warning)
-        }
+        return nil
     }
 
-    func resetSSHKeygenPath() async {
+    @discardableResult
+    func resetSSHKeygenPath() async -> String? {
         await setSSHKeygenPath(ExternalTool.sshKeygen.defaultPath)
     }
 }

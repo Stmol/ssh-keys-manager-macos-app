@@ -6,19 +6,22 @@ struct SSHConfigEntry: Identifiable, Hashable {
     let lineNumber: Int
     let fields: [SSHConfigField]
     let sourceFingerprint: String
+    let documentFingerprint: Data
 
     nonisolated init(
         id: String,
         host: String,
         lineNumber: Int = 0,
         fields: [SSHConfigField],
-        sourceFingerprint: String = ""
+        sourceFingerprint: String = "",
+        documentFingerprint: Data = Data()
     ) {
         self.id = id
         self.host = host
         self.lineNumber = lineNumber
         self.fields = fields
         self.sourceFingerprint = sourceFingerprint
+        self.documentFingerprint = documentFingerprint
     }
 
     var hostName: String {

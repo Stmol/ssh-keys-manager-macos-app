@@ -19,6 +19,12 @@ enum SSHConfigParser {
     }
 
     nonisolated static func parseDocument(_ contents: String, configPath: String) -> SSHConfigDocumentSnapshot {
+        // Directory loads standardize the workspace path, while direct writes
+        // may pass its /private/var alias. The file itself may not exist yet.
+        let url = URL(filePath: configPath, directoryHint: .notDirectory)
+        let entryPath = url.deletingLastPathComponent().standardizedFileURL
+            .appending(path: url.lastPathComponent, directoryHint: .notDirectory).path
+        let documentFingerprint = Data(SHA256.hash(data: Data(contents.utf8)))
         let lines = SSHConfigLineRecord.split(contents)
         var segments: [SSHConfigDocumentSegment] = []
         var textBuffer = ""
@@ -34,7 +40,7 @@ enum SSHConfigParser {
         }
 
         func appendBlock(_ block: PartialSSHConfigHostBlockSnapshot) {
-            guard let snapshot = block.snapshot(configPath: configPath) else {
+            guard let snapshot = block.snapshot(configPath: entryPath, documentFingerprint: documentFingerprint) else {
                 return
             }
 
@@ -161,7 +167,7 @@ private struct PartialSSHConfigHostBlockSnapshot {
         )
     }
 
-    nonisolated func snapshot(configPath: String) -> SSHConfigHostBlockSnapshot? {
+    nonisolated func snapshot(configPath: String, documentFingerprint: Data) -> SSHConfigHostBlockSnapshot? {
         guard !host.isEmpty else {
             return nil
         }
@@ -174,7 +180,8 @@ private struct PartialSSHConfigHostBlockSnapshot {
             host: host,
             lineNumber: lineNumber,
             fields: fields,
-            sourceFingerprint: fingerprint
+            sourceFingerprint: fingerprint,
+            documentFingerprint: documentFingerprint
         )
         return SSHConfigHostBlockSnapshot(entry: entry, rawText: rawText)
     }

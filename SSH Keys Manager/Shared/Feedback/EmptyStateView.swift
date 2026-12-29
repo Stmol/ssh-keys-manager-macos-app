@@ -29,7 +29,7 @@ struct AppEmptyStateView: View {
                         AppButton(
                             primaryAction.title,
                             systemImage: primaryAction.systemImage,
-                            tone: .primary,
+                            tone: .contentPrimary,
                             action: primaryAction.action
                         )
                         .disabled(!primaryAction.isEnabled)

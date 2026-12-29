@@ -10,6 +10,7 @@ struct SSHConfigView: View {
             isLoading: model.isLoadingConfig,
             errorMessage: model.configErrorMessage,
             canRevealSSHDirectory: model.isSSHDirectoryRevealable,
+            isConfigFileMissing: model.isConfigFileMissing,
             onRevealConfig: {
                 model.revealConfigInFinder()
             },

@@ -6,6 +6,7 @@ struct SSHConfigSidebar: View {
     let isLoading: Bool
     let errorMessage: String?
     let canRevealSSHDirectory: Bool
+    let isConfigFileMissing: Bool
     let onRevealConfig: () -> Void
     let hostStatuses: [SSHConfigEntry.ID: SSHConfigHostReachabilityStatus]
     /// Rendered in place of the list when nothing is displayed (HIG M2).
@@ -27,7 +28,9 @@ struct SSHConfigSidebar: View {
                 RevealPathButton(
                     path: configPath,
                     canRevealPath: canRevealSSHDirectory,
-                    helpText: "Reveal SSH config in Finder",
+                    helpText: isConfigFileMissing
+                        ? "Open SSH folder in Finder (config file missing)"
+                        : "Reveal SSH config in Finder",
                     action: onRevealConfig
                 )
             }

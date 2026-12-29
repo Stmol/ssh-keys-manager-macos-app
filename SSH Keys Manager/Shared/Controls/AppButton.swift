@@ -37,6 +37,12 @@ struct AppButton: View {
                 .buttonBorderShape(.capsule)
                 .controlSize(.large)
                 .frame(maxWidth: expands ? .infinity : nil)
+        case .contentPrimary:
+            Button(action: action) { label }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
+                .frame(maxWidth: expands ? .infinity : nil)
         case .secondary:
             Button(action: action) { label }
                 .buttonStyle(.bordered)

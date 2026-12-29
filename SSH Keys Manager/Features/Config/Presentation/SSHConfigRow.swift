@@ -47,11 +47,8 @@ struct SSHConfigRow: View {
     }
 }
 
-/// Symbol-based reachability status: a plain color dot (owner decision,
-/// PR #17 remark 3 — Apple Mail-style dots, reverting the shape-distinct
-/// symbol experiment) with color + help + accessibility label carrying
-/// the state; the dot pulses only while a check is running, and not at
-/// all when the user reduced motion.
+/// Keep the default status dots. Distinct shapes also communicate checking
+/// when Reduce Motion disables the pulse.
 private struct ConfigHostReachabilityIndicator: View {
     let status: SSHConfigHostReachabilityStatus
     /// Driven by the row's single selection binding (one behavior, one
@@ -60,27 +57,41 @@ private struct ConfigHostReachabilityIndicator: View {
     /// light glass selection fill (owner revision, PR #21 follow-up).
     let isSelected: Bool
 
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Image(systemName: "circle.fill")
-            .font(.caption2)
+        Image(systemName: symbolName)
+            .font(differentiateWithoutColor ? .body : .caption2)
             .foregroundStyle(indicatorColor)
             .symbolEffect(.pulse, isActive: status == .checking && !reduceMotion)
             .help(helpText)
             .accessibilityLabel(helpText)
     }
 
+    private var symbolName: String {
+        guard differentiateWithoutColor else { return "circle.fill" }
+        switch status {
+        case .checking: return "hourglass"
+        case .reachable: return "checkmark.circle.fill"
+        case .unreachable: return "xmark.circle.fill"
+        case .error: return "exclamationmark.triangle.fill"
+        }
+    }
+
     private var indicatorColor: Color {
+        if differentiateWithoutColor { return .primary }
+
         switch status {
         case .checking:
-            return .secondary
+            return contrast == .increased ? .primary : .secondary
         case .reachable:
-            return AppColors.statusDot(.green, isSelected: isSelected)
+            return AppColors.statusDot(.green, isSelected: isSelected, contrast: contrast)
         case .unreachable:
-            return AppColors.statusDot(.red, isSelected: isSelected)
+            return AppColors.statusDot(.red, isSelected: isSelected, contrast: contrast)
         case .error:
-            return AppColors.statusDot(.orange, isSelected: isSelected)
+            return AppColors.statusDot(.orange, isSelected: isSelected, contrast: contrast)
         }
     }
 

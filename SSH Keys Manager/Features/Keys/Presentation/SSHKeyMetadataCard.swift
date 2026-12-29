@@ -8,7 +8,7 @@ struct SSHKeyMetadataCard: View {
         InfoCard(spacing: 0, padding: 16) {
             Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
                 field("Type", key.type)
-                field("Passphrase", key.passphraseStatus)
+                field("Passphrase Status", key.passphraseStatus)
                 field("Fingerprint", key.fingerprint)
                 field("Private Key Path", key.privateKeyPath)
                 field("Public Key Path", key.publicKeyPath)
