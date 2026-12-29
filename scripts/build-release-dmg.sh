@@ -85,10 +85,14 @@ mkdir -p "$artifact_dir"
 mkdir -p "$stage_root"
 
 info "Building $app_name ($configuration)"
+build_options=(-configuration "$configuration")
+if [[ "$configuration" == "Release" ]]; then
+  build_options+=(-destination 'generic/platform=macOS' ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO)
+fi
 xcodebuild \
   -project "$project_path" \
   -scheme "$scheme" \
-  -configuration "$configuration" \
+  "${build_options[@]}" \
   -derivedDataPath "$derived_data_path" \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGNING_REQUIRED=NO \

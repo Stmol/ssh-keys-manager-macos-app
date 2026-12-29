@@ -44,16 +44,21 @@ fi
 mkdir -p "$(dirname "$output_path")"
 
 {
-  echo "## What's Changed"
-  echo
-
-  if [[ -n "$previous_tag" ]]; then
-    git -C "$repo_root" log --reverse --pretty=format:'- %s' "${previous_tag}..${target_ref}"
+  notes_file="$repo_root/docs/releases/$current_tag.md"
+  if [[ "$current_tag" =~ ^v[0-9]+(\.[0-9]+){1,2}$ && -f "$notes_file" && ! -L "$notes_file" ]]; then
+    cat "$notes_file"
   else
-    git -C "$repo_root" log --reverse --pretty=format:'- %s' "$target_ref"
+    echo "## What's Changed"
+    echo
+
+    if [[ -n "$previous_tag" ]]; then
+      git -C "$repo_root" log --reverse --pretty=format:'- %s' "${previous_tag}..${target_ref}"
+    else
+      git -C "$repo_root" log --reverse --pretty=format:'- %s' "$target_ref"
+    fi
+    echo
   fi
 
-  echo
   echo
 
   if [[ -n "$previous_tag" ]]; then

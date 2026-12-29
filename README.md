@@ -14,7 +14,7 @@ Native macOS app for browsing, copying, generating, and organizing SSH keys and 
 
 </div>
 
-![SSH Keys Manager screenshot](assets/screenshots/keys_tab.png)
+![Keys tab showing the aws_prod key, its fingerprint and public key, and separate buttons to copy each key](assets/screenshots/keys_tab.png)
 
 ## Table of Contents
 
@@ -42,7 +42,7 @@ The app works with the default `~/.ssh` directory, but it can also point to a cu
 You can download a ready-to-run build from the project's [GitHub Releases](../../releases) page.
 
 > [!NOTE]
-> SSH Keys Manager requires **macOS 26 or later**. The app is built against the macOS 26 SDK and uses the Liquid Glass system appearance introduced in macOS 26, including system materials and the redesigned controls.
+> SSH Keys Manager requires **macOS 26 or later** and uses the system’s Liquid Glass controls.
 
 > [!IMPORTANT]
 > The GitHub release build is currently unsigned and not notarized.
@@ -63,35 +63,33 @@ open "/Applications/SSH Keys Manager.app"
 
 ### SSH Key Workspace
 
-Browse keys from `~/.ssh` or from a custom directory, inspect metadata, and keep related files in one place.
+Browse `~/.ssh` or a custom directory. Select a key to preview its public key and copy either key without displaying private key contents. In **Keys** and **Config**, hover over a field value and click to copy it, or focus it with the keyboard and press Space.
 
 ### Generate, Rename, Duplicate, and Remove Keys
 
-Create new key pairs with a selected filename, key type, comment, and optional passphrase. You can also rename existing keys, duplicate them, update comments, change passphrases, and remove files you no longer need.
+Create a key pair with a filename, key type, comment, and optional passphrase. Open the **…** menu in the toolbar or right-click a key in the sidebar to rename it, edit its comment, change its passphrase, duplicate it, reveal it in Finder, or delete it.
 
 ### SSH Config Editing
 
-Create, edit, reorder, and delete `Host` blocks from your SSH config with a native form-based editor. The app also helps map hosts to available private keys through `IdentityFile` selection and can check whether configured SSH hosts are reachable directly from the sidebar.
+Create, edit, and delete `Host` blocks. Reorder properties within a block and choose private keys for its `IdentityFile` entries. The sidebar shows host reachability. Use the **…** menu or right-click a host to edit or delete it.
 
-![SSH config tab](assets/screenshots/config_tab.png)
+![Config tab showing the aws-prod SSH settings and host reachability indicators](assets/screenshots/config_tab.png)
 
-![SSH config editor](assets/screenshots/config_edit_host.png)
+![Editing aws-staging with aws-prod as the jump host and a separate identity file](assets/screenshots/config_edit_host.png)
 
 ### Menu Bar Access
 
-The app includes a menu bar interface for quick access to your SSH keys. You can copy public and private keys directly from the menu bar without switching back to the main app window.
+In **Settings → Menu Bar**, choose **Dock only**, **Menu bar only**, or **Dock and menu bar**. The menu bar icon lets you copy recent keys without opening the main window. In **Menu bar only** mode, closing or minimizing the window hides it and keeps the app running.
 
 ### Read-Only Safety Mode
 
-For extra safety, the app includes a **Read-only** mode.
+**Read-only** protects existing SSH files from edits, overwrites, renames, and deletion. You can still inspect and copy keys, generate or duplicate keys into new files, and create an empty `config` if it’s missing.
 
-When enabled, it blocks operations that would modify existing SSH files, including editing, overwriting, renaming, and deleting. This is especially useful if you want to inspect and copy keys without risking accidental changes to a working SSH setup.
-
-![Settings and safety controls](assets/screenshots/settings_screen.png)
+![Settings with read-only mode enabled, private key copy confirmation, a one-minute clipboard timer and three config backups](assets/screenshots/settings_screen.png)
 
 ### Native macOS Experience
 
-Built with Swift and SwiftUI, the app is designed to feel like a regular Mac utility instead of a wrapped web tool. Every command lives in the menu bar (`Keys` and `Config` menus for area actions, ⌘N for the active area's New command, ⌘R to refresh it), and keyboard shortcuts follow the active tab. Settings open in a dedicated window via ⌘, — SSH directory selection, config backup behavior, external tool paths, and safety controls. A menu bar item gives quick access to your keys without switching back to the main window.
+Use the **Keys** and **Config** menus or press **⌘N** to create a key or host entry in the active tab. Press **⌘R** to refresh that tab. Open **Settings** with **⌘,** to choose your SSH directory, configure backups and clipboard safety, or change the `ssh-keygen` path.
 
 <p align="right"><a href="#readme-top">Back to top</a></p>
 
@@ -102,7 +100,7 @@ Built with Swift and SwiftUI, the app is designed to feel like a regular Mac uti
 >
 > Parts of the codebase were generated with AI, but the application was not shipped as unchecked output. The generated code was reviewed, corrected, and validated by a human developer before being kept in the project.
 >
-> That review process matters, but the app also includes an additional safety layer: **Read-only mode**. Even if you simply want to audit your SSH workspace and avoid all risk of modifying important files, the app can be switched into a mode that prevents destructive or file-changing operations.
+> To inspect a workspace while protecting existing files, enable [Read-only mode](#read-only-safety-mode).
 
 <p align="right"><a href="#readme-top">Back to top</a></p>
 
@@ -114,7 +112,7 @@ You can build the app yourself from source by cloning the repository.
 
 ```bash
 git clone https://github.com/Stmol/ssh-keys-manager-macos-app.git
-cd ssh-keys-manager
+cd ssh-keys-manager-macos-app
 open "SSH Keys Manager.xcodeproj"
 ```
 
@@ -126,21 +124,21 @@ The repository includes a release packaging pipeline that builds an unsigned mac
 
 ```bash
 git clone https://github.com/Stmol/ssh-keys-manager-macos-app.git
-cd ssh-keys-manager
-make release-dmg VERSION=v0.1.0
+cd ssh-keys-manager-macos-app
+make release-dmg VERSION=v2.0
 ```
 
 Or build the full set of release assets:
 
 ```bash
-make release-assets VERSION=v0.1.0
+make release-assets VERSION=v2.0
 ```
 
 This produces:
 
-- `dist/SSH-Keys-Manager-v0.1.0.dmg`
+- `dist/SSH-Keys-Manager-v2.0.dmg`
 - `dist/SSH-Keys-Manager.dmg`
-- `dist/SSH-Keys-Manager-v0.1.0-dSYMs.zip`
+- `dist/SSH-Keys-Manager-v2.0-dSYMs.zip`
 
 ### Option 3: Build a Local Release App and Install It into `/Applications`
 
@@ -148,8 +146,8 @@ If you want to use the app on your own Mac like a regular application, you can b
 
 ```bash
 git clone https://github.com/Stmol/ssh-keys-manager-macos-app.git
-cd ssh-keys-manager
-make release-app VERSION=v0.1.0
+cd ssh-keys-manager-macos-app
+make release-app VERSION=v2.0
 ditto "build/release/Products/Release/SSH Keys Manager.app" "/Applications/SSH Keys Manager.app"
 open "/Applications/SSH Keys Manager.app"
 ```
