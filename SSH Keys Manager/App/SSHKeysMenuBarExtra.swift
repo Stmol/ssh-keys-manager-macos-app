@@ -123,6 +123,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private func menuItem(for key: SSHKeyItem) -> NSMenuItem {
         let item = NSMenuItem(title: key.menuBarTitle, action: nil, keyEquivalent: "")
         let submenu = NSMenu()
+        submenu.autoenablesItems = false
 
         let publicKeyItem = NSMenuItem(
             title: "Copy Public Key",
