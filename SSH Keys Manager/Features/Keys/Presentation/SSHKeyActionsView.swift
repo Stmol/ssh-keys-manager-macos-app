@@ -10,9 +10,7 @@ struct SSHKeyActionsView: View {
                 .font(.headline)
             keyField {
                 if let line = key.publicKeyLine {
-                    Text(verbatim: line)
-                        .textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
+                    SSHPublicKeyField(line: line)
                 } else {
                     Text("Unavailable")
                         .foregroundStyle(.secondary)

@@ -38,6 +38,7 @@
 		A00000000000000000001020 /* SSHKeyDetailContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000020 /* SSHKeyDetailContent.swift */; };
 		A00000000000000000001021 /* SSHKeyMetadataCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000021 /* SSHKeyMetadataCard.swift */; };
 		A00000000000000000001022 /* SSHKeyActionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000022 /* SSHKeyActionsView.swift */; };
+		A00000000000000000001F01 /* SSHPublicKeyField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000F01 /* SSHPublicKeyField.swift */; };
 		A00000000000000000001023 /* SSHKeyEditSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000023 /* SSHKeyEditSheets.swift */; };
 		A00000000000000000001024 /* SSHKeyStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000024 /* SSHKeyStoreTests.swift */; };
 		A00000000000000000001025 /* NotificationBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000026 /* NotificationBanner.swift */; };
@@ -244,6 +245,7 @@
 		A00000000000000000000020 /* SSHKeyDetailContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyDetailContent.swift; sourceTree = "<group>"; };
 		A00000000000000000000021 /* SSHKeyMetadataCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyMetadataCard.swift; sourceTree = "<group>"; };
 		A00000000000000000000022 /* SSHKeyActionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyActionsView.swift; sourceTree = "<group>"; };
+		A00000000000000000000F01 /* SSHPublicKeyField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHPublicKeyField.swift; sourceTree = "<group>"; };
 		A00000000000000000000023 /* SSHKeyEditSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyEditSheets.swift; sourceTree = "<group>"; };
 		A00000000000000000000024 /* SSHKeyStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyStoreTests.swift; sourceTree = "<group>"; };
 		A00000000000000000000025 /* SSH Keys ManagerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "SSH Keys ManagerTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -640,6 +642,7 @@
 				A00000000000000000000020 /* SSHKeyDetailContent.swift */,
 				A00000000000000000000021 /* SSHKeyMetadataCard.swift */,
 				A00000000000000000000022 /* SSHKeyActionsView.swift */,
+				A00000000000000000000F01 /* SSHPublicKeyField.swift */,
 				A00000000000000000000023 /* SSHKeyEditSheets.swift */,
 				A00000000000000000000040 /* SSHKeyNameEditorView.swift */,
 				A00000000000000000000041 /* SSHKeyPassphraseViews.swift */,
@@ -1111,6 +1114,7 @@
 				A00000000000000000001020 /* SSHKeyDetailContent.swift in Sources */,
 				A00000000000000000001021 /* SSHKeyMetadataCard.swift in Sources */,
 				A00000000000000000001022 /* SSHKeyActionsView.swift in Sources */,
+				A00000000000000000001F01 /* SSHPublicKeyField.swift in Sources */,
 				A00000000000000000001023 /* SSHKeyEditSheets.swift in Sources */,
 				A00000000000000000001040 /* SSHKeyNameEditorView.swift in Sources */,
 				A00000000000000000001041 /* SSHKeyPassphraseViews.swift in Sources */,
