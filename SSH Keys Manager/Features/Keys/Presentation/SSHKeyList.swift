@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SSHKeyList: View {
     let keys: [SSHKeyItem]
+    let listFocus: FocusState<Bool>.Binding
     let isLoading: Bool
     let errorMessage: String?
     /// Rendered in place of the list when nothing is displayed (HIG M2):
@@ -39,7 +40,7 @@ struct SSHKeyList: View {
                     }
                 }
                 .listStyle(.sidebar)
-                .sidebarListInitialFocus()
+                .focused(listFocus)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

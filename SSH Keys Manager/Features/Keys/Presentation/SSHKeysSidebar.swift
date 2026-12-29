@@ -40,18 +40,21 @@ struct SSHKeysSidebar: View {
             // search-fields.md: "Include search at the top of the sidebar
             // when filtering content or navigation there") — directly under
             // the header block, filtering the list below it live.
-            SidebarSearchField(text: $searchText, placeholder: "Filter keys")
-                .padding(.horizontal, 12)
-                .padding(.bottom, 8)
-
-            SSHKeyList(
-                keys: keys,
-                isLoading: isLoading,
-                errorMessage: errorMessage,
-                emptyStateContent: emptyStateContent,
-                rowActions: rowActions,
-                selectedKeyID: $selectedKeyID
-            )
+            SidebarListInitialFocus(
+                searchText: $searchText,
+                placeholder: "Filter keys",
+                listIsVisible: !isLoading && errorMessage == nil && !keys.isEmpty
+            ) { listFocus in
+                SSHKeyList(
+                    keys: keys,
+                    listFocus: listFocus,
+                    isLoading: isLoading,
+                    errorMessage: errorMessage,
+                    emptyStateContent: emptyStateContent,
+                    rowActions: rowActions,
+                    selectedKeyID: $selectedKeyID
+                )
+            }
         }
     }
 

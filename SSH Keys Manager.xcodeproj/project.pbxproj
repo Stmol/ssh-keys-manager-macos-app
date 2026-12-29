@@ -18,6 +18,7 @@
 		A0000000000000000000100A /* DetailTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000A /* DetailTitle.swift */; };
 		A0000000000000000000100B /* InfoCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000B /* InfoCard.swift */; };
 		A0000000000000000000100D /* AppShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000D /* AppShellView.swift */; };
+		A000000000000000000010F1 /* AppSidebarToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000F1 /* AppSidebarToolbar.swift */; };
 		A0000000000000000000100F /* SSHConfigDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000F /* SSHConfigDetailView.swift */; };
 		A00000000000000000001010 /* SSHConfigEntryList.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000010 /* SSHConfigEntryList.swift */; };
 		A00000000000000000001011 /* SSHConfigRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000011 /* SSHConfigRow.swift */; };
@@ -88,7 +89,7 @@
 		A00000000000000000001060 /* ProcessRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000060 /* ProcessRunner.swift */; };
 		A00000000000000000001061 /* AppSheetScaffold.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000061 /* AppSheetScaffold.swift */; };
 		A00000000000000000001062 /* ToolbarRefreshButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000062 /* ToolbarRefreshButton.swift */; };
-		A00000000000000000001063 /* ToolbarOverflowMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000063 /* ToolbarOverflowMenu.swift */; };
+		A00000000000000000001063 /* SidebarToolbarActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000063 /* SidebarToolbarActions.swift */; };
 		A00000000000000000001064 /* SidebarWidthReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000064 /* SidebarWidthReporter.swift */; };
 		A00000000000000000001065 /* SSHConfigDocumentSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000065 /* SSHConfigDocumentSnapshot.swift */; };
 		A00000000000000000001066 /* SSHKeyDetailActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000066 /* SSHKeyDetailActions.swift */; };
@@ -222,6 +223,7 @@
 		A0000000000000000000000B /* InfoCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoCard.swift; sourceTree = "<group>"; };
 		A00000000000000000000051 /* SidebarComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarComponents.swift; sourceTree = "<group>"; };
 		A0000000000000000000000D /* AppShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShellView.swift; sourceTree = "<group>"; };
+		A000000000000000000000F1 /* AppSidebarToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSidebarToolbar.swift; sourceTree = "<group>"; };
 		A00000000000000000000052 /* SidebarCollapseGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarCollapseGuard.swift; sourceTree = "<group>"; };
 		A0000000000000000000000F /* SSHConfigDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigDetailView.swift; sourceTree = "<group>"; };
 		A00000000000000000000010 /* SSHConfigEntryList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigEntryList.swift; sourceTree = "<group>"; };
@@ -294,7 +296,7 @@
 		A00000000000000000000060 /* ProcessRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessRunner.swift; sourceTree = "<group>"; };
 		A00000000000000000000061 /* AppSheetScaffold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSheetScaffold.swift; sourceTree = "<group>"; };
 		A00000000000000000000062 /* ToolbarRefreshButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarRefreshButton.swift; sourceTree = "<group>"; };
-		A00000000000000000000063 /* ToolbarOverflowMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarOverflowMenu.swift; sourceTree = "<group>"; };
+		A00000000000000000000063 /* SidebarToolbarActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarToolbarActions.swift; sourceTree = "<group>"; };
 		A00000000000000000000064 /* SidebarWidthReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarWidthReporter.swift; sourceTree = "<group>"; };
 		A00000000000000000000065 /* SSHConfigDocumentSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigDocumentSnapshot.swift; sourceTree = "<group>"; };
 		A00000000000000000000066 /* SSHKeyDetailActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyDetailActions.swift; sourceTree = "<group>"; };
@@ -462,6 +464,7 @@
 				A00000000000000000000064 /* SidebarWidthReporter.swift */,
 				A00000000000000000000005 /* AppTab.swift */,
 				A0000000000000000000000D /* AppShellView.swift */,
+				A000000000000000000000F1 /* AppSidebarToolbar.swift */,
 				A00000000000000000000052 /* SidebarCollapseGuard.swift */,
 				A000000000000000000000C6 /* KeyAreaSheetContent.swift */,
 				A000000000000000000000C7 /* KeyDetailSheetContent.swift */,
@@ -715,7 +718,7 @@
 				A000000000000000000000A9 /* FormHintText.swift */,
 				A000000000000000000000AA /* AppSheetSupportingText.swift */,
 				A00000000000000000000062 /* ToolbarRefreshButton.swift */,
-				A00000000000000000000063 /* ToolbarOverflowMenu.swift */,
+				A00000000000000000000063 /* SidebarToolbarActions.swift */,
 				A00000000000000000000027 /* AppButton.swift */,
 				A00000000000000000000029 /* FormControls.swift */,
 				A00000000000000000000028 /* SortOrderMenu.swift */,
@@ -988,7 +991,7 @@
 				A00000000000000000001061 /* AppSheetScaffold.swift in Sources */,
 				A00000000000000000001062 /* ToolbarRefreshButton.swift in Sources */,
 
-				A00000000000000000001063 /* ToolbarOverflowMenu.swift in Sources */,
+				A00000000000000000001063 /* SidebarToolbarActions.swift in Sources */,
 
 				A00000000000000000001064 /* SidebarWidthReporter.swift in Sources */,
 				A00000000000000000001065 /* SSHConfigDocumentSnapshot.swift in Sources */,
@@ -1095,6 +1098,7 @@
 
 				A00000000000000000001028 /* SortOrderMenu.swift in Sources */,
 				A0000000000000000000100D /* AppShellView.swift in Sources */,
+				A000000000000000000010F1 /* AppSidebarToolbar.swift in Sources */,
 				A00000000000000000001052 /* SidebarCollapseGuard.swift in Sources */,
 				A0000000000000000000100F /* SSHConfigDetailView.swift in Sources */,
 				A00000000000000000001043 /* SSHConfigHostEditorView.swift in Sources */,

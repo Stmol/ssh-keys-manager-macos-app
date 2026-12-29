@@ -1,29 +1,13 @@
 import AppKit
-import SwiftUI
 
-/// Blocks the sidebar item's AppKit collapse path (owner decision 2026-12-09,
-/// round 6: the sidebar is a permanent content column, not a navigation
-/// sidebar). The SwiftUI layer removes the toolbar toggle and the shortcut
-/// router swallows the system sidebar shortcut; this guard closes the last
-/// remaining path — dragging the divider past the minimum width, which
-/// NSSplitViewController treats as a collapse request. Without it the column
-/// could be collapsed with no way back, because the restore toggle is gone
-/// by design. Re-asserted on split-view resizes and window focus, since the
-/// SwiftUI bridge may reconfigure its items when tabs switch or content
-/// re-renders.
+/// The sidebar stays visible when the divider reaches its minimum width.
+/// SwiftUI hides the toggle, but AppKit also supports collapsing by drag.
 final class SidebarCollapseGuard {
     private static var observers: [NSObjectProtocol] = []
     private static var isApplying = false
-    private static var reassertTimer: Timer?
     private static var observedWidths: [ObjectIdentifier: CGFloat] = [:]
-    /// End of the launch-window heal (see `apply`): a few seconds after
-    /// install, or as soon as any attached tree lands at or above the
-    /// wide-toolbar threshold.
-    private static var startupHealDeadline = Date.distantFuture
-    /// The sidebar width SHARED by both areas (owner decision, PR #17
-    /// remark 5): the model's `sidebarWidth`, read through the app
-    /// delegate's provider. Attached split trees that diverge from it
-    /// (a tab re-attaching at its stale width) are healed back.
+    private static var startupHeal = StartupHeal(deadline: .distantPast)
+    /// Used only when the shared split view attaches to a window.
     private static var sharedSidebarWidthProvider: (() -> CGFloat)?
 
     static func install(sharedSidebarWidthProvider: (() -> CGFloat)? = nil) {
@@ -32,32 +16,33 @@ final class SidebarCollapseGuard {
         }
 
         Self.sharedSidebarWidthProvider = sharedSidebarWidthProvider
-        startupHealDeadline = Date().addingTimeInterval(3)
+        startupHeal = StartupHeal(deadline: Date().addingTimeInterval(3))
 
-        reassertTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { _ in
-            apply(settledOnly: true)
-        }
-        if let reassertTimer {
-            RunLoop.main.add(reassertTimer, forMode: .common)
-        }
+        // The bridge may finish installing its split after the first key-window
+        // notification. Retry during launch only. Switching detail tabs keeps
+        // the same split, so resize and focus notifications suffice afterwards.
         apply()
+        if startupHeal.isActive {
+            let timer = Timer(timeInterval: 0.25, repeats: true) { timer in
+                MainActor.assumeIsolated {
+                    apply(settledOnly: true)
+                    if !startupHeal.isActive {
+                        timer.invalidate()
+                        observedWidths.removeAll()
+                    }
+                }
+            }
+            RunLoop.main.add(timer, forMode: .common)
+        }
+
         let center = NotificationCenter.default
         observers.append(center.addObserver(
             forName: NSSplitView.didResizeSubviewsNotification,
             object: nil,
             queue: .main
         ) { _ in
-            // Notification passes fire during EVERY drag step — mouse,
-            // keyboard, and AX alike. The width sync must NOT run here
-            // (owner round 8 F4): a keyboard/AX divider drag holds no
-            // mouse button, so the notification pass's only no-fight
-            // guard (pressedMouseButtons) never fires, and the sync would
-            // read the model's pre-GeometryReader width and yank the
-            // divider back on every step — Full Keyboard Access arrows
-            // could not move the divider at all. The notification pass
-            // still runs apply() for the launch heal and the item
-            // property reasserts; the cross-tab width sync runs only in
-            // the settled timer pass and the pre-layout attach heal.
+            // The model can lag a mouse, keyboard or accessibility resize.
+            // Never restore its width in response to a resize notification.
             apply()
         })
         observers.append(center.addObserver(
@@ -69,13 +54,7 @@ final class SidebarCollapseGuard {
         })
     }
 
-    /// The sidebars are content columns (Mail message-list pattern), never
-    /// navigation sidebars, so they must not be collapsible. SwiftUI's
-    /// NavigationSplitView exposes no API to forbid collapsing, so this walks
-    /// the bridged NSSplitViews and turns off collapse on their AppKit
-    /// items. Reasserted on resize and window activation in case the bridge
-    /// recreates items; guarded against reentry because uncollapsing an
-    /// item posts resize notifications synchronously.
+    /// Changing a split item can post resize notifications synchronously.
     static func apply(settledOnly: Bool = false) {
         guard !isApplying else {
             return
@@ -96,87 +75,29 @@ final class SidebarCollapseGuard {
                     continue
                 }
 
-                // Timer passes touch only trees whose sidebar width has
-                // stopped moving: newly attached trees (inactive-tab splits)
-                // first report a pre-layout width, and writing item
-                // properties in that window races the bridge's own layout
-                // and pins the column at the wrong width (measured round 9:
-                // Config restored at 200 instead of 320). Notification
-                // passes fire after a resize completes, so they are always
-                // safe and refresh the observed width.
-                let splitID = ObjectIdentifier(splitView)
                 let currentWidth = splitView.arrangedSubviews.first?.frame.width ?? 0
-                if settledOnly, observedWidths[splitID] != currentWidth {
+                // Avoid constraining a provisional width during launch layout.
+                if settledOnly {
+                    let splitID = ObjectIdentifier(splitView)
                     seenWidths[splitID] = currentWidth
-                    continue
+                    if observedWidths[splitID] != currentWidth {
+                        continue
+                    }
                 }
-                seenWidths[splitID] = currentWidth
 
-                // Startup width heal (phase 6 round 3): the SwiftUI bridge
-                // first lays the sidebar out offscreen at its own default
-                // (measured: 144pt) with the item's minimumThickness still
-                // at the bridge default 140 — the declared
-                // navigationSplitViewColumnWidth(min:ideal:max:) values do
-                // NOT reach the AppKit item, and the minimumThickness write
-                // below only constrains FUTURE resizes, never re-lays the
-                // column out. The column therefore stays pinned at 144 (or
-                // clamps to 200) forever, the sidebar reads as narrow, and
-                // the toolbar opens in the "..." pull-down mode — the owner
-                // requirement is the opposite: at EVERY app start the full
-                // toolbar must be visible, so the column must land at or
-                // above the 280pt wide-toolbar threshold.
-                //
-                // Two tiers, both moving the divider to the ideal width.
-                // Below the 200pt minimum is never a legal user state
-                // (drags cannot go below it), so it is always this
-                // pre-constraint pin or a stale saved split frame from a
-                // pre-fix launch, healed on every pass. A width in
-                // [200, 280) IS a legal user state mid-session (the user
-                // may narrow the column), so it is healed only during the
-                // launch window — the first seconds after install — and
-                // the window closes as soon as any attached tree lands at
-                // or above the threshold, so mid-session drags are never
-                // fought.
-                if splitView.window != nil, currentWidth > 0 {
-                    if currentWidth >= AppModel.sidebarToolbarWideMinimumWidth {
-                        startupHealDeadline = .distantPast
-                    } else if currentWidth < AppModel.sidebarMinColumnWidth
-                        || Date() < startupHealDeadline {
-                        splitView.setPosition(
-                            AppModel.sidebarIdealColumnWidth,
-                            ofDividerAt: 0
-                        )
-                    }
-
-                    // Settled pass only (owner round 8 F4): the timer's
-                    // settledOnly pass syncs splits whose observed width
-                    // has stopped moving, and notification passes never
-                    // sync. Mouse drags are never fought (the button is
-                    // held throughout, and the GeometryReader feeds the
-                    // model before any settled tick). Keyboard/AX drags
-                    // are unopposed by the notification path by
-                    // construction, but the settle detection has a
-                    // narrow residual: notification passes refresh
-                    // observedWidths too, so one keyboard-drag step can
-                    // mark the tree settled before the GeometryReader's
-                    // onChange lands, and a 0.25s tick inside that
-                    // window can still yank a single step (round 9 G4 —
-                    // feeding observedWidths only from settled passes is
-                    // the backlog hardening). The pre-layout attach heal
-                    // covers the tab-switch case before first render.
-                    if settledOnly {
-                        syncToSharedWidth(splitView, currentWidth: currentWidth)
-                    }
+                // The bridge can initially lay out below the requested minimum.
+                // Setting minimumThickness only constrains future resizes. Open
+                // wide enough for all actions, then allow legal narrow widths.
+                if let window = splitView.window, startupHeal.shouldRestore(
+                    currentWidth: currentWidth,
+                    isLeftMouseButtonDown: NSEvent.pressedMouseButtons & 1 != 0,
+                    isHandlingDrag: isHandlingDrag(in: window)
+                ) {
+                    setSidebarWidth(AppModel.sidebarIdealColumnWidth, in: splitView)
                 }
 
                 for item in controller.splitViewItems where item.behavior == .sidebar {
-                    // Write only when a value differs. The reassert timer
-                    // calls this pass four times a second and
-                    // notifications fire during divider drags;
-                    // unconditional NSSplitViewItem property writes
-                    // re-run AppKit layout on the main thread at every
-                    // tick (owner remark, round 7), so a steady-state
-                    // pass must be read-only.
+                    // Avoid triggering another layout on every drag step.
                     if item.isCollapsed {
                         item.isCollapsed = false
                     }
@@ -190,16 +111,18 @@ final class SidebarCollapseGuard {
                         item.maximumThickness = AppModel.sidebarMaxColumnWidth
                     }
                 }
-                // Keep a cursor-only overlay pinned to the divider (see
-                // DividerCursorView); its frame follows every divider move.
-                // The bridge reports dividerThickness as 1 and the divider
-                // line itself is half a point (measured via the AX splitter),
-                // so the band is centered on the sidebar column edge with
-                // the standard ~10pt AppKit divider hit width. Overlay
-                // creation invalidates the window's cursor rects once; the
-                // overlay's own viewDidMoveToWindow covers every later
-                // (re)attach of the split tree — the observed attach event
-                // that replaces the former attachment-signature compare.
+                let overlay: DividerCursorView
+                if let existing = splitView.subviews.compactMap({ $0 as? DividerCursorView }).first {
+                    overlay = existing
+                } else {
+                    overlay = DividerCursorView(frame: .zero)
+                    splitView.addSubview(overlay)
+                }
+
+                // Attaching the overlay can synchronously restore the sidebar
+                // width, so measure the divider after addSubview returns.
+                // The 10pt band only limits hover tracking. AppKit hit
+                // testing determines the actual draggable region.
                 let sidebarMaxX = splitView.arrangedSubviews.first?.frame.maxX ?? 0
                 let dividerFrame = CGRect(
                     x: sidebarMaxX - 5,
@@ -207,28 +130,18 @@ final class SidebarCollapseGuard {
                     width: 10,
                     height: splitView.bounds.height
                 )
-                if let overlay = splitView.subviews.compactMap({ $0 as? DividerCursorView }).first {
-                    if overlay.frame != dividerFrame {
-                        overlay.frame = dividerFrame
-                    }
-                } else {
-                    splitView.addSubview(DividerCursorView(frame: dividerFrame))
-                    for subview in splitView.subviews {
-                        splitView.window?.invalidateCursorRects(for: subview)
-                    }
+                if overlay.frame != dividerFrame {
+                    overlay.frame = dividerFrame
                 }
             }
         }
 
-        // Drop entries whose split tree went away; keep the rest.
-        observedWidths = seenWidths
+        if settledOnly {
+            observedWidths = seenWidths
+        }
     }
 
-    /// Pure width-sync decision, shared by the pre-layout attach heal and
-    /// the settled sync pass so the semantics are frozen in unit tests: a
-    /// tree needs the shared width written when its width measurably
-    /// differs and no (left) mouse button is held — a live divider drag
-    /// is never fought.
+    /// Avoid rounding-only changes and never interrupt a mouse drag.
     static func needsSync(
         currentWidth: CGFloat,
         sharedWidth: CGFloat,
@@ -238,70 +151,62 @@ final class SidebarCollapseGuard {
         !isLeftMouseButtonDown && abs(currentWidth - sharedWidth) > tolerance
     }
 
-    /// Pre-layout cross-tab sync (owner decision, PR #17 review round 3).
-    /// The round-2 sync was a post-settle heal: the re-attaching tab's
-    /// tree first laid out at its own stale NSSplitViewItem thickness,
-    /// rendered that width, and only then snapped to the shared width —
-    /// the owner saw the jump. `viewDidMoveToWindow` (via the divider
-    /// overlay, which rides inside the tree) fires while the tree is
-    /// re-attaching, BEFORE its first layout in the window, so writing
-    /// the shared width here means the stale width never renders. The
-    /// settled-pass sync stays as the backup for paths that slip past
-    /// this moment (e.g. a tab switch made while the mouse is still
-    /// down). Same OSS-established shape as the settled sync: one
-    /// coordinator owns both splits and writes the width of the split
-    /// that is NOT being interacted with.
+    /// Restore the width on attachment before the split's first layout.
+    /// Both tabs use the same split throughout normal interaction.
     static func treeDidAttach(_ splitView: NSSplitView) {
-        guard splitView.window != nil,
+        guard let window = splitView.window,
               let sharedWidth = sharedSidebarWidthProvider?() else {
             return
         }
 
         let currentWidth = splitView.arrangedSubviews.first?.frame.width ?? 0
+        let dragging = isHandlingDrag(in: window)
+        startupHeal.observeWidth(currentWidth, isHandlingDrag: dragging)
         guard needsSync(
             currentWidth: currentWidth,
             sharedWidth: sharedWidth,
-            isLeftMouseButtonDown: NSEvent.pressedMouseButtons & 1 != 0
+            isLeftMouseButtonDown: dragging || NSEvent.pressedMouseButtons & 1 != 0
         ) else {
             return
         }
 
-        splitView.setPosition(sharedWidth, ofDividerAt: 0)
+        setSidebarWidth(sharedWidth, in: splitView)
     }
 
-    /// Cross-tab width synchronization (owner decision, PR #17 remark 5):
-    /// both areas' sidebar columns are ONE column of the shared model
-    /// width. Each tab hosts its own bridged `NSSplitView`, and the inactive
-    /// tab's tree detaches — so after a tab switch the newly attached tree
-    /// lays out at its own stale width. This heals it back to the shared
-    /// width. Called ONLY from the settled timer pass (never the
-    /// notification pass — owner round 8 F4, keyboard/AX drags hold no
-    /// mouse button, so a mid-drag notification sync would fight them);
-    /// the pre-layout attach heal covers the switch itself. Two protections
-    /// against fighting the user:
-    /// – Mouse drags are never fought: the held button keeps the gate
-    ///   below closed, and the GeometryReader feeds the model before any
-    ///   settled tick can disagree. Keyboard/AX drags are unopposed by
-    ///   the notification path by construction, with one narrow
-    ///   residual: a settled tick landing between a drag step and the
-    ///   GeometryReader's onChange can yank a single step (round 9 G4 —
-    ///   the backlog hardening feeds the settle detection only from
-    ///   settled passes). The mouse-button gate additionally skips the
-    ///   mouse-held tab-switch escape, which lands after the attach
-    ///   heal refused to run.
-    /// – Below-minimum and launch-window heals (above) run first, so a
-    ///   pre-constraint pin still lands at the ideal width.
-    private static func syncToSharedWidth(_ splitView: NSSplitView, currentWidth: CGFloat) {
-        guard let sharedWidth = sharedSidebarWidthProvider?(),
-              needsSync(
-                currentWidth: currentWidth,
-                sharedWidth: sharedWidth,
-                isLeftMouseButtonDown: NSEvent.pressedMouseButtons & 1 != 0
-              ) else {
-            return
+    // The physical button can already be up when AppKit delivers a queued drag.
+    private static func isHandlingDrag(in window: NSWindow) -> Bool {
+        guard let event = NSApp.currentEvent, event.type == .leftMouseDragged else { return false }
+        return event.window === window
+    }
+
+    private static func setSidebarWidth(_ width: CGFloat, in splitView: NSSplitView) {
+        splitView.setPosition(width, ofDividerAt: 0)
+        // Synchronous resize notifications can be suppressed by isApplying.
+        // Check the actual result even when no later notification arrives.
+        startupHeal.observeWidth(splitView.arrangedSubviews.first?.frame.width ?? 0)
+    }
+
+    struct StartupHeal {
+        var deadline: Date
+        var isActive: Bool { Date() < deadline }
+
+        mutating func observeWidth(_ width: CGFloat, isHandlingDrag: Bool = false) {
+            // A legal drag must also survive the first pass after mouse-up.
+            if AppModel.isSidebarToolbarWide(width)
+                || (isHandlingDrag && width >= AppModel.sidebarMinColumnWidth) {
+                deadline = .distantPast
+            }
         }
 
-        splitView.setPosition(sharedWidth, ofDividerAt: 0)
+        mutating func shouldRestore(
+            currentWidth: CGFloat,
+            isLeftMouseButtonDown: Bool,
+            isHandlingDrag: Bool = false
+        ) -> Bool {
+            observeWidth(currentWidth, isHandlingDrag: isHandlingDrag)
+            guard currentWidth > 0, !isLeftMouseButtonDown, !isHandlingDrag else { return false }
+            return currentWidth < AppModel.sidebarMinColumnWidth || isActive
+        }
     }
 
     private static func splitViews(in view: NSView) -> [NSSplitView] {
