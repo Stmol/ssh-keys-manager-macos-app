@@ -37,29 +37,20 @@ struct AppShellView: View {
                 }
             }
             .toolbar {
-                if model.selectedTab == .keys {
-                    ToolbarItem(placement: .primaryAction) {
-                        SSHKeysView(model: model).keyActionsMenu
-                    }
-                }
                 if model.isReadOnlyModeEnabled {
-                    ToolbarItem(placement: .primaryAction) {
+                    ToolbarItem(placement: .navigation) {
                         ReadOnlyModeStatusBadge()
-                            // The shell-level trailing slot ends ~4pt from the
-                            // window edge; every content pane in the app keeps a
-                            // 20pt margin from the window edge (the detail card's
-                            // `.padding(20)` line), so the badge pads the
-                            // remaining distance to sit on that same line
-                            // (owner decision, PR #17 review round 5).
-                            .padding(.trailing, 16)
+                            .padding(.leading, 16)
                     }
-                    // The system frames every toolbar item with the shared
-                    // Liquid Glass capsule (the same pill as the tab bar). The
-                    // owner rejects that for this badge (PR #17 review round 4):
-                    // it is a flat status chip, so the item opts out of the
-                    // shared background and the badge draws its own thin
-                    // capsule instead.
                     .sharedBackgroundVisibility(.hidden)
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    switch model.selectedTab {
+                    case .keys:
+                        SSHKeysView(model: model).keyActionsMenu
+                    case .config:
+                        SSHConfigView(model: model).entryActionsMenu
+                    }
                 }
             }
         }

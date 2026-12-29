@@ -59,8 +59,9 @@ struct SSHKeyList: View {
         .disabled(key.privateKeyPath == nil)
 
         Button("Copy Fingerprint") {
-            rowActions.copyFingerprint(key)
+            rowActions.copyValue(key.fingerprint)
         }
+        .disabled(key.fingerprint == nil)
 
         Divider()
 

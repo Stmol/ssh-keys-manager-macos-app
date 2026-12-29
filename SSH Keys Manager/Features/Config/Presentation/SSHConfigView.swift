@@ -32,20 +32,40 @@ struct SSHConfigView: View {
         SSHConfigDetailView(
             entry: model.selectedConfigEntry,
             emptyState: configDetailEmptyState,
-            isReadOnlyModeEnabled: model.isReadOnlyModeEnabled,
-            onEdit: { entry in
-                model.activeConfigSheet = .edit(entry)
-            },
-            onDelete: { entry in
-                model.activeConfigSheet = .delete(entry)
-            }
+            onCopy: model.copyDetailValue
         )
         .task(id: model.sshDirectoryPath) {
             await model.loadConfigIfNeeded()
         }
     }
 
-    /// Context-menu actions for config rows. Both edit and delete mutate the
+    var entryActionsMenu: some View {
+        let entry = model.selectedConfigEntry
+        let actions = configRowActions
+        return Menu {
+            if let entry {
+                Button("Edit Entry…", systemImage: "pencil") {
+                    actions.edit(entry)
+                }
+                .disabled(!actions.canMutateExistingFiles)
+
+                Divider()
+
+                Button("Delete Entry…", systemImage: "trash", role: .destructive) {
+                    actions.delete(entry)
+                }
+                .disabled(!actions.canMutateExistingFiles)
+            }
+        } label: {
+            Label("Config Entry Actions", systemImage: "ellipsis")
+                .labelStyle(.iconOnly)
+        }
+        .menuIndicator(.hidden)
+        .help(actions.canMutateExistingFiles ? "Actions for the selected entry" : "Unavailable in read-only mode")
+        .disabled(entry == nil || model.hasActiveSheet)
+    }
+
+    /// Shared by the toolbar and the row context menu. Both edit and delete mutate the
     /// existing config file and disable in read-only mode; the sheets select
     /// the clicked row first because they present the model's selection.
     private var configRowActions: SSHConfigRowActions {

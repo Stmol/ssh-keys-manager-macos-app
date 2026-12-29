@@ -1,55 +1,43 @@
-import AppKit
 import SwiftUI
 
 struct CopyableDetailValue: View {
-    static let rowHeight: CGFloat = 24
+    let title: String
+    let value: String?
+    let onCopy: () -> Void
 
-    let value: String
-    let helpText: String
+    @State private var isHovered = false
 
-    private let onCopy: (() -> Void)?
-
-    init(
-        value: String,
-        helpText: String = "Copy value to clipboard",
-        onCopy: (() -> Void)? = nil
-    ) {
-        self.value = value
-        self.helpText = helpText
-        self.onCopy = onCopy
-    }
+    private var showsHover: Bool { isHovered && value != nil }
 
     var body: some View {
-        Button(action: copy) {
-            HStack(spacing: 8) {
-                Text(value)
-                    .textSelection(.enabled)
+        Button(action: onCopy) {
+            HStack(spacing: 4) {
+                Image(systemName: "doc.on.doc")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .opacity(showsHover ? 1 : 0)
+                    .accessibilityHidden(true)
+
+                Text(value ?? "Unavailable")
                     .font(.system(.body, design: .monospaced))
                     .lineLimit(1)
                     .truncationMode(.middle)
-                    .multilineTextAlignment(.leading)
-
-                Image(systemName: "doc.on.doc")
-                    .foregroundStyle(.secondary)
             }
-            .frame(height: Self.rowHeight)
-            // Extend the tappable area to the 28pt desktop default without
-            // changing the visual row (transparent padding, content shape).
-            .padding(.vertical, (AppControlMetrics.controlMinHit - Self.rowHeight) / 2)
+            .padding(.horizontal, AppControlMetrics.pillHorizontalPadding)
+            .padding(.vertical, AppControlMetrics.pillVerticalPadding)
+            .background(AppColors.hoverFill.opacity(showsHover ? 1 : 0), in: Capsule())
+            .frame(minHeight: AppControlMetrics.controlMinHit)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.borderless)
-        .help(helpText)
-        .accessibilityLabel(helpText)
-    }
-
-    private func copy() {
-        if let onCopy {
-            onCopy()
-            return
+        .buttonStyle(.plain)
+        // The trailing edge of the capsule uses the card inset, leaving the full text column available.
+        .padding(.trailing, -AppControlMetrics.pillHorizontalPadding)
+        .disabled(value == nil)
+        .onHover { hovering in
+            isHovered = hovering
         }
-
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(value, forType: .string)
+        .help(value.map { "Copy \(title) to clipboard\n\($0)" } ?? "Unavailable")
+        .accessibilityLabel("Copy \(title)")
+        .accessibilityValue(value ?? "Unavailable")
     }
 }

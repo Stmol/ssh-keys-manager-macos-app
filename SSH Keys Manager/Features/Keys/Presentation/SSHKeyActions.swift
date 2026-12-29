@@ -7,8 +7,7 @@ struct SSHKeyActions {
     let canMutateExistingFiles: Bool
     let copyPublicKey: (SSHKeyItem) -> Void
     let copyPrivateKey: (SSHKeyItem) -> Void
-    let copyFingerprint: (SSHKeyItem) -> Void
-    let copyPath: (String) -> Void
+    let copyValue: (String?) -> Void
     let reveal: (SSHKeyItem) -> Void
     let presentSheet: (SSHKeyDetailSheet) -> Void
     let editPassphrase: (SSHKeyItem) -> Void
@@ -21,8 +20,7 @@ struct SSHKeyActions {
         copyPrivateKey = { key in
             Task { await model.copyPrivateKey(for: key) }
         }
-        copyFingerprint = model.copyFingerprint(for:)
-        copyPath = model.keyActions.copyToPasteboard
+        copyValue = model.copyDetailValue
         reveal = model.revealKeyInFinder
         presentSheet = model.presentKeyDetailSheet
         editPassphrase = { key in
