@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SSHConfigEntryList: View {
     let entries: [SSHConfigEntry]
+    let listFocus: FocusState<Bool>.Binding
     let isLoading: Bool
     let errorMessage: String?
     /// Rendered in place of the list when nothing is displayed (HIG M2):
@@ -51,7 +52,7 @@ struct SSHConfigEntryList: View {
                     }
                 }
                 .listStyle(.sidebar)
-                .sidebarListInitialFocus()
+                .focused(listFocus)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

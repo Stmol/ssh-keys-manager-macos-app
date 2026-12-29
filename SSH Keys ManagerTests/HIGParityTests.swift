@@ -202,12 +202,30 @@ final class HIGParityTests: XCTestCase {
         XCTAssertEqual(Set(model.displayedKeys.map(\.name)), ["id_ed25519"])
     }
 
-    // MARK: D2 (PR #17 review round 3) — the cross-tab width-sync decision
+    // MARK: Sidebar launch and attachment
 
-    /// `needsSync` is the pure decision shared by the pre-layout attach
-    /// heal and the settled sync pass, so the never-fight-a-drag and
-    /// tolerance semantics are frozen here (the AppKit timing around them
-    /// is live-verified in the PR instead).
+    func testStartupHealStopsOnMeasuredSuccessBeforeFirstResizeNotification() {
+        var heal = SidebarCollapseGuard.StartupHeal(deadline: .distantFuture)
+        XCTAssertTrue(heal.shouldRestore(currentWidth: 200, isLeftMouseButtonDown: false))
+        heal.observeWidth(200) // The bridge hasn't accepted the requested width yet.
+        XCTAssertTrue(heal.shouldRestore(currentWidth: 200, isLeftMouseButtonDown: false))
+        heal.observeWidth(320)
+
+        // The first notification can already contain the user's narrower width.
+        XCTAssertFalse(heal.shouldRestore(currentWidth: 260, isLeftMouseButtonDown: false))
+        XCTAssertTrue(heal.shouldRestore(currentWidth: 144, isLeftMouseButtonDown: false))
+    }
+
+    func testQueuedDragCancelsPendingStartupHealEvenAfterMouseUp() {
+        var heal = SidebarCollapseGuard.StartupHeal(deadline: .distantFuture)
+        // A click elsewhere pauses retries without cancelling launch recovery.
+        XCTAssertFalse(heal.shouldRestore(currentWidth: 200, isLeftMouseButtonDown: true))
+        XCTAssertTrue(heal.shouldRestore(currentWidth: 200, isLeftMouseButtonDown: false))
+        heal.observeWidth(200)
+        XCTAssertFalse(heal.shouldRestore(currentWidth: 260, isLeftMouseButtonDown: false, isHandlingDrag: true))
+        XCTAssertFalse(heal.shouldRestore(currentWidth: 260, isLeftMouseButtonDown: false))
+    }
+
     func testNeedsSyncFalseWhenWidthsMatch() {
         XCTAssertFalse(SidebarCollapseGuard.needsSync(
             currentWidth: 320, sharedWidth: 320, isLeftMouseButtonDown: false
@@ -239,10 +257,6 @@ final class HIGParityTests: XCTestCase {
     }
 
     func testNeedsSyncNeverFightsALiveDrag() {
-        // A held (left) mouse button means a divider drag is in flight:
-        // the other split's width is the shared width already (the drag
-        // feeds the model live), so there is nothing to write — and the
-        // guard must not fight the drag on the dragged split either.
         XCTAssertFalse(SidebarCollapseGuard.needsSync(
             currentWidth: 200, sharedWidth: 320, isLeftMouseButtonDown: true
         ))

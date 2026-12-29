@@ -37,19 +37,22 @@ struct SSHConfigSidebar: View {
 
             // Search at the TOP of the sidebar (HIG M1), matching the keys
             // sidebar, filtering the list below it live.
-            SidebarSearchField(text: $searchText, placeholder: "Filter hosts")
-                .padding(.horizontal, 12)
-                .padding(.bottom, 8)
-
-            SSHConfigEntryList(
-                entries: entries,
-                isLoading: isLoading,
-                errorMessage: errorMessage,
-                emptyStateContent: emptyStateContent,
-                hostStatuses: hostStatuses,
-                rowActions: rowActions,
-                selectedEntryID: $selectedEntryID
-            )
+            SidebarListInitialFocus(
+                searchText: $searchText,
+                placeholder: "Filter hosts",
+                listIsVisible: !isLoading && errorMessage == nil && !entries.isEmpty
+            ) { listFocus in
+                SSHConfigEntryList(
+                    entries: entries,
+                    listFocus: listFocus,
+                    isLoading: isLoading,
+                    errorMessage: errorMessage,
+                    emptyStateContent: emptyStateContent,
+                    hostStatuses: hostStatuses,
+                    rowActions: rowActions,
+                    selectedEntryID: $selectedEntryID
+                )
+            }
         }
     }
 

@@ -3,189 +3,72 @@ import SwiftUI
 struct SSHKeysView: View {
     @Bindable var model: AppModel
 
-    /// Width-responsive toolbar (owner decision 2026-12-09, round 6): the
-    /// sidebar is a non-collapsible content column. While it is wide enough
-    /// the area actions render as separate buttons [refresh][sort][filter]
-    /// with the primary last; when they no longer fit, the secondary actions
-    /// collapse into the "..." pull-down and the primary leads. The width is
-    /// SHARED with the config area (PR #17 remark 5), so both tabs always
-    /// show the same cluster.
-    private var showsSeparateActions: Bool {
-        AppModel.isSidebarToolbarWide(model.sidebarWidth)
+    var body: some View {
+        SSHKeysSidebar(
+            keys: model.displayedKeys,
+            sshDirectoryPath: model.sshDirectoryPath,
+            isLoading: model.isLoadingKeys,
+            errorMessage: model.keyErrorMessage,
+            canRevealSSHDirectory: model.isSSHDirectoryRevealable,
+            onRevealDirectory: {
+                model.revealSSHDirectoryInFinder()
+            },
+            emptyStateContent: SSHKeysSidebarEmptyState.content(
+                totalKeyCount: model.keys.count + model.otherKeys.count,
+                onGenerateKey: {
+                    model.activeKeySheet = .generateKey
+                }
+            ),
+            searchText: $model.searchText,
+            rowActions: keyRowActions,
+            selectedKeyID: $model.selectedKeyID
+        )
     }
 
-    var body: some View {
-        // Enforced full visibility (owner decision round 6): the constant
-        // binding ignores every write, so even a programmatic collapse
-        // request cannot change it.
-        NavigationSplitView(columnVisibility: .constant(.all)) {
-            SSHKeysSidebar(
-                keys: model.displayedKeys,
-                sshDirectoryPath: model.sshDirectoryPath,
-                isLoading: model.isLoadingKeys,
-                errorMessage: model.keyErrorMessage,
-                canRevealSSHDirectory: model.isSSHDirectoryRevealable,
-                onRevealDirectory: {
-                    model.revealSSHDirectoryInFinder()
+    var detail: some View {
+        SSHKeyDetailView(
+            key: model.selectedKey,
+            emptyState: keyDetailEmptyState,
+            isReadOnlyModeEnabled: model.isReadOnlyModeEnabled,
+            actions: SSHKeyDetailActions(
+                reveal: {
+                    model.revealSelectedKeyInFinder()
                 },
-                emptyStateContent: SSHKeysSidebarEmptyState.content(
-                    totalKeyCount: model.keys.count + model.otherKeys.count,
-                    onGenerateKey: {
-                        model.activeKeySheet = .generateKey
-                    }
-                ),
-                searchText: $model.searchText,
-                rowActions: keyRowActions,
-                selectedKeyID: $model.selectedKeyID
+                copyPublicKey: {
+                    await model.copySelectedPublicKey()
+                },
+                copyPrivateKey: {
+                    await model.copySelectedPrivateKey()
+                },
+                copyFingerprint: {
+                    model.copySelectedFingerprint()
+                },
+                rename: { newName in
+                    try await model.renameSelectedKey(to: newName)
+                },
+                duplicate: { newName in
+                    try await model.duplicateSelectedKey(to: newName)
+                },
+                updateComment: { comment in
+                    try await model.updateSelectedKeyComment(comment)
+                },
+                changePassphrase: { oldPassphrase, newPassphrase in
+                    try await model.changeSelectedKeyPassphrase(
+                        oldPassphrase: oldPassphrase,
+                        newPassphrase: newPassphrase
+                    )
+                },
+                delete: {
+                    try await model.deleteSelectedKey()
+                },
+                presentSheet: { sheet in
+                    model.activeKeyDetailSheet = sheet
+                }
             )
-            .navigationSplitViewColumnWidth(min: AppModel.sidebarMinColumnWidth, ideal: AppModel.sidebarIdealColumnWidth, max: AppModel.sidebarMaxColumnWidth)
-            .toolbar(removing: .sidebarToggle)
-            .modifier(SidebarWidthReporter(width: $model.sidebarWidth))
-            .toolbar {
-                // Wide: [refresh][sort][filter][primary]. Narrow:
-                // [...][primary] (owner decision, round 7: the primary is
-                // always the rightmost control). The items stay installed in
-                // both width modes and only their content swaps (owner round
-                // 4), so the mode change during a divider drag never rebuilds
-                // the item viewer hierarchy.
-                ToolbarItem(placement: .primaryAction) {
-                    if showsSeparateActions {
-                        ToolbarRefreshButton(
-                            title: "Refresh Keys",
-                            help: "Refresh SSH keys from the selected directory",
-                            isDisabled: model.isLoadingKeys
-                        ) {
-                            model.loadKeys()
-                        }
-                    }
-                }
-
-                ToolbarItem(placement: .primaryAction) {
-                    if showsSeparateActions {
-                        SortOrderMenu(
-                            sortOrder: $model.keySortOrder,
-                            help: "Sort SSH keys",
-                            accessibilityLabel: "Sort SSH keys"
-                        )
-                        .font(.body.weight(.medium))
-                    }
-                }
-
-                ToolbarItem(placement: .primaryAction) {
-                    if showsSeparateActions {
-                        SSHKeyFilterMenu(
-                            selectedList: $model.selectedKeyList,
-                            completePairCount: model.keys.count,
-                            otherKeyCount: model.otherKeys.count
-                        )
-                        .font(.body.weight(.medium))
-                    }
-                }
-
-                ToolbarItem(placement: .primaryAction) {
-                    if !showsSeparateActions {
-                        ToolbarOverflowMenu(help: "Refresh, sort, and filter SSH keys") {
-                            Button("Refresh Keys", systemImage: "arrow.clockwise") {
-                                model.loadKeys()
-                            }
-                            .disabled(model.isLoadingKeys)
-
-                            SortOrderMenu(
-                                sortOrder: $model.keySortOrder,
-                                help: "Sort SSH keys",
-                                accessibilityLabel: "Sort SSH keys",
-                                showsIconOnlyLabel: false
-                            )
-
-                            SSHKeyFilterMenu(
-                                selectedList: $model.selectedKeyList,
-                                completePairCount: model.keys.count,
-                                otherKeyCount: model.otherKeys.count,
-                                showsIconOnlyLabel: false
-                            )
-                        }
-                    }
-                }
-
-                ToolbarItem(placement: .primaryAction) {
-                    if !showsSeparateActions {
-                        generateKeyButton
-                    }
-                }
-
-                ToolbarItem(placement: .primaryAction) {
-                    if showsSeparateActions {
-                        generateKeyButton
-                    }
-                }
-            }
-        } detail: {
-            SSHKeyDetailView(
-                key: model.selectedKey,
-                emptyState: keyDetailEmptyState,
-                isReadOnlyModeEnabled: model.isReadOnlyModeEnabled,
-                actions: SSHKeyDetailActions(
-                    reveal: {
-                        model.revealSelectedKeyInFinder()
-                    },
-                    copyPublicKey: {
-                        await model.copySelectedPublicKey()
-                    },
-                    copyPrivateKey: {
-                        await model.copySelectedPrivateKey()
-                    },
-                    copyFingerprint: {
-                        model.copySelectedFingerprint()
-                    },
-                    rename: { newName in
-                        try await model.renameSelectedKey(to: newName)
-                    },
-                    duplicate: { newName in
-                        try await model.duplicateSelectedKey(to: newName)
-                    },
-                    updateComment: { comment in
-                        try await model.updateSelectedKeyComment(comment)
-                    },
-                    changePassphrase: { oldPassphrase, newPassphrase in
-                        try await model.changeSelectedKeyPassphrase(
-                            oldPassphrase: oldPassphrase,
-                            newPassphrase: newPassphrase
-                        )
-                    },
-                    delete: {
-                        try await model.deleteSelectedKey()
-                    },
-                    presentSheet: { sheet in
-                        model.activeKeyDetailSheet = sheet
-                    }
-                )
-            )
-        }
-        .toolbar(removing: .sidebarToggle)
+        )
         .task(id: model.sshDirectoryPath) {
             await model.loadKeysIfNeeded()
         }
-    }
-
-    /// Primary action of the keys area, visible at every column width above
-    /// the sidebar (owner decision round 6): last in the wide cluster
-    /// [refresh][sort][filter][primary], first in the narrow cluster
-    /// [primary][...].
-    /// One symbol weight (medium) across every toolbar action (round 4).
-    private var generateKeyButton: some View {
-        Button("Generate New Key", systemImage: "plus") {
-            model.activeKeySheet = .generateKey
-        }
-        .font(.body.weight(.medium))
-        .disabled(model.isLoadingKeys)
-        // State-aware help (owner decision, PR #17 review round 7): the
-        // button deliberately STAYS enabled in read-only mode — generating
-        // creates brand-new files, which read-only allows — so the tooltip
-        // states the policy instead of leaving the enabled button reading
-        // as an oversight.
-        .help(model.isReadOnlyModeEnabled
-            ? "Read-only mode blocks changes to existing files. Creating new files stays allowed."
-            : "Generate a new private and public SSH key pair")
     }
 
     /// Context-menu actions for key rows. Sheet-presenting actions select the
@@ -248,5 +131,53 @@ struct SSHKeysView: View {
             message: "Choose a key in the sidebar to display its details.",
             systemImage: "key"
         )
+    }
+}
+
+extension AppSidebarToolbar {
+    var keysActions: some View {
+        SidebarToolbarActions(
+            width: $model.sidebarWidth,
+            overflowHelp: "Refresh, sort, and filter SSH keys",
+            primary: generateKeyButton
+        ) { isWide in
+            ToolbarRefreshButton(
+                title: "Refresh Keys",
+                help: "Refresh SSH keys from the selected directory",
+                isDisabled: model.isLoadingKeys
+            ) {
+                model.loadKeys()
+            }
+
+            SortOrderMenu(
+                sortOrder: $model.keySortOrder,
+                help: "Sort SSH keys",
+                accessibilityLabel: "Sort SSH keys",
+                showsIconOnlyLabel: isWide
+            )
+
+            SSHKeyFilterMenu(
+                selectedList: $model.selectedKeyList,
+                completePairCount: model.keys.count,
+                otherKeyCount: model.otherKeys.count,
+                showsIconOnlyLabel: isWide
+            )
+        }
+    }
+
+    private var generateKeyButton: some View {
+        Button("Generate New Key", systemImage: "plus") {
+            model.activeKeySheet = .generateKey
+        }
+        .font(.body.weight(.medium))
+        .disabled(model.isLoadingKeys)
+        // State-aware help (owner decision, PR #17 review round 7): the
+        // button deliberately STAYS enabled in read-only mode — generating
+        // creates brand-new files, which read-only allows — so the tooltip
+        // states the policy instead of leaving the enabled button reading
+        // as an oversight.
+        .help(model.isReadOnlyModeEnabled
+            ? "Read-only mode blocks changes to existing files. Creating new files stays allowed."
+            : "Generate a new private and public SSH key pair")
     }
 }

@@ -1,14 +1,9 @@
 import SwiftUI
 
-/// Reports the sidebar column's width changes to the shared model width.
-///
-/// A background `GeometryReader`, not `onGeometryChange` on the sidebar
-/// content: the latter stops divider dragging (measured on this bridge).
-/// No initial write — when this tab's split tree re-attaches it lays out
-/// at its stale width first, and writing that into the shared model would
-/// erase the other tab's width (PR #17 remark 5). The SidebarCollapseGuard
-/// syncs the tree to the shared width instead; every later width change
-/// (drag or heal) flows through onChange.
+/// Report changes from the single sidebar shared by both detail tabs.
+/// Skip the provisional initial width so the guard can restore the model
+/// value on attachment. A background reader keeps the native divider
+/// draggable on this bridge, unlike onGeometryChange on the content.
 struct SidebarWidthReporter: ViewModifier {
     @Binding var width: CGFloat
 

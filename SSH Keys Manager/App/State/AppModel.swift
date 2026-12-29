@@ -5,18 +5,8 @@ import Observation
 @Observable
 final class AppModel {
     var selectedTab: AppTab = .keys
-    /// Sidebar column width SHARED by both areas (owner decision, PR #17
-    /// remark 5): the two tabs render one content column of the same width,
-    /// and it must never jump on a tab switch. Observed from the active
-    /// tab's sidebar content (owner decision 2026-12-09, round 6: the
-    /// sidebar is a non-collapsible content column; the inactive tab's
-    /// split tree is detached and reports nothing); the SidebarCollapseGuard
-    /// re-applies this width to a tab's split when it re-attaches at a
-    /// stale width.
-    /// Drives the width-responsive toolbar: wide columns show the separate
-    /// action buttons, narrow ones collapse the secondary actions into the
-    /// "..." pull-down (owner decision, round 6) — on the SHARED width, so
-    /// both tabs show the same cluster.
+    /// Width of the shared sidebar, used for toolbar layout and restored
+    /// when the split attaches to a window.
     var sidebarWidth: CGFloat = sidebarIdealColumnWidth
     /// Column width below which the full action set no longer fits above the
     /// sidebar and the toolbar switches to the Mail-style "..." pull-down
@@ -29,7 +19,7 @@ final class AppModel {
     /// (and the SidebarCollapseGuard restores a below-minimum column to).
     /// Above the 280pt toolbar threshold, so the full toolbar is always
     /// visible at startup. Single token for the declared
-    /// `navigationSplitViewColumnWidth(ideal:)` of both areas and the guard.
+    /// `navigationSplitViewColumnWidth(ideal:)` and the guard.
     nonisolated static let sidebarIdealColumnWidth: CGFloat = 320
 
     /// Whether the toolbar shows the wide cluster [refresh][sort][…][primary]
