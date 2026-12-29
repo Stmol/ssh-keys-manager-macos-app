@@ -462,6 +462,7 @@ final class HIGParityTests: XCTestCase {
             id: filePath,
             name: name,
             publicKeyPath: publicKeyPath,
+            publicKeyLine: publicKeyPath == nil ? nil : "ssh-ed25519 test",
             privateKeyPath: privateKeyPath,
             filePath: filePath,
             kind: kind,

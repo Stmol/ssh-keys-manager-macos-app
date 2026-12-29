@@ -46,6 +46,9 @@ struct KeysMenuCommands: Commands {
             }
             .disabled(!model.hasSelectedKey)
 
+            copyPathButton("Copy Public Key Path", path: model.selectedKey?.publicKeyPath)
+            copyPathButton("Copy Private Key Path", path: model.selectedKey?.privateKeyPath)
+
             Divider()
 
             // Sheet-presenting commands CAPTURE the selected key at action
@@ -110,6 +113,15 @@ struct KeysMenuCommands: Commands {
 
             filterSection
         }
+    }
+
+    private func copyPathButton(_ title: LocalizedStringKey, path: String?) -> some View {
+        Button(title) {
+            if let path {
+                model.keyActions.copyToPasteboard(path)
+            }
+        }
+        .disabled(path == nil)
     }
 
     /// Sort order, checkmarked — mirrors the toolbar's `SortOrderMenu`

@@ -84,7 +84,7 @@ extension AppModel {
             keyActions.copyToPasteboard(contents)
             showNotification("Public key was copied to the clipboard", kind: .success)
         } catch {
-            keyErrorMessage = "Unable to copy public key for \(key.name): \(error.localizedDescription)"
+            showNotification("Couldn’t copy the public key. Refresh Keys and try again.", kind: .danger)
         }
     }
 
