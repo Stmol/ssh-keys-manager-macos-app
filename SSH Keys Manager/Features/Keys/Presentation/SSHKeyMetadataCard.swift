@@ -25,6 +25,7 @@ struct SSHKeyMetadataCard: View {
                 value: key.fingerprint,
                 isMonospaced: true,
                 truncatesValue: true,
+                valueTruncationMode: .middle,
                 labelWidth: labelWidth
             )
             .contextMenu {
@@ -47,6 +48,7 @@ struct SSHKeyMetadataCard: View {
             value: path ?? "Unavailable",
             isMonospaced: true,
             truncatesValue: true,
+            valueTruncationMode: .middle,
             labelWidth: labelWidth
         )
         .help(path ?? "Unavailable")

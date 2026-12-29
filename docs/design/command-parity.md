@@ -7,7 +7,7 @@ Every user-facing command, mapped across the three delivery surfaces: menu bar, 
 | Command | Menu bar | In-view | Context menu (row) | Notes |
 | --- | --- | --- | --- | --- |
 | Generate New Key… | Keys › Generate New Key… (⌘N, never disabled in read-only) | Toolbar primary button (every width mode, both clusters) | — | Sheet-hosted at shell root; read-only-safe (new file creation) |
-| Copy Public Key | Keys › Copy Public Key (selected key) | Detail action card button | Copy Public Key | Filled this phase: selected-key counterpart added to the Keys menu; disabled when no selection or no public key file |
+| Copy Public Key | Keys › Copy Public Key (selected key) | Button below the selectable public key | Copy Public Key | Disabled without a target or a usable public key record. If the record changes on disk, refresh the list before copying. |
 | Copy Private Key | Keys › Copy Private Key (selected key) | Detail action card button | Copy Private Key | Filled this phase: selected-key counterpart added to the Keys menu; disabled when no selection or no private key file |
 | Copy Fingerprint | Keys › Copy Fingerprint (selected key) | Fingerprint context menu and selectable text | Copy Fingerprint | Filled this phase: selected-key counterpart added to the Keys menu; disabled when no selection |
 | Refresh Keys | Keys › Refresh Keys (⌘R) | Toolbar Refresh button (+ overflow menu in narrow cluster) | — | Acts on the active area per the ⌘R semantics |

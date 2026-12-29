@@ -6,6 +6,7 @@ struct DetailField: View {
     let systemImage: String?
     let isMonospaced: Bool
     let truncatesValue: Bool
+    let valueTruncationMode: Text.TruncationMode
     let labelWidth: CGFloat
     let copyHelpText: String?
     let onCopy: (() -> Void)?
@@ -16,6 +17,7 @@ struct DetailField: View {
         systemImage: String? = nil,
         isMonospaced: Bool = false,
         truncatesValue: Bool = false,
+        valueTruncationMode: Text.TruncationMode = .tail,
         labelWidth: CGFloat = 150,
         copyHelpText: String? = nil,
         onCopy: (() -> Void)? = nil
@@ -25,6 +27,7 @@ struct DetailField: View {
         self.systemImage = systemImage
         self.isMonospaced = isMonospaced
         self.truncatesValue = truncatesValue
+        self.valueTruncationMode = valueTruncationMode
         self.labelWidth = labelWidth
         self.copyHelpText = copyHelpText
         self.onCopy = onCopy
@@ -55,7 +58,7 @@ struct DetailField: View {
                         .textSelection(.enabled)
                         .font(isMonospaced ? .system(.body, design: .monospaced) : .body)
                         .lineLimit(truncatesValue ? 1 : nil)
-                        .truncationMode(.tail)
+                        .truncationMode(valueTruncationMode)
                         .frame(maxWidth: .infinity, minHeight: rowHeight, maxHeight: rowHeight, alignment: .leading)
                         .clipped(antialiased: false)
                 }
