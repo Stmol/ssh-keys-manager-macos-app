@@ -9,15 +9,16 @@ Every user-facing command, mapped across the three delivery surfaces: menu bar, 
 | Generate New Key… | Keys › Generate New Key… (⌘N, never disabled in read-only) | Toolbar primary button (every width mode, both clusters) | — | Sheet-hosted at shell root; read-only-safe (new file creation) |
 | Copy Public Key | Keys › Copy Public Key (selected key) | Detail action card button | Copy Public Key | Filled this phase: selected-key counterpart added to the Keys menu; disabled when no selection or no public key file |
 | Copy Private Key | Keys › Copy Private Key (selected key) | Detail action card button | Copy Private Key | Filled this phase: selected-key counterpart added to the Keys menu; disabled when no selection or no private key file |
-| Copy Fingerprint | Keys › Copy Fingerprint (selected key) | Detail content copy control | Copy Fingerprint | Filled this phase: selected-key counterpart added to the Keys menu; disabled when no selection |
+| Copy Fingerprint | Keys › Copy Fingerprint (selected key) | Fingerprint context menu and selectable text | Copy Fingerprint | Filled this phase: selected-key counterpart added to the Keys menu; disabled when no selection |
 | Refresh Keys | Keys › Refresh Keys (⌘R) | Toolbar Refresh button (+ overflow menu in narrow cluster) | — | Acts on the active area per the ⌘R semantics |
 | Reveal SSH Directory | Keys › Reveal SSH Directory (⇧⌘R) | — | — | Area-level command; per-key reveal lives below |
-| Reveal Key in Finder | — | Detail action card button | Reveal in Finder | Decision: detail-view hosted (per-key object command; the row and detail both expose it; the Keys menu hosts area-level commands only) |
-| Rename Key | — | Detail action card button (sheet) | Rename… | Decision: detail-view hosted, sheet-based; read-only disables |
-| Duplicate Key | — | Detail action card button (sheet) | Duplicate… | Decision: detail-view hosted, sheet-based; read-only-safe |
-| Edit Comment | — | Detail action card button (sheet) | — | Decision: detail-view hosted, sheet-based; read-only disables |
-| Change / Add Passphrase | — | Detail action card button (sheet) | — | Decision: detail-view hosted, sheet-based; read-only disables |
-| Delete Key | — | Detail action card button (confirmation sheet) | Delete… | Decision: deliberate-delete flow hosted in the detail view; read-only disables |
+| Reveal Key in Finder | Keys › Reveal Key in Finder | Key Actions › Reveal in Finder | Reveal in Finder | Reveals the available files |
+| Rename Key | Keys › Rename… | Key Actions › Rename… | Rename… | Disabled in read-only mode |
+| Duplicate Key | Keys › Duplicate… | Key Actions › Duplicate… | Duplicate… | Creates new files, allowed in read-only mode |
+| Edit Comment | Keys › Edit Comment… | Key Actions › Edit Comment… | Edit Comment… | Requires a public file and write access |
+| Change / Add Passphrase | Keys › Change Passphrase… | Key Actions › Change / Add Passphrase… | Change / Add Passphrase… | Requires a private file and write access. The sheet follows the key’s protection state |
+| Delete Key | Keys › Delete… | Key Actions › Delete… | Delete… | Requires confirmation and write access |
+| Copy Key Path | Edit › Copy (selected text) | Selectable path or metadata context menu | — | The metadata menu copies the full path even if it is truncated |
 | Copy from menu bar extra | — | — | — | Status-item NSMenu offers Copy Public/Private Key per key (quick-access surface, not a window command) |
 
 ## Config area
@@ -43,5 +44,5 @@ Every user-facing command, mapped across the three delivery surfaces: menu bar, 
 ## Decisions recorded
 
 1. **Copy Public/Private Key and Copy Fingerprint gained a Keys-menu counterpart** (the phase-file example gap): they act on the selected key, disable with the selection, and are read-only-safe. No keyboard shortcuts assigned to avoid collisions with the router-managed ⌘N/⌘R.
-2. **Sheet-based object commands stay detail-view hosted** (Rename, Duplicate, Edit Comment, Passphrase, Delete, Reveal per key; Edit/Delete Entry): each already lives in the detail view's action cards and in the row context menus where it is object-scoped. Adding sheet-presenting items for every selected object to the menu bar would duplicate the detail view's primary role without a command-bar benefit; the menu bar keeps area-level commands. The row context menu mirrors the detail view (HIG context-menu guidance).
+2. **Key Actions** in the Keys toolbar acts on the selected key. The row context menu targets the clicked key. Both menus and the Keys menu capture the target when opening a sheet, so changing the selection while it is open cannot redirect an operation.
 3. Read-only gating follows the mutation rules everywhere it appears: Generate New Key and Duplicate stay enabled; Rename, Comment, Passphrase, Delete, Edit/Delete Entry, Add Host Entry disable.

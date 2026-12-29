@@ -9,7 +9,7 @@ struct SSHKeyList: View {
     /// the area view selects between the no-keys call to action and the
     /// filtered-empty hint.
     let emptyStateContent: AppEmptyStateContent
-    let rowActions: SSHKeyRowActions
+    let rowActions: SSHKeyActions
     @Binding var selectedKeyID: SSHKeyItem.ID?
 
     var body: some View {
@@ -46,9 +46,6 @@ struct SSHKeyList: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    /// Mirrors the detail view's actions: every item exists there or in the
-    /// menu bar. Mutations of existing files (Rename…, Delete…) disable in
-    /// read-only mode; copying, duplicating, and revealing stay available.
     @ViewBuilder
     private func contextMenu(for key: SSHKeyItem) -> some View {
         Button("Copy Public Key") {
@@ -67,24 +64,6 @@ struct SSHKeyList: View {
 
         Divider()
 
-        Button("Rename…") {
-            rowActions.rename(key)
-        }
-        .disabled(!rowActions.canMutateExistingFiles)
-
-        Button("Duplicate…") {
-            rowActions.duplicate(key)
-        }
-
-        Button("Reveal in Finder") {
-            rowActions.reveal(key)
-        }
-
-        Divider()
-
-        Button("Delete…", role: .destructive) {
-            rowActions.delete(key)
-        }
-        .disabled(!rowActions.canMutateExistingFiles)
+        SSHKeyMenuItems(key: key, actions: rowActions)
     }
 }

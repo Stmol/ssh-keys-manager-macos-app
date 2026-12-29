@@ -92,7 +92,7 @@
 		A00000000000000000001063 /* SidebarToolbarActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000063 /* SidebarToolbarActions.swift */; };
 		A00000000000000000001064 /* SidebarWidthReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000064 /* SidebarWidthReporter.swift */; };
 		A00000000000000000001065 /* SSHConfigDocumentSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000065 /* SSHConfigDocumentSnapshot.swift */; };
-		A00000000000000000001066 /* SSHKeyDetailActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000066 /* SSHKeyDetailActions.swift */; };
+		A00000000000000000001066 /* SSHKeyMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000066 /* SSHKeyMenuItems.swift */; };
 		A00000000000000000001067 /* SettingsCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000067 /* SettingsCommands.swift */; };
 		A00000000000000000001068 /* KeysMenuCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000068 /* KeysMenuCommands.swift */; };
 		A00000000000000000001069 /* ConfigMenuCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000069 /* ConfigMenuCommands.swift */; };
@@ -120,7 +120,7 @@
 		A0000000000000000000107F /* SSHKeyStoreError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000007F /* SSHKeyStoreError.swift */; };
 		A00000000000000000001080 /* ReadOnlyModeStatusBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000080 /* ReadOnlyModeStatusBadge.swift */; };
 		A00000000000000000001081 /* SSHKeyKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000081 /* SSHKeyKind.swift */; };
-		A00000000000000000001082 /* SSHKeyRowActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000082 /* SSHKeyRowActions.swift */; };
+		A00000000000000000001082 /* SSHKeyActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000082 /* SSHKeyActions.swift */; };
 		A00000000000000000001083 /* SSHKeysSidebarEmptyState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000083 /* SSHKeysSidebarEmptyState.swift */; };
 		A00000000000000000001084 /* SSHKeyFilterMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000084 /* SSHKeyFilterMenu.swift */; };
 		A00000000000000000001085 /* DeleteSSHKeyConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000085 /* DeleteSSHKeyConfirmationView.swift */; };
@@ -299,7 +299,7 @@
 		A00000000000000000000063 /* SidebarToolbarActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarToolbarActions.swift; sourceTree = "<group>"; };
 		A00000000000000000000064 /* SidebarWidthReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarWidthReporter.swift; sourceTree = "<group>"; };
 		A00000000000000000000065 /* SSHConfigDocumentSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigDocumentSnapshot.swift; sourceTree = "<group>"; };
-		A00000000000000000000066 /* SSHKeyDetailActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyDetailActions.swift; sourceTree = "<group>"; };
+		A00000000000000000000066 /* SSHKeyMenuItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyMenuItems.swift; sourceTree = "<group>"; };
 		A00000000000000000000067 /* SettingsCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsCommands.swift; sourceTree = "<group>"; };
 		A00000000000000000000068 /* KeysMenuCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeysMenuCommands.swift; sourceTree = "<group>"; };
 		A00000000000000000000069 /* ConfigMenuCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigMenuCommands.swift; sourceTree = "<group>"; };
@@ -327,7 +327,7 @@
 		A0000000000000000000007F /* SSHKeyStoreError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyStoreError.swift; sourceTree = "<group>"; };
 		A00000000000000000000080 /* ReadOnlyModeStatusBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadOnlyModeStatusBadge.swift; sourceTree = "<group>"; };
 		A00000000000000000000081 /* SSHKeyKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyKind.swift; sourceTree = "<group>"; };
-		A00000000000000000000082 /* SSHKeyRowActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyRowActions.swift; sourceTree = "<group>"; };
+		A00000000000000000000082 /* SSHKeyActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyActions.swift; sourceTree = "<group>"; };
 		A00000000000000000000083 /* SSHKeysSidebarEmptyState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeysSidebarEmptyState.swift; sourceTree = "<group>"; };
 		A00000000000000000000084 /* SSHKeyFilterMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyFilterMenu.swift; sourceTree = "<group>"; };
 		A00000000000000000000085 /* DeleteSSHKeyConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteSSHKeyConfirmationView.swift; sourceTree = "<group>"; };
@@ -627,7 +627,7 @@
 		A0000000000000000000200E /* Presentation */ = {
 			isa = PBXGroup;
 			children = (
-				A00000000000000000000082 /* SSHKeyRowActions.swift */,
+				A00000000000000000000082 /* SSHKeyActions.swift */,
 				A00000000000000000000083 /* SSHKeysSidebarEmptyState.swift */,
 				A00000000000000000000084 /* SSHKeyFilterMenu.swift */,
 				A00000000000000000000085 /* DeleteSSHKeyConfirmationView.swift */,
@@ -635,7 +635,7 @@
 				A00000000000000000000087 /* EditSSHKeyCommentView.swift */,
 				A00000000000000000000088 /* ChangeSSHKeyPassphraseView.swift */,
 				A00000000000000000000089 /* AddSSHKeyPassphraseView.swift */,
-				A00000000000000000000066 /* SSHKeyDetailActions.swift */,
+				A00000000000000000000066 /* SSHKeyMenuItems.swift */,
 				A00000000000000000000014 /* SSHKeyDetailView.swift */,
 				A00000000000000000000020 /* SSHKeyDetailContent.swift */,
 				A00000000000000000000021 /* SSHKeyMetadataCard.swift */,
@@ -995,7 +995,7 @@
 
 				A00000000000000000001064 /* SidebarWidthReporter.swift in Sources */,
 				A00000000000000000001065 /* SSHConfigDocumentSnapshot.swift in Sources */,
-				A00000000000000000001066 /* SSHKeyDetailActions.swift in Sources */,
+				A00000000000000000001066 /* SSHKeyMenuItems.swift in Sources */,
 				A00000000000000000001067 /* SettingsCommands.swift in Sources */,
 				A00000000000000000001068 /* KeysMenuCommands.swift in Sources */,
 				A00000000000000000001069 /* ConfigMenuCommands.swift in Sources */,
@@ -1023,7 +1023,7 @@
 				A0000000000000000000107F /* SSHKeyStoreError.swift in Sources */,
 				A00000000000000000001080 /* ReadOnlyModeStatusBadge.swift in Sources */,
 				A00000000000000000001081 /* SSHKeyKind.swift in Sources */,
-				A00000000000000000001082 /* SSHKeyRowActions.swift in Sources */,
+				A00000000000000000001082 /* SSHKeyActions.swift in Sources */,
 				A00000000000000000001083 /* SSHKeysSidebarEmptyState.swift in Sources */,
 				A00000000000000000001084 /* SSHKeyFilterMenu.swift in Sources */,
 				A00000000000000000001085 /* DeleteSSHKeyConfirmationView.swift in Sources */,

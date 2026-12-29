@@ -9,7 +9,7 @@ import SwiftUI
 /// read-only mode; copying, duplicating (creates new files), generating
 /// (creates new files), refreshing, and revealing stay available. Titles
 /// are STABLE (the-menu-bar.md): one "Change Passphrase…" item even though
-/// the detail button switches between Add/Change labels — the presented
+/// the toolbar menu switches between Add/Change labels — the presented
 /// sheet follows the selected key's state. No keyboard shortcuts were
 /// added: the existing ⌘N/⌘R/⇧⌘R ride the KeysShortcutRouter's physical
 /// key codes, and new shortcuts would need layout-independent matching
@@ -54,28 +54,28 @@ struct KeysMenuCommands: Commands {
             // operation onto a different key.
             Button("Rename…") {
                 if let key = model.selectedKey {
-                    model.activeKeyDetailSheet = .rename(key)
+                    model.presentKeyDetailSheet(.rename(key))
                 }
             }
             .disabled(!model.hasSelectedKey || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
             Button("Edit Comment…") {
                 if let key = model.selectedKey {
-                    model.activeKeyDetailSheet = .editComment(key)
+                    model.presentKeyDetailSheet(.editComment(key))
                 }
             }
             .disabled(!model.canEditSelectedKeyComment || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
             Button("Change Passphrase…") {
                 if let key = model.selectedKey {
-                    model.activeKeyDetailSheet = model.keyDetailSheetForPassphrase(for: key)
+                    model.presentKeyDetailSheet(model.keyDetailSheetForPassphrase(for: key))
                 }
             }
             .disabled(!model.canChangeSelectedKeyPassphrase || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
             Button("Duplicate…") {
                 if let key = model.selectedKey {
-                    model.activeKeyDetailSheet = .duplicate(key)
+                    model.presentKeyDetailSheet(.duplicate(key))
                 }
             }
             .disabled(!model.hasSelectedKey || model.hasActiveSheet)
@@ -87,7 +87,7 @@ struct KeysMenuCommands: Commands {
 
             Button("Delete…", role: .destructive) {
                 if let key = model.selectedKey {
-                    model.activeKeyDetailSheet = .delete(key)
+                    model.presentKeyDetailSheet(.delete(key))
                 }
             }
             .disabled(!model.hasSelectedKey || model.isReadOnlyModeEnabled || model.hasActiveSheet)

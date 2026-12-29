@@ -10,7 +10,7 @@ struct SSHKeysSidebar: View {
     /// Rendered in place of the list when nothing is displayed (HIG M2).
     let emptyStateContent: AppEmptyStateContent
     @Binding var searchText: String
-    let rowActions: SSHKeyRowActions
+    let rowActions: SSHKeyActions
     @Binding var selectedKeyID: SSHKeyItem.ID?
 
     var body: some View {

@@ -37,6 +37,11 @@ struct AppShellView: View {
                 }
             }
             .toolbar {
+                if model.selectedTab == .keys {
+                    ToolbarItem(placement: .primaryAction) {
+                        SSHKeysView(model: model).keyActionsMenu
+                    }
+                }
                 if model.isReadOnlyModeEnabled {
                     ToolbarItem(placement: .primaryAction) {
                         ReadOnlyModeStatusBadge()
