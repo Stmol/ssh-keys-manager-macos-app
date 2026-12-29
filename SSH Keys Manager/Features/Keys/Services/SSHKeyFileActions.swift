@@ -5,9 +5,8 @@ protocol SSHKeyActionHandling {
     func reveal(_ key: SSHKeyItem)
     func reveal(fileAtPath path: String)
     func openDirectory(atPath path: String)
-    func copyToPasteboard(_ contents: String)
+    func copyToPasteboard(_ contents: String) -> Bool
     func copySensitiveToPasteboard(_ contents: String, clearAfter seconds: TimeInterval)
-    func copyFingerprint(_ key: SSHKeyItem)
 }
 
 final class SSHKeyFileActions: SSHKeyActionHandling {
@@ -44,13 +43,9 @@ final class SSHKeyFileActions: SSHKeyActionHandling {
         workspace.open(URL(fileURLWithPath: resolvedPath, isDirectory: true))
     }
 
-    func copyFingerprint(_ key: SSHKeyItem) {
-        copyToPasteboard(key.fingerprint)
-    }
-
-    func copyToPasteboard(_ contents: String) {
+    func copyToPasteboard(_ contents: String) -> Bool {
         pasteboard.clearContents()
-        pasteboard.setString(contents, forType: .string)
+        return pasteboard.setString(contents, forType: .string)
     }
 
     func copySensitiveToPasteboard(_ contents: String, clearAfter seconds: TimeInterval) {

@@ -3,46 +3,64 @@ import SwiftUI
 struct SSHKeyActionsView: View {
     let key: SSHKeyItem
     let actions: SSHKeyActions
+    @Environment(\.colorScheme) private var colorScheme
+    @ScaledMetric(relativeTo: .body) private var copyLabelWidth: CGFloat = 150
+    @ScaledMetric(relativeTo: .body) private var copyLabelMinHeight: CGFloat = 20
 
     var body: some View {
-        InfoCard(spacing: 6, padding: 16) {
+        InfoCard(spacing: 12, padding: 16) {
             Text("Public Key")
                 .font(.headline)
-            keyField {
-                if let line = key.publicKeyLine {
-                    SSHPublicKeyField(line: line)
-                } else {
-                    Text("Unavailable")
-                        .foregroundStyle(.secondary)
-                }
-            }
-            AppButton("Copy Public Key", systemImage: "doc.on.doc", tone: .primary) {
+            publicKeyField
+            copyButton("Copy Public Key", systemImage: "doc.on.doc") {
                 actions.copyPublicKey(key)
             }
             .disabled(key.publicKeyLine == nil)
             .help(publicKeyHelp)
+            .frame(maxWidth: .infinity, alignment: .trailing)
 
             Divider()
-                .padding(.vertical, 4)
 
-            Text("Private Key")
-                .font(.headline)
-            keyField {
-                if key.privateKeyPath != nil {
-                    // This constant reveals neither the key's contents nor its length.
-                    Text(verbatim: "••••••••••••••••")
-                        .lineLimit(1)
-                        .accessibilityLabel("Hidden")
-                } else {
-                    Text("Unavailable")
-                        .foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Private Key")
+                        .font(.headline)
+                    if key.privateKeyPath == nil {
+                        Text("Unavailable")
+                            .foregroundStyle(.secondary)
+                    }
                 }
+                Spacer()
+                copyButton("Copy Private Key", systemImage: "lock.doc") {
+                    actions.copyPrivateKey(key)
+                }
+                .disabled(key.privateKeyPath == nil)
+                .help(key.privateKeyPath == nil ? "This key has no private key file." : "Copy private key to clipboard")
             }
-            AppButton("Copy Private Key", systemImage: "lock.doc") {
-                actions.copyPrivateKey(key)
+        }
+    }
+
+    private var publicKeyField: some View {
+        let shape = RoundedRectangle(cornerRadius: AppSectionMetrics.boxCornerRadius, style: .continuous)
+        return Group {
+            if let line = key.publicKeyLine {
+                SSHPublicKeyField(line: line)
+            } else {
+                Text("Unavailable")
+                    .foregroundStyle(.secondary)
             }
-            .disabled(key.privateKeyPath == nil)
-            .help(key.privateKeyPath == nil ? "This key has no private key file." : "Copy private key to clipboard")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background {
+            shape.fill(Color(nsColor: .textBackgroundColor))
+            if colorScheme == .dark {
+                shape.fill(Color.primary.opacity(0.12))
+            }
+        }
+        .overlay {
+            shape.strokeBorder(Color(nsColor: .separatorColor))
+                .allowsHitTesting(false)
         }
     }
 
@@ -53,12 +71,14 @@ struct SSHKeyActionsView: View {
         return key.publicKeyLine == nil ? "Invalid public key format." : "Copy public key to clipboard"
     }
 
-    private func keyField(@ViewBuilder content: () -> some View) -> some View {
-        content()
-            .font(.body.monospaced())
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
-            .background(.background, in: .rect(cornerRadius: 6))
+    private func copyButton(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .frame(width: copyLabelWidth)
+                .frame(minHeight: copyLabelMinHeight)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
     }
 }

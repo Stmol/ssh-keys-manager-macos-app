@@ -725,7 +725,7 @@ struct SSHKeyStore: @unchecked Sendable {
             filePath: fileURL.path,
             kind: .privateKey,
             type: privateKey.type,
-            fingerprint: "Unavailable",
+            fingerprint: nil,
             comment: "No public key",
             createdAt: creationDate(for: fileURL),
             isPassphraseProtected: privateKey.isPassphraseProtected,

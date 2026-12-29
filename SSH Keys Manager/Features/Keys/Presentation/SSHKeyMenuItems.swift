@@ -28,6 +28,8 @@ struct SSHKeyMenuItems: View {
             .help(editHelp(key.isPassphraseProtected ? "Change the private key passphrase." : "Add a passphrase to the private key."))
         }
 
+        Divider()
+
         Button("Duplicate…", systemImage: "plus.square.on.square") {
             actions.presentSheet(.duplicate(key))
         }

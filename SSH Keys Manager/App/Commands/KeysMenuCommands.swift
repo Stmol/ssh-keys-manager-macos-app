@@ -42,9 +42,9 @@ struct KeysMenuCommands: Commands {
             .disabled(!model.canCopySelectedPrivateKey)
 
             Button("Copy Fingerprint") {
-                model.copySelectedFingerprint()
+                model.copyDetailValue(model.selectedKey?.fingerprint)
             }
-            .disabled(!model.hasSelectedKey)
+            .disabled(model.selectedKey?.fingerprint == nil)
 
             copyPathButton("Copy Public Key Path", path: model.selectedKey?.publicKeyPath)
             copyPathButton("Copy Private Key Path", path: model.selectedKey?.privateKeyPath)
@@ -117,9 +117,7 @@ struct KeysMenuCommands: Commands {
 
     private func copyPathButton(_ title: LocalizedStringKey, path: String?) -> some View {
         Button(title) {
-            if let path {
-                model.keyActions.copyToPasteboard(path)
-            }
+            model.copyDetailValue(path)
         }
         .disabled(path == nil)
     }

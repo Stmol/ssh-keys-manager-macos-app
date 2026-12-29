@@ -42,6 +42,41 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertNil(inventory.otherKeys.first { $0.name == "notes.txt" })
     }
 
+    @MainActor
+    func testStandaloneKeysOnlyCopyAvailableMetadata() throws {
+        let directory = try makeTemporaryDirectory()
+        try writePrivateKey(to: directory.appendingPathComponent("private_only"))
+        try writePublicKey(to: directory.appendingPathComponent("public_only.pub"))
+        let keys = try SSHKeyStore().loadKeys(from: directory.path).otherKeys
+        let privateKey = try XCTUnwrap(keys.first { $0.kind == .privateKey })
+        let publicKey = try XCTUnwrap(keys.first { $0.kind == .publicKey })
+        XCTAssertEqual(privateKey.passphraseStatus, "no")
+        XCTAssertNil(publicKey.passphraseStatus)
+        XCTAssertNil(privateKey.fingerprint)
+        let fingerprint = try XCTUnwrap(publicKey.fingerprint)
+
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        pasteboard.setString("existing", forType: .string)
+        let model = try makeCopyModel(in: directory, pasteboard: pasteboard)
+        model.otherKeys = keys
+        model.selectedKeyList = .otherKeys
+        model.selectedKeyID = privateKey.id
+        XCTAssertEqual(model.selectedKey, privateKey)
+        model.copyDetailValue(model.selectedKey?.fingerprint)
+        XCTAssertEqual(pasteboard.string(forType: .string), "existing")
+        XCTAssertNil(model.notification)
+
+        SSHKeyActions(model: model).copyValue(publicKey.fingerprint)
+        XCTAssertEqual(pasteboard.string(forType: .string), fingerprint)
+        let notification = try XCTUnwrap(model.notification)
+        XCTAssertEqual(notification.kind, .success)
+        XCTAssertEqual(notification.message, "Copied to clipboard")
+
+        SSHKeyActions(model: model).copyValue(publicKey.fingerprint)
+        XCTAssertNotEqual(try XCTUnwrap(model.notification).id, notification.id)
+    }
+
     func testLoadKeysDoesNotClassifyNonPrivateFileWithMatchingPublicKeyAsPair() throws {
         let directory = try makeTemporaryDirectory()
         let plainURL = directory.appendingPathComponent("not_a_key")
@@ -137,6 +172,7 @@ final class SSHKeyStoreTests: XCTestCase {
         let key = try completePair(named: "encrypted_rsa", in: directory)
 
         XCTAssertTrue(key.isPassphraseProtected)
+        XCTAssertEqual(key.passphraseStatus, "yes")
     }
 
     func testLoadKeysWithAllSubfoldersIncludesNestedKeysAndQualifiesDisplayNames() throws {
@@ -1923,13 +1959,39 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertFalse(SSHConfigHostPropertyDefinition.isIdentityFilePropertyName("CertificateFile"))
     }
 
-    func testCopySupportMatchesExpectedSSHConfigProperties() {
-        XCTAssertTrue(SSHConfigHostPropertyDefinition.supportsCopy("Host"))
-        XCTAssertTrue(SSHConfigHostPropertyDefinition.supportsCopy(" HostName "))
-        XCTAssertTrue(SSHConfigHostPropertyDefinition.supportsCopy("user"))
-        XCTAssertTrue(SSHConfigHostPropertyDefinition.supportsCopy("IdentityFile"))
-        XCTAssertFalse(SSHConfigHostPropertyDefinition.supportsCopy("Port"))
-        XCTAssertFalse(SSHConfigHostPropertyDefinition.supportsCopy("CertificateFile"))
+    @MainActor
+    func testConfigDetailCopiesFullValuesForAnyDirective() throws {
+        let directory = try makeTemporaryDirectory()
+        let certificate = "/Users/Test User/" + String(repeating: "long folder/", count: 16) + "work-cert.pub"
+        let custom = "first  second " + String(repeating: "third ", count: 32) + "last"
+        let expected = ["Port": "2222", "CertificateFile": certificate, "CustomDirective": custom]
+        let config = """
+        Host example
+            Port 2222
+            CertificateFile \(certificate)
+            CustomDirective \(custom)
+        """
+        try config.write(to: directory.appendingPathComponent("config"), atomically: true, encoding: .utf8)
+        let entry = try XCTUnwrap(SSHConfigParser.loadEntries(from: directory.path).first)
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let model = try makeCopyModel(in: directory, pasteboard: pasteboard)
+        let detail = SSHConfigDetailView(
+            entry: entry,
+            emptyState: AppEmptyStateContent(title: "", message: "", systemImage: "doc"),
+            onCopy: model.copyDetailValue
+        )
+
+        for (name, value) in expected {
+            let field = try XCTUnwrap(entry.fields.first { $0.name == name })
+            let previousID = model.notification?.id
+            detail.detailField(for: field).copyValue()
+            XCTAssertEqual(pasteboard.string(forType: .string), value, name)
+            let notification = try XCTUnwrap(model.notification)
+            XCTAssertNotEqual(notification.id, previousID)
+            XCTAssertEqual(notification.kind, .success)
+            XCTAssertEqual(notification.message, "Copied to clipboard")
+        }
     }
 
     func testIdentityFilePickerMenuTitleIncludesPathForDuplicateKeyNames() {
@@ -3339,6 +3401,23 @@ final class SSHKeyStoreTests: XCTestCase {
         blob.append(contentsOf: [0, 0, 0, 32])
         blob.append(contentsOf: 0..<32)
         return blob.base64EncodedString()
+    }
+
+    @MainActor
+    private func makeCopyModel(in directory: URL, pasteboard: NSPasteboard) throws -> AppModel {
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        addTeardownBlock { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
+        let preferences = AppPreferences(userDefaults: defaults)
+        preferences.setSSHDirectoryPath(directory.path)
+        return AppModel(
+            dependencies: AppModelDependencies(
+                keyStorage: RecordingSSHKeyStorage(),
+                configStorage: RecordingSSHConfigStorage(),
+                keyActions: SSHKeyFileActions(pasteboard: pasteboard),
+                preferences: preferences
+            )
+        )
     }
 
     private func makeTemporaryDirectory() throws -> URL {

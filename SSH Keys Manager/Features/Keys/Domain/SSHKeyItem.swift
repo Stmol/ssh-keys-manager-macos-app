@@ -12,7 +12,7 @@ nonisolated struct SSHKeyItem: Identifiable, Hashable, Sendable {
     let filePath: String
     let kind: SSHKeyKind
     let type: String
-    let fingerprint: String
+    let fingerprint: String?
     let comment: String
     let createdAt: Date
     let isPassphraseProtected: Bool
@@ -29,7 +29,7 @@ nonisolated struct SSHKeyItem: Identifiable, Hashable, Sendable {
         filePath: String,
         kind: SSHKeyKind,
         type: String,
-        fingerprint: String,
+        fingerprint: String?,
         comment: String,
         createdAt: Date,
         isPassphraseProtected: Bool,
@@ -48,6 +48,11 @@ nonisolated struct SSHKeyItem: Identifiable, Hashable, Sendable {
         self.createdAt = createdAt
         self.isPassphraseProtected = isPassphraseProtected
         self.relativeDirectory = relativeDirectory
+    }
+
+    var passphraseStatus: String? {
+        guard privateKeyPath != nil else { return nil }
+        return isPassphraseProtected ? "yes" : "no"
     }
 
     /// File name qualified with its subfolder, e.g. `personal/id_ed25519`, so

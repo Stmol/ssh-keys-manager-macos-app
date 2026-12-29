@@ -58,7 +58,7 @@ struct SSHConfigEntryList: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    /// Mirrors the detail view's Edit Entry / Delete Entry actions. Both
+    /// Mirrors the toolbar's Edit Entry / Delete Entry actions. Both
     /// mutate the existing config file and disable in read-only mode.
     @ViewBuilder
     private func contextMenu(for entry: SSHConfigEntry) -> some View {

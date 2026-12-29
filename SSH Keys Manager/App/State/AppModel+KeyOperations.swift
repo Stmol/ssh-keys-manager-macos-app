@@ -81,8 +81,7 @@ extension AppModel {
     func copyPublicKey(for key: SSHKeyItem) async {
         do {
             let contents = try await keyStorage.publicKeyContents(for: key)
-            keyActions.copyToPasteboard(contents)
-            showNotification("Public key was copied to the clipboard", kind: .success)
+            copyToClipboard(contents, successMessage: "Public key was copied to the clipboard")
         } catch {
             showNotification("Couldn’t copy the public key. Refresh Keys and try again.", kind: .danger)
         }
@@ -106,17 +105,17 @@ extension AppModel {
         }
     }
 
-    func copySelectedFingerprint() {
-        guard let selectedKey else {
-            return
-        }
-
-        copyFingerprint(for: selectedKey)
+    func copyDetailValue(_ value: String?) {
+        guard let value, !value.isEmpty else { return }
+        copyToClipboard(value, successMessage: "Copied to clipboard")
     }
 
-    func copyFingerprint(for key: SSHKeyItem) {
-        keyActions.copyFingerprint(key)
-        showNotification("Fingerprint was copied to the clipboard", kind: .success)
+    private func copyToClipboard(_ contents: String, successMessage: String) {
+        if keyActions.copyToPasteboard(contents) {
+            showNotification(successMessage, kind: .success)
+        } else {
+            showNotification("Couldn’t copy to the clipboard.", kind: .danger)
+        }
     }
 
     func deleteSelectedKey() async throws {
