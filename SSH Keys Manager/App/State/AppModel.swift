@@ -162,7 +162,7 @@ final class AppModel {
         dependencies: AppModelDependencies? = nil
     ) {
         let resolvedKeyStore = keyStore ?? SSHKeyStore(
-            sshKeygenURL: URL(fileURLWithPath: AppPreferences().sshKeygenPath)
+            sshKeygenURL: URL(filePath: AppPreferences().sshKeygenPath)
         )
         let resolvedDependencies = dependencies ?? .live(keyStore: resolvedKeyStore)
 

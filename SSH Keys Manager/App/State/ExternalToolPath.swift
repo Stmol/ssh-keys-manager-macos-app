@@ -5,7 +5,7 @@ enum ExternalToolPath {
         let trimmedPath = path.trimmingCharacters(in: .whitespacesAndNewlines)
         let inputPath = trimmedPath.isEmpty ? defaultPath : trimmedPath
         let expandedPath = (inputPath as NSString).expandingTildeInPath
-        return URL(fileURLWithPath: expandedPath, isDirectory: false)
+        return URL(filePath: expandedPath, directoryHint: .notDirectory)
             .standardizedFileURL
             .path
     }

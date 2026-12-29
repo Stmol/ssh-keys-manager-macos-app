@@ -1,20 +1,17 @@
-import SwiftUI
+import Foundation
 
 enum SSHConfigIdentityFileMenuPresentation {
-    static func menuTitle(
-        for option: SSHConfigIdentityFileOption,
-        allOptions: [SSHConfigIdentityFileOption]
-    ) -> String {
-        let duplicateNames = Set(
-            Dictionary(grouping: allOptions, by: { SSHConfigHostPropertyDefinition.normalizedPropertyName($0.keyName) })
-                .filter { $0.value.count > 1 }
-                .map(\.key)
-        )
-
-        if duplicateNames.contains(SSHConfigHostPropertyDefinition.normalizedPropertyName(option.keyName)) {
-            return "\(option.keyName) • \(option.value)"
+    static func items(for options: [SSHConfigIdentityFileOption]) -> [AppFormMenuItem<SSHConfigIdentityFileOption>] {
+        let names = options.map { SSHConfigHostPropertyDefinition.normalizedPropertyName($0.keyName) }
+        var counts: [String: Int] = [:]
+        for name in names {
+            counts[name, default: 0] += 1
         }
 
-        return option.keyName
+        return zip(options, names).map { option, name in
+            let duplicate = counts[name, default: 0] > 1
+            let title = duplicate ? "\(option.keyName) • \(option.value)" : option.keyName
+            return AppFormMenuItem(title: title, value: option)
+        }
     }
 }

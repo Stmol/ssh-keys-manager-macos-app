@@ -15,6 +15,192 @@ final class SSHKeyStoreTests: XCTestCase {
         try super.tearDownWithError()
     }
 
+    @MainActor
+    func testReadOnlyCreateConfigPreservesDanglingSymlink() async throws {
+        let directory = try makeTemporaryDirectory()
+        let config = directory.appending(path: "config")
+        try fileManager.createSymbolicLink(atPath: config.path, withDestinationPath: "offline-config")
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = AppPreferences(userDefaults: defaults)
+        preferences.setSSHDirectoryPath(directory.path)
+        preferences.setReadOnlyModeEnabled(true)
+        let model = AppModel(dependencies: AppModelDependencies(
+            keyStorage: RecordingSSHKeyStorage(),
+            configStorage: SSHConfigStorage(),
+            keyActions: SSHKeyFileActions(),
+            preferences: preferences
+        ))
+
+        await model.createEmptyConfigFile()
+
+        XCTAssertNotNil(model.configErrorMessage)
+        XCTAssertEqual(try fileManager.destinationOfSymbolicLink(atPath: config.path), "offline-config")
+        XCTAssertFalse(fileManager.fileExists(atPath: directory.appending(path: "offline-config").path))
+    }
+
+    @MainActor
+    func testAddThroughConfigSymlinkPreservesTargetContentsAndBacksUpOriginalFile() async throws {
+        let directory = try makeTemporaryDirectory()
+        let config = directory.appending(path: "config")
+        let target = directory.appending(path: "managed-config")
+        let backup = configBackupURL(for: config, index: 1)
+        let original = "Host old\n    User deploy\n"
+        try Data(original.utf8).write(to: target)
+        try fileManager.createSymbolicLink(atPath: config.path, withDestinationPath: target.lastPathComponent)
+
+        try await SSHConfigStorage().apply(
+            .add(.init(host: "new", properties: [])),
+            inDirectory: directory.path, propertyIndentation: .default, backupLimit: 1
+        )
+
+        XCTAssertEqual(try fileManager.destinationOfSymbolicLink(atPath: config.path), target.lastPathComponent)
+        XCTAssertEqual(try String(contentsOf: backup, encoding: .utf8), original)
+        XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), original + "\nHost new\n")
+        let entries = try SSHConfigParser.loadEntries(from: directory.path)
+        XCTAssertEqual(entries.map(\.host), ["old", "new"])
+        try SSHConfigWriter.deleteHost(try XCTUnwrap(entries.last), in: config)
+        XCTAssertEqual(try fileManager.destinationOfSymbolicLink(atPath: config.path), target.lastPathComponent)
+        XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), original)
+    }
+
+    func testRetargetedSymlinkRejectsStaleHostEvenForIdenticalContents() throws {
+        let directory = try makeTemporaryDirectory()
+        let config = directory.appending(path: "config")
+        let original = Data("Host old\n".utf8)
+        for name in ["first", "second"] {
+            try original.write(to: directory.appending(path: name))
+        }
+        try fileManager.createSymbolicLink(atPath: config.path, withDestinationPath: "first")
+        let entry = try XCTUnwrap(SSHConfigParser.loadEntries(from: directory.path).first)
+        try fileManager.removeItem(at: config)
+        try fileManager.createSymbolicLink(atPath: config.path, withDestinationPath: "second")
+
+        XCTAssertThrowsError(try SSHConfigWriter.deleteHost(entry, in: config)) { error in
+            XCTAssertEqual(error as? SSHConfigWriterError, .hostBlockNotFound)
+        }
+        XCTAssertEqual(try Data(contentsOf: config), original)
+    }
+
+    func testCreatingOrAppendingConfigNeverDiscardsUnreadableContents() throws {
+        let directory = try makeTemporaryDirectory()
+        let config = directory.appending(path: "config")
+        let invalidUTF8 = Data([0xff, 0x80])
+        try invalidUTF8.write(to: config)
+
+        try SSHConfigWriter.createEmptyConfig(inDirectory: directory.path)
+        XCTAssertThrowsError(try SSHConfigWriter.appendHost(.init(host: "work", properties: []), to: config))
+        XCTAssertEqual(try Data(contentsOf: config), invalidUTF8)
+    }
+
+    func testDeletePreflightsBothKeyPathsBeforeRemovingEither() throws {
+        let directory = try makeTemporaryDirectory()
+        let secret = directory.appending(path: "deploy")
+        let publicKey = directory.appending(path: "deploy.pub")
+        try writePrivateKey(to: secret)
+        try writePublicKey(to: publicKey)
+        let key = try completePair(named: "deploy", in: directory)
+        let original = try Data(contentsOf: secret)
+        try fileManager.removeItem(at: publicKey)
+        try fileManager.createDirectory(at: publicKey, withIntermediateDirectories: false)
+        let marker = publicKey.appending(path: "keep")
+        try Data().write(to: marker)
+
+        XCTAssertThrowsError(try SSHKeyStore().delete(key))
+        XCTAssertEqual(try Data(contentsOf: secret), original)
+        XCTAssertTrue(fileManager.fileExists(atPath: marker.path))
+    }
+
+    func testBackupRotationRejectsDirectoryBeforeRemovingOlderBackups() throws {
+        let directory = try makeTemporaryDirectory()
+        let config = directory.appending(path: "config")
+        let newest = configBackupURL(for: config, index: 1)
+        let oldest = configBackupURL(for: config, index: 3)
+        try Data("Host work\n".utf8).write(to: config)
+        try Data("original".utf8).write(to: oldest)
+        try fileManager.createDirectory(at: newest, withIntermediateDirectories: false)
+        let marker = newest.appending(path: "keep")
+        try Data().write(to: marker)
+
+        XCTAssertThrowsError(try SSHConfigWriter.createBackupIfNeeded(for: config, limit: 2))
+        XCTAssertEqual(try String(contentsOf: oldest, encoding: .utf8), "original")
+        XCTAssertTrue(fileManager.fileExists(atPath: marker.path))
+    }
+
+    func testBackupRotationRejectsDanglingLinkAndPrivateKeyBeforeDiscardingHistory() throws {
+        let directory = try makeTemporaryDirectory()
+        let config = directory.appending(path: "config")
+        let first = configBackupURL(for: config, index: 1)
+        let oldest = configBackupURL(for: config, index: 2)
+        try Data("Host work\n".utf8).write(to: config)
+        let history = Data("Host old\n".utf8)
+        try history.write(to: oldest)
+        try fileManager.createSymbolicLink(atPath: first.path, withDestinationPath: "offline")
+        XCTAssertThrowsError(try SSHConfigWriter.createBackupIfNeeded(for: config, limit: 2))
+        XCTAssertEqual(try fileManager.destinationOfSymbolicLink(atPath: first.path), "offline")
+        XCTAssertEqual(try Data(contentsOf: oldest), history)
+
+        try fileManager.removeItem(at: first)
+        try writePrivateKey(to: first)
+        let key = try Data(contentsOf: first)
+        XCTAssertThrowsError(try SSHConfigWriter.createBackupIfNeeded(for: config, limit: 1))
+        XCTAssertEqual(try Data(contentsOf: first), key)
+        XCTAssertEqual(try Data(contentsOf: oldest), history)
+    }
+
+    @MainActor
+    func testConfigNamesAreReservedForRenameDuplicateAndGeneration() async throws {
+        let directory = try makeTemporaryDirectory()
+        try writeCompletePair(named: "work", in: directory)
+        let key = try completePair(named: "work", in: directory)
+        let store = SSHKeyStore()
+        let original = try Data(contentsOf: directory.appending(path: "work"))
+        for name in ["config", "config.backup.1", "CONFIG.BACKUP.5"] {
+            XCTAssertFalse(key.canUseReplacementName(name))
+            XCTAssertThrowsError(try store.rename(key, to: name))
+            XCTAssertThrowsError(try store.duplicate(key, to: name))
+            let request = SSHKeyGenerationRequest(fileName: name, keyType: .ed25519, comment: "", passphrase: nil)
+            do {
+                _ = try await store.generateKey(request, in: directory.path)
+                XCTFail("Accepted reserved name \(name)")
+            } catch SSHKeyStoreError.invalidKeyName {}
+            XCTAssertFalse(fileManager.fileExists(atPath: directory.appending(path: name).path))
+        }
+        XCTAssertEqual(try Data(contentsOf: directory.appending(path: "work")), original)
+        XCTAssertTrue(key.canUseReplacementName("config-work"))
+    }
+
+    func testDocumentRejectsExternalReplacementAtSamePathBeforeBackup() throws {
+        let directory = try makeTemporaryDirectory()
+        let config = directory.appending(path: "config")
+        try Data("Host work\n".utf8).write(to: config)
+        var document = try SSHConfigDocument.load(from: config)
+        try document.applyHostMutation(.add(.init(host: "added", properties: [])), propertyIndentation: .default)
+        let external = Data("Host team\n".utf8)
+        try external.write(to: config, options: .atomic)
+        XCTAssertThrowsError(try document.write(propertyIndentation: .default, backupLimit: 1)) {
+            XCTAssertEqual($0 as? SSHConfigWriterError, .hostBlockNotFound)
+        }
+        XCTAssertEqual(try Data(contentsOf: config), external)
+        XCTAssertFalse(fileManager.fileExists(atPath: configBackupURL(for: config, index: 1).path))
+    }
+
+    func testUnrelatedRenameDoesNotReformatLinkedConfigOrRotateBackups() async throws {
+        let directory = try makeTemporaryDirectory()
+        let config = directory.appending(path: "config")
+        let target = directory.appending(path: "managed")
+        let original = Data("Host work\n  IdentityFile /unrelated\n".utf8)
+        try original.write(to: target)
+        try fileManager.createSymbolicLink(atPath: config.path, withDestinationPath: target.lastPathComponent)
+        try await SSHConfigStorage().renameIdentityFileReferences(
+            ["/old": "/new"], inDirectory: directory.path, propertyIndentation: .fourSpaces, backupLimit: 1
+        )
+        XCTAssertEqual(try Data(contentsOf: target), original)
+        XCTAssertEqual(try fileManager.destinationOfSymbolicLink(atPath: config.path), "managed")
+        XCTAssertFalse(fileManager.fileExists(atPath: configBackupURL(for: config, index: 1).path))
+    }
+
     func testLoadKeysClassifiesCompletePairsStandaloneKeysAndIgnoresInvalidFiles() throws {
         let directory = try makeTemporaryDirectory()
         let pairedPrivateURL = directory.appendingPathComponent("id_ed25519")
@@ -1776,6 +1962,7 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertTrue(fileManager.fileExists(atPath: renamedPublicURL.path))
     }
 
+    @MainActor
     func testGenerateKeyCreatesED25519PairWithComment() async throws {
         let directory = try makeTemporaryDirectory()
         let request = SSHKeyGenerationRequest(
@@ -1824,10 +2011,12 @@ final class SSHKeyStoreTests: XCTestCase {
         let arguments = try String(contentsOf: argumentsURL, encoding: .utf8)
             .split(whereSeparator: \.isNewline)
             .map(String.init)
-        XCTAssertEqual(
-            arguments,
-            ["-q", "-t", "ed25519", "-f", privateURL.path, "-C", "secure comment"]
-        )
+        let stagedPath = try XCTUnwrap(arguments.dropFirst(4).first)
+        XCTAssertEqual(arguments, ["-q", "-t", "ed25519", "-f", stagedPath, "-C", "secure comment"])
+        XCTAssertNotEqual(stagedPath, privateURL.path)
+        let staging = URL(filePath: stagedPath).deletingLastPathComponent()
+        XCTAssertEqual(staging.deletingLastPathComponent().path, directory.path)
+        XCTAssertFalse(fileManager.fileExists(atPath: staging.path))
 
         let inputLines = try String(contentsOf: inputURL, encoding: .utf8)
             .split(whereSeparator: \.isNewline)
@@ -1848,7 +2037,7 @@ final class SSHKeyStoreTests: XCTestCase {
         )
 
         do {
-            try await SSHKeyStore().generateKey(request, in: directory.path)
+            _ = try await SSHKeyStore().generateKey(request, in: directory.path)
             XCTFail("Expected an error, but none was thrown")
         } catch {
             guard case SSHKeyStoreError.keyNameAlreadyExists("id_ed25519") = error else {
@@ -1874,7 +2063,7 @@ final class SSHKeyStoreTests: XCTestCase {
         )
 
         do {
-            try await SSHKeyStore().generateKey(request, in: directory.path)
+            _ = try await SSHKeyStore().generateKey(request, in: directory.path)
             XCTFail("Expected an error, but none was thrown")
         } catch {
             guard case SSHKeyStoreError.invalidKeyName = error else {
@@ -1895,7 +2084,7 @@ final class SSHKeyStoreTests: XCTestCase {
         )
 
         do {
-            try await SSHKeyStore(sshKeygenURL: failingSSHKeygenURL).generateKey(request, in: directory.path)
+            _ = try await SSHKeyStore(sshKeygenURL: failingSSHKeygenURL).generateKey(request, in: directory.path)
             XCTFail("Expected an error, but none was thrown")
         } catch {
             guard case SSHKeyStoreError.keyGenerationFailed(let message) = error else {
@@ -1910,6 +2099,42 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertFalse(fileManager.fileExists(atPath: directory.appendingPathComponent("partial_key.pub").path))
     }
 
+    @MainActor
+    func testReadOnlyGenerationFailurePreservesFileCreatedDuringKeygen() async throws {
+        let directory = try makeTemporaryDirectory()
+        let tool = try writeFailingSSHKeygenScript(in: directory, createConcurrentFile: true)
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = AppPreferences(userDefaults: defaults)
+        preferences.setSSHDirectoryPath(directory.path)
+        preferences.setReadOnlyModeEnabled(true)
+        let model = AppModel(dependencies: .live(keyStore: SSHKeyStore(sshKeygenURL: tool), preferences: preferences))
+        do {
+            try await model.generateKey(.init(fileName: "concurrent", keyType: .ed25519, comment: "", passphrase: nil))
+            XCTFail("Expected generation failure")
+        } catch SSHKeyStoreError.keyGenerationFailed {}
+        XCTAssertEqual(try String(contentsOf: directory.appending(path: "concurrent"), encoding: .utf8), "independent")
+        XCTAssertFalse(try fileManager.contentsOfDirectory(atPath: directory.path).contains { $0.hasPrefix(".keygen-") })
+    }
+
+    func testGenerationDoesNotReplaceDanglingDestinationsOrLeaveHalfAPair() async throws {
+        for name in ["deploy", "deploy.pub"] {
+            let directory = try makeTemporaryDirectory()
+            let link = directory.appending(path: name)
+            try fileManager.createSymbolicLink(atPath: link.path, withDestinationPath: "offline")
+            let request = SSHKeyGenerationRequest(fileName: "deploy", keyType: .ed25519, comment: "", passphrase: nil)
+            do {
+                _ = try await SSHKeyStore().generateKey(request, in: directory.path)
+                XCTFail("Expected a collision")
+            } catch SSHKeyStoreError.keyNameAlreadyExists(let target) {
+                XCTAssertEqual(target, name)
+            }
+            XCTAssertEqual(try fileManager.destinationOfSymbolicLink(atPath: link.path), "offline")
+            XCTAssertEqual(try fileManager.contentsOfDirectory(atPath: directory.path), [name])
+        }
+    }
+
     func testGenerateKeyFailsClearlyWhenSSHKeygenIsMissing() async throws {
         let directory = try makeTemporaryDirectory()
         let missingSSHKeygenURL = directory.appendingPathComponent("missing-ssh-keygen")
@@ -1921,7 +2146,7 @@ final class SSHKeyStoreTests: XCTestCase {
         )
 
         do {
-            try await SSHKeyStore(sshKeygenURL: missingSSHKeygenURL).generateKey(request, in: directory.path)
+            _ = try await SSHKeyStore(sshKeygenURL: missingSSHKeygenURL).generateKey(request, in: directory.path)
             XCTFail("Expected an error, but none was thrown")
         } catch {
             guard case SSHKeyStoreError.sshKeygenUnavailable(.missing(let path)) = error else {
@@ -1948,7 +2173,7 @@ final class SSHKeyStoreTests: XCTestCase {
         )
 
         do {
-            try await SSHKeyStore(sshKeygenURL: nonExecutableSSHKeygenURL).generateKey(request, in: directory.path)
+            _ = try await SSHKeyStore(sshKeygenURL: nonExecutableSSHKeygenURL).generateKey(request, in: directory.path)
             XCTFail("Expected an error, but none was thrown")
         } catch {
             guard case SSHKeyStoreError.sshKeygenUnavailable(.notExecutable(let path)) = error else {
@@ -2044,6 +2269,46 @@ final class SSHKeyStoreTests: XCTestCase {
             XCTAssertEqual(model.selectedConfigEntry?.host, "other")
             XCTAssertNil(model.notification)
             XCTAssertNil(model.configErrorMessage)
+        }
+    }
+
+    @MainActor
+    func testCommittedAddAndUpdateDoNotInviteRetryAfterReloadFailure() async throws {
+        let directory = try makeTemporaryDirectory()
+        let config = directory.appending(path: "config")
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = AppPreferences(userDefaults: defaults)
+        preferences.setSSHDirectoryPath(directory.path)
+        for adding in [true, false] {
+            try Data("Host original\n".utf8).write(to: config)
+            let entry = try XCTUnwrap(SSHConfigParser.loadEntries(from: directory.path).first)
+            let model = AppModel(configEntries: [entry], dependencies: AppModelDependencies(
+                keyStorage: RecordingSSHKeyStorage(),
+                configStorage: FakeSSHConfigStorage(loadEntriesResult: nil, saveDirectory: directory),
+                keyActions: SSHKeyFileActions(),
+                preferences: preferences
+            ))
+            model.loadedConfigDirectoryPath = model.sshDirectoryPath
+            model.configHostStatuses[entry.id] = .reachable
+
+            let request = SSHConfigHostSaveRequest(host: "work", properties: [])
+            if adding {
+                try await model.addConfigHost(request)
+            } else {
+                try await model.updateConfigHost(entry, with: request)
+            }
+
+            let hosts = try SSHConfigParser.loadEntries(from: directory.path).map(\.host)
+            XCTAssertEqual(hosts, adding ? ["original", "work"] : ["work"])
+            XCTAssertTrue(model.configEntries.isEmpty)
+            XCTAssertTrue(model.originalConfigEntries.isEmpty)
+            XCTAssertTrue(model.configHostStatuses.isEmpty)
+            XCTAssertNil(model.selectedConfigEntryID)
+            XCTAssertNil(model.loadedConfigDirectoryPath)
+            XCTAssertEqual(model.notification?.kind, .warning)
+            XCTAssertTrue(model.configErrorMessage?.contains("Refresh Config") == true)
         }
     }
 
@@ -2186,6 +2451,27 @@ final class SSHKeyStoreTests: XCTestCase {
         )
     }
 
+    func testIdentityFileMenuAndRenameAgreeWhenHomeIsASymlink() throws {
+        let directory = try makeTemporaryDirectory()
+        let home = directory.appending(path: "home")
+        let alias = directory.appending(path: "alias")
+        try fileManager.createDirectory(at: home, withIntermediateDirectories: false)
+        try fileManager.createSymbolicLink(at: alias, withDestinationURL: home)
+        let config = directory.appending(path: "config")
+        try Data("Host dev\n    IdentityFile ~/old\n".utf8).write(to: config)
+        let old = home.appending(path: "old").path
+        let new = home.appending(path: "new").path
+        let options = SSHConfigIdentityFileCatalog.options(
+            keys: [makeKeyItem(name: "new", privateKeyPath: new)], otherKeys: [], homeDirectoryPath: alias.path
+        )
+        XCTAssertEqual(options.map(\.value), ["~/new"])
+
+        var document = try SSHConfigDocument.load(from: config)
+        XCTAssertTrue(document.renameIdentityFileReferences([old: new], homeDirectoryPath: alias.path))
+        try document.write(propertyIndentation: .default, backupLimit: 0)
+        XCTAssertEqual(try String(contentsOf: config, encoding: .utf8), "Host dev\n    IdentityFile ~/new\n")
+    }
+
     func testIdentityFilePickerSupportMatchesOnlyIdentityFileProperties() {
         XCTAssertTrue(SSHConfigHostPropertyDefinition.isIdentityFilePropertyName("IdentityFile"))
         XCTAssertTrue(SSHConfigHostPropertyDefinition.isIdentityFilePropertyName(" identityfile "))
@@ -2227,26 +2513,19 @@ final class SSHKeyStoreTests: XCTestCase {
         }
     }
 
-    func testIdentityFilePickerMenuTitleIncludesPathForDuplicateKeyNames() {
-        let duplicateOptions = [
+    @MainActor
+    func testIdentityFilePickerPreservesOrderAndDisambiguatesNormalizedNames() {
+        let options = [
             SSHConfigIdentityFileOption(keyName: "id_prod", value: "~/.ssh/id_prod"),
-            SSHConfigIdentityFileOption(keyName: "id_prod", value: "/opt/keys/id_prod")
+            SSHConfigIdentityFileOption(keyName: "id_unique", value: "~/.ssh/id_unique"),
+            SSHConfigIdentityFileOption(keyName: "ID_PROD", value: "/opt/keys/ID_PROD")
         ]
-
-        XCTAssertEqual(
-            SSHConfigIdentityFileMenuPresentation.menuTitle(
-                for: duplicateOptions[0],
-                allOptions: duplicateOptions
-            ),
-            "id_prod • ~/.ssh/id_prod"
-        )
-        XCTAssertEqual(
-            SSHConfigIdentityFileMenuPresentation.menuTitle(
-                for: SSHConfigIdentityFileOption(keyName: "id_unique", value: "~/.ssh/id_unique"),
-                allOptions: duplicateOptions + [SSHConfigIdentityFileOption(keyName: "id_unique", value: "~/.ssh/id_unique")]
-            ),
-            "id_unique"
-        )
+        let items = SSHConfigIdentityFileMenuPresentation.items(for: options)
+        XCTAssertEqual(items.map(\.value), options)
+        XCTAssertEqual(items.map(\.title), [
+            "id_prod • ~/.ssh/id_prod", "id_unique", "ID_PROD • /opt/keys/ID_PROD"
+        ])
+        XCTAssertTrue(SSHConfigIdentityFileMenuPresentation.items(for: []).isEmpty)
     }
 
     @MainActor
@@ -2297,6 +2576,8 @@ final class SSHKeyStoreTests: XCTestCase {
         try """
         Host production
             IdentityFile \(privateURL.path)
+        Host staging
+            User deploy
         """.write(to: configURL, atomically: true, encoding: .utf8)
 
         let suiteName = "SSHKeyStoreTests-\(UUID().uuidString)"
@@ -2312,6 +2593,7 @@ final class SSHKeyStoreTests: XCTestCase {
             dependencies: AppModelDependencies(
                 keyStorage: SSHKeyStorage(keyStore: SSHKeyStore()),
                 configStorage: SSHConfigStorage(),
+                hostReachabilityChecker: RecordingSSHHostReachabilityChecker(),
                 keyActions: SSHKeyFileActions(),
                 preferences: preferences,
                 workspaceValidator: SSHWorkspaceValidator(fileManager: fileManager)
@@ -2320,6 +2602,10 @@ final class SSHKeyStoreTests: XCTestCase {
 
         await model.loadKeysIfNeeded()
         model.selectedKeyID = privateURL.path
+        await model.loadConfigIfNeeded()
+        let staging = try XCTUnwrap(model.configEntries.first { $0.host == "staging" })
+        model.selectedConfigEntryID = staging.id
+        model.configHostStatuses[staging.id] = .reachable
 
         try await model.renameSelectedKey(to: "prod_ed25519")
 
@@ -2327,6 +2613,51 @@ final class SSHKeyStoreTests: XCTestCase {
         let config = try String(contentsOf: configURL, encoding: .utf8)
         XCTAssertTrue(config.contains("IdentityFile \(renamedPrivateURL.path)"))
         XCTAssertFalse(config.contains("IdentityFile \(privateURL.path)\n"))
+        let production = try XCTUnwrap(model.configEntries.first { $0.host == "production" })
+        XCTAssertEqual(production.editableProperties.first?.value, renamedPrivateURL.path)
+        let current = try XCTUnwrap(model.selectedConfigEntry)
+        XCTAssertEqual(current.id, staging.id)
+        XCTAssertTrue(model.configHostStatuses.isEmpty)
+        XCTAssertNotEqual(current.documentFingerprint, staging.documentFingerprint)
+        try await model.updateConfigHost(current, with: .init(
+            host: current.host, properties: [.init(name: "User", value: "ops")]
+        ))
+        XCTAssertEqual(model.selectedConfigEntry?.user, "ops")
+    }
+
+    @MainActor
+    func testRenameRefreshesOnlyLoadedConfigAndKeepsCommittedRenameWhenReloadFails() async throws {
+        let directory = try makeTemporaryDirectory()
+        try writeCompletePair(named: "first", in: directory)
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = AppPreferences(userDefaults: defaults)
+        preferences.setSSHDirectoryPath(directory.path)
+        let model = AppModel(dependencies: AppModelDependencies(
+            keyStorage: SSHKeyStorage(keyStore: SSHKeyStore()),
+            configStorage: FakeSSHConfigStorage(loadEntriesResult: nil),
+            keyActions: SSHKeyFileActions(),
+            preferences: preferences
+        ))
+        await model.loadKeysIfNeeded()
+        try await model.renameSelectedKey(to: "second")
+        XCTAssertEqual(model.selectedKey?.name, "second")
+        XCTAssertNil(model.configErrorMessage)
+
+        let host = makeConfigEntry(host: "work", lineNumber: 1, fingerprint: "work")
+        model.loadedConfigDirectoryPath = model.sshDirectoryPath
+        model.configEntries = [host]
+        model.originalConfigEntries = [host]
+        model.selectedConfigEntryID = host.id
+        try await model.renameSelectedKey(to: "third")
+        XCTAssertEqual(model.selectedKey?.name, "third")
+        XCTAssertTrue(model.configEntries.isEmpty)
+        XCTAssertTrue(model.originalConfigEntries.isEmpty)
+        XCTAssertNil(model.selectedConfigEntryID)
+        XCTAssertNil(model.loadedConfigDirectoryPath)
+        XCTAssertTrue(model.configErrorMessage?.contains("Refresh Config") == true)
+        XCTAssertEqual(model.notification?.kind, .warning)
     }
 
     @MainActor
@@ -2785,6 +3116,9 @@ final class SSHKeyStoreTests: XCTestCase {
         let directory = try makeTemporaryDirectory()
         let privateURL = directory.appendingPathComponent("id_ed25519")
         let publicURL = directory.appendingPathComponent("id_ed25519.pub")
+        let configURL = directory.appendingPathComponent("config")
+        let originalConfig = "Host work\n    IdentityFile \(privateURL.path)\n"
+        try originalConfig.write(to: configURL, atomically: true, encoding: .utf8)
         try writePrivateKey(to: privateURL)
         try writePublicKey(to: publicURL, comment: "original")
         let key = try completePair(named: "id_ed25519", in: directory)
@@ -2809,6 +3143,8 @@ final class SSHKeyStoreTests: XCTestCase {
             )
         )
         model.selectedKeyID = key.id
+        try await model.reloadConfigEntries(from: model.sshDirectoryPath)
+        let originalEntries = model.configEntries
 
         do {
             try await model.deleteSelectedKey()
@@ -2829,6 +3165,8 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertFalse(fileManager.fileExists(atPath: directory.appendingPathComponent("renamed_ed25519.pub").path))
         XCTAssertEqual(try String(contentsOf: privateURL, encoding: .utf8), initialPrivateContents)
         XCTAssertEqual(try String(contentsOf: publicURL, encoding: .utf8), initialPublicContents)
+        XCTAssertEqual(try String(contentsOf: configURL, encoding: .utf8), originalConfig)
+        XCTAssertEqual(model.configEntries, originalEntries)
     }
 
     @MainActor
@@ -3472,7 +3810,7 @@ final class SSHKeyStoreTests: XCTestCase {
         """.write(to: configURL, atomically: true, encoding: .utf8)
 
         var document = try SSHConfigDocument.load(fromDirectory: directory.path)
-        try document.renameIdentityFileReferences([originalPath: renamedPath])
+        XCTAssertTrue(document.renameIdentityFileReferences([originalPath: renamedPath]))
         try document.write(propertyIndentation: .default, backupLimit: 0)
 
         let updatedContents = try String(contentsOf: configURL, encoding: .utf8)
@@ -3835,7 +4173,7 @@ final class SSHKeyStoreTests: XCTestCase {
         return scriptURL
     }
 
-    private func writeFailingSSHKeygenScript(in directory: URL) throws -> URL {
+    private func writeFailingSSHKeygenScript(in directory: URL, createConcurrentFile: Bool = false) throws -> URL {
         let scriptURL = directory.appendingPathComponent("failing-ssh-keygen")
         try """
         #!/bin/sh
@@ -3866,6 +4204,9 @@ final class SSHKeyStoreTests: XCTestCase {
             fi
             shift
         done
+        if [ "\(createConcurrentFile)" = "true" ]; then
+            printf 'independent' > '\(directory.path)/concurrent'
+        fi
         echo "simulated failure" >&2
         exit 1
         """.write(to: scriptURL, atomically: true, encoding: .utf8)
@@ -4106,9 +4447,11 @@ private enum TestError: Error, Equatable {
 private actor FakeSSHConfigStorage: SSHConfigStorageManaging {
     private let loadEntriesResult: [SSHConfigEntry]?
     private(set) var deletedHosts: [String] = []
+    private let saveDirectory: URL?
 
-    init(loadEntriesResult: [SSHConfigEntry]?) {
+    init(loadEntriesResult: [SSHConfigEntry]?, saveDirectory: URL? = nil) {
         self.loadEntriesResult = loadEntriesResult
+        self.saveDirectory = saveDirectory
     }
 
     func loadEntries(from directoryPath: String) async throws -> [SSHConfigEntry] {
@@ -4127,7 +4470,13 @@ private actor FakeSSHConfigStorage: SSHConfigStorageManaging {
             let deletedHost = await MainActor.run { entry.host }
             deletedHosts.append(deletedHost)
         case .add, .update:
-            XCTFail("Unexpected config mutation: \(mutation)")
+            guard let saveDirectory, SSHWorkspacePath.normalizeDirectoryPath(saveDirectory.path) == directoryPath else {
+                XCTFail("Unexpected config mutation: \(mutation)")
+                return
+            }
+            try await SSHConfigStorage().apply(
+                mutation, inDirectory: directoryPath, propertyIndentation: propertyIndentation, backupLimit: backupLimit
+            )
         }
     }
 
@@ -4332,7 +4681,7 @@ private actor RecordingSSHConfigStorage: SSHConfigStorageManaging {
     }
 }
 
-private final class RecordingSSHHostReachabilityChecker: @unchecked Sendable, SSHHostReachabilityChecking {
+private nonisolated final class RecordingSSHHostReachabilityChecker: @unchecked Sendable, SSHHostReachabilityChecking {
     private let resultsByHost: [String: SSHHostReachabilityCheckResult]
     private let delaysByHost: [String: UInt64]
     private let lock = NSLock()

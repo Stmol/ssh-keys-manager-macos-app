@@ -55,7 +55,7 @@ struct AppModelDependencies {
         let preferences = AppPreferences()
         return live(
             keyStore: SSHKeyStore(
-                sshKeygenURL: URL(fileURLWithPath: preferences.sshKeygenPath)
+                sshKeygenURL: URL(filePath: preferences.sshKeygenPath)
             ),
             preferences: preferences
         )

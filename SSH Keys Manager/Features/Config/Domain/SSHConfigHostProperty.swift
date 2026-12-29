@@ -15,6 +15,7 @@ enum SSHConfigIdentityFileCatalog {
         otherKeys: [SSHKeyItem],
         homeDirectoryPath: String
     ) -> [SSHConfigIdentityFileOption] {
+        let homePaths = SSHWorkspacePath.homePaths(for: homeDirectoryPath)
         let sortedOptions = (keys + otherKeys)
             .compactMap { key -> SSHConfigIdentityFileOption? in
                 guard let privateKeyPath = key.privateKeyPath else {
@@ -23,7 +24,7 @@ enum SSHConfigIdentityFileCatalog {
 
                 return SSHConfigIdentityFileOption(
                     keyName: key.name,
-                    value: sshFriendlyPath(privateKeyPath, homeDirectoryPath: homeDirectoryPath)
+                    value: SSHWorkspacePath.abbreviate(privateKeyPath, homePaths: homePaths)
                 )
             }
             .sorted { lhs, rhs in
@@ -44,23 +45,6 @@ enum SSHConfigIdentityFileCatalog {
         return sortedOptions.filter { option in
             seenPaths.insert(option.value).inserted
         }
-    }
-
-    private static func sshFriendlyPath(_ path: String, homeDirectoryPath: String) -> String {
-        guard !homeDirectoryPath.isEmpty else {
-            return path
-        }
-
-        if path == homeDirectoryPath {
-            return "~"
-        }
-
-        let homePrefix = "\(homeDirectoryPath)/"
-        guard path.hasPrefix(homePrefix) else {
-            return path
-        }
-
-        return "~\(path.dropFirst(homeDirectoryPath.count))"
     }
 }
 

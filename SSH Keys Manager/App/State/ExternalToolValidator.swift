@@ -45,7 +45,7 @@ struct ExternalToolValidator: Sendable {
     }
 
     nonisolated private func probeSSHKeygenBinary(at path: String) async -> Bool {
-        let executableURL = URL(fileURLWithPath: path)
+        let executableURL = URL(filePath: path)
 
         do {
             let helpResult = try await ProcessRunner.run(

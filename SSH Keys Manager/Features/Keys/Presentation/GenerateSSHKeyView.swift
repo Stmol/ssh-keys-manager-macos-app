@@ -81,7 +81,9 @@ struct GenerateSSHKeyView: View {
                         }
                     }
 
-                    if let suggestedFileName, !submitController.isPerforming {
+                    if SSHKeyItem.isReservedFileName(trimmedFileName) {
+                        FormErrorText(message: SSHKeyItem.reservedNameMessage)
+                    } else if let suggestedFileName, !submitController.isPerforming {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundStyle(.orange)
@@ -92,9 +94,7 @@ struct GenerateSSHKeyView: View {
                                 useSuggestedFileName()
                             }
                         }
-                    }
-
-                    if !isFileNameValid {
+                    } else if !isFileNameValid {
                         FormErrorText(message: "Use a file name without path separators or .pub extension.")
                     }
                 }
@@ -198,6 +198,7 @@ struct GenerateSSHKeyView: View {
     private var isFileNameValid: Bool {
         !trimmedFileName.isEmpty
             && trimmedFileName.rangeOfCharacter(from: CharacterSet(charactersIn: "/:")) == nil
+            && !SSHKeyItem.isReservedFileName(trimmedFileName)
             && trimmedFileName != "."
             && trimmedFileName != ".."
             && !trimmedFileName.hasSuffix(".pub")

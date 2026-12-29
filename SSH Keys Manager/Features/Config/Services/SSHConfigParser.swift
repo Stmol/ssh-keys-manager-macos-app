@@ -3,19 +3,7 @@ import Foundation
 
 enum SSHConfigParser {
     nonisolated static func loadEntries(from directoryPath: String) throws -> [SSHConfigEntry] {
-        let configURL = sshConfigURL(for: directoryPath)
-
-        guard FileManager.default.fileExists(atPath: configURL.path) else {
-            throw SSHConfigLoadError.fileMissing(path: SSHWorkspacePath.configDisplayPath(for: directoryPath))
-        }
-
-        let contents = try String(contentsOf: configURL, encoding: .utf8)
-        return parseDocument(contents, configPath: configURL.path).entries
-    }
-
-    nonisolated private static func sshConfigURL(for directoryPath: String) -> URL {
-        URL(fileURLWithPath: SSHWorkspacePath.normalizeDirectoryPath(directoryPath), isDirectory: true)
-            .appendingPathComponent("config")
+        try SSHConfigDocument.load(fromDirectory: directoryPath).entries
     }
 
     nonisolated static func parseDocument(_ contents: String, configPath: String) -> SSHConfigDocumentSnapshot {

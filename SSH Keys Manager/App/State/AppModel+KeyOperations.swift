@@ -298,6 +298,7 @@ extension AppModel {
                 throw renameConfigError
             }
 
+            await refreshLoadedConfigAfterKeyRename(in: directoryPath)
             try await reloadKeyInventoryPreservingSelection(
                 renameResult.keyID,
                 directoryPath: directoryPath,
@@ -441,7 +442,7 @@ private extension SSHKeyItem {
     func applyingRenameResult(_ renameResult: SSHKeyRenameResult) -> SSHKeyItem {
         SSHKeyItem(
             id: renameResult.keyID,
-            name: URL(fileURLWithPath: renameResult.keyID).lastPathComponent,
+            name: URL(filePath: renameResult.keyID).lastPathComponent,
             publicKeyPath: publicKeyPath.map { renameResult.pathReplacements[$0] ?? $0 },
             privateKeyPath: privateKeyPath.map { renameResult.pathReplacements[$0] ?? $0 },
             filePath: renameResult.pathReplacements[filePath] ?? renameResult.keyID,

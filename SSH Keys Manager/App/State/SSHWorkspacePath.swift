@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 enum SSHWorkspacePath {
@@ -9,7 +10,7 @@ enum SSHWorkspacePath {
         let trimmedPath = path.trimmingCharacters(in: .whitespacesAndNewlines)
         let inputPath = trimmedPath.isEmpty ? "~/.ssh" : trimmedPath
         let expandedPath = (inputPath as NSString).expandingTildeInPath
-        let normalizedPath = URL(fileURLWithPath: expandedPath, isDirectory: true)
+        let normalizedPath = URL(filePath: expandedPath, directoryHint: .isDirectory)
             .standardizedFileURL
             .path
 
@@ -20,19 +21,26 @@ enum SSHWorkspacePath {
         return String(normalizedPath.dropLast())
     }
 
+    // Directory enumeration may use the physical home path (/private/tmp
+    // instead of /tmp). Resolve the home once, never the already renamed key.
+    nonisolated static func homePaths(for home: String) -> [String] {
+        guard !home.isEmpty else { return [] }
+        guard let resolved = realpath(home, nil) else { return [home] }
+        defer { free(resolved) }
+        let physical = FileManager.default.string(withFileSystemRepresentation: resolved, length: strlen(resolved))
+        return physical == home ? [home] : [home, physical]
+    }
+
+    nonisolated static func abbreviate(_ path: String, homePaths: [String]) -> String {
+        guard let home = homePaths.first(where: { path == $0 || path.hasPrefix($0 + "/") }) else {
+            return path
+        }
+        return "~" + path.dropFirst(home.count)
+    }
+
     nonisolated static func displayPath(for directoryPath: String) -> String {
-        let normalizedPath = normalizeDirectoryPath(directoryPath)
-        let homePath = FileManager.default.homeDirectoryForCurrentUser.path
-
-        if normalizedPath == homePath {
-            return "~"
-        }
-
-        if normalizedPath.hasPrefix(homePath + "/") {
-            return "~" + normalizedPath.dropFirst(homePath.count)
-        }
-
-        return normalizedPath
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        return abbreviate(normalizeDirectoryPath(directoryPath), homePaths: [home])
     }
 
     nonisolated static func configDisplayPath(for directoryPath: String) -> String {

@@ -54,8 +54,12 @@ nonisolated enum ProcessRunner {
 
         outputPipe.fileHandleForReading.readabilityHandler = nil
         errorPipe.fileHandleForReading.readabilityHandler = nil
-        outputBuffer.append(outputPipe.fileHandleForReading.readDataToEndOfFile())
-        errorBuffer.append(errorPipe.fileHandleForReading.readDataToEndOfFile())
+        if let remaining = try outputPipe.fileHandleForReading.readToEnd() {
+            outputBuffer.append(remaining)
+        }
+        if let remaining = try errorPipe.fileHandleForReading.readToEnd() {
+            errorBuffer.append(remaining)
+        }
 
         return Result(
             terminationStatus: process.terminationStatus,
@@ -115,7 +119,9 @@ nonisolated enum ProcessRunner {
         }
 
         masterHandle.readabilityHandler = nil
-        outputBuffer.append(masterHandle.readDataToEndOfFile())
+        if let remaining = try masterHandle.readToEnd() {
+            outputBuffer.append(remaining)
+        }
 
         return Result(
             terminationStatus: process.terminationStatus,

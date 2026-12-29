@@ -30,67 +30,44 @@ extension AppModel {
     }
 
     func addConfigHost(_ request: SSHConfigHostSaveRequest) async throws {
-        let runner = WorkspaceMutationRunner(model: self)
-
-        try await runner.runConfigMutation { directoryPath in
-            do {
-                try await configStorage.apply(
-                    .add(request),
-                    inDirectory: directoryPath,
-                    propertyIndentation: hostPropertyIndentation,
-                    backupLimit: configBackupLimit
-                )
-                guard runner.isCurrentWorkspace(directoryPath) else {
-                    return
-                }
-
-                try await reloadConfigEntries(from: directoryPath)
-                guard runner.isCurrentWorkspace(directoryPath) else {
-                    return
-                }
-
-                runner.invalidateConfigHostReachability()
-                runner.restoreSelectedConfigEntry(
-                    host: request.trimmedHost,
-                    preferLastHostMatch: true
-                )
-                showNotification("Added SSH config host \(request.trimmedHost)", kind: .success)
-            } catch {
-                configErrorMessage = "Unable to add SSH config host: \(error.localizedDescription)"
-                throw error
-            }
-        }
+        try await saveConfigHost(request, replacing: nil)
     }
 
     func updateConfigHost(_ entry: SSHConfigEntry, with request: SSHConfigHostSaveRequest) async throws {
+        try await saveConfigHost(request, replacing: entry)
+    }
+
+    private func saveConfigHost(_ request: SSHConfigHostSaveRequest, replacing entry: SSHConfigEntry?) async throws {
         let runner = WorkspaceMutationRunner(model: self)
+        let mutation = entry.map { SSHConfigMutation.update(entry: $0, request: request) } ?? .add(request)
+        let operation = entry == nil ? "Added" : "Updated"
+        let message = "\(operation) SSH config host \(request.trimmedHost)"
 
         try await runner.runConfigMutation { directoryPath in
             do {
                 try await configStorage.apply(
-                    .update(entry: entry, request: request),
+                    mutation,
                     inDirectory: directoryPath,
                     propertyIndentation: hostPropertyIndentation,
                     backupLimit: configBackupLimit
                 )
-                guard runner.isCurrentWorkspace(directoryPath) else {
-                    return
-                }
-
-                try await reloadConfigEntries(from: directoryPath)
-                guard runner.isCurrentWorkspace(directoryPath) else {
-                    return
-                }
-
-                runner.invalidateConfigHostReachability()
-                runner.restoreSelectedConfigEntry(host: request.trimmedHost, fallbackID: entry.id)
-                showNotification("Updated SSH config host \(request.trimmedHost)", kind: .success)
             } catch SSHConfigWriterError.hostBlockNotFound {
                 throw SSHConfigWriterError.hostBlockNotFound
             } catch {
-                configErrorMessage = "Unable to update SSH config host: \(error.localizedDescription)"
+                if runner.isCurrentWorkspace(directoryPath) {
+                    let action = entry == nil ? "add" : "update"
+                    configErrorMessage = "Unable to \(action) SSH config host: \(error.localizedDescription)"
+                }
                 throw error
             }
+
+            guard await reloadCommittedConfig(in: directoryPath, operation: message) else { return }
+            runner.restoreSelectedConfigEntry(
+                host: request.trimmedHost,
+                fallbackID: entry?.id,
+                preferLastHostMatch: entry == nil
+            )
+            showNotification(message, kind: .success)
         }
     }
 
@@ -108,33 +85,50 @@ extension AppModel {
                 propertyIndentation: hostPropertyIndentation,
                 backupLimit: configBackupLimit
             )
-            guard runner.isCurrentWorkspace(directoryPath) else {
-                return
-            }
-
-            do {
-                try await reloadConfigEntries(from: directoryPath)
-            } catch {
-                guard runner.isCurrentWorkspace(directoryPath) else { return }
-                // The deletion is committed. Return normally so the sheet can't retry it.
-                runner.invalidateConfigHostReachability()
-                configEntries = []
-                originalConfigEntries = []
-                selectedConfigEntryID = nil
-                loadedConfigDirectoryPath = nil
-                let message = "Deleted SSH config host \(entry.host), but the list couldn’t reload. Choose Refresh Config to try again."
-                configErrorMessage = message
-                showNotification(message, kind: .warning)
-                return
-            }
-            guard runner.isCurrentWorkspace(directoryPath) else {
-                return
-            }
-
-            runner.invalidateConfigHostReachability()
+            let message = "Deleted SSH config host \(entry.host)"
+            guard await reloadCommittedConfig(in: directoryPath, operation: message) else { return }
             runner.selectNextConfigEntry(afterDeletingAt: previousIndex)
-            showNotification("Deleted SSH config host \(entry.host)", kind: .success)
+            showNotification(message, kind: .success)
         }
+    }
+
+    func refreshLoadedConfigAfterKeyRename(in directoryPath: String) async {
+        guard directoryPath == sshDirectoryPath,
+              loadedConfigDirectoryPath == directoryPath || !configEntries.isEmpty else { return }
+
+        // Rewriting one IdentityFile changes the document fingerprint of every host.
+        await withConfigOperation {
+            guard await reloadCommittedConfig(in: directoryPath, operation: "Renamed SSH key") else { return }
+            if !configEntries.contains(where: { $0.id == selectedConfigEntryID }) {
+                selectedConfigEntryID = configEntries.first?.id
+            }
+        }
+    }
+
+    private func reloadCommittedConfig(in directoryPath: String, operation: String) async -> Bool {
+        guard directoryPath == sshDirectoryPath else { return false }
+        do {
+            try await reloadConfigEntries(from: directoryPath)
+        } catch {
+            guard directoryPath == sshDirectoryPath else { return false }
+            clearConfigAfterFailedReload(operation)
+            return false
+        }
+        guard directoryPath == sshDirectoryPath else { return false }
+        invalidateConfigHostReachability()
+        return true
+    }
+
+    // The change is committed. Do not let the sheet retry it against stale entries.
+    private func clearConfigAfterFailedReload(_ operation: String) {
+        invalidateConfigHostReachability()
+        configEntries = []
+        originalConfigEntries = []
+        selectedConfigEntryID = nil
+        loadedConfigDirectoryPath = nil
+        let message = "\(operation), but the list couldn’t reload. Choose Refresh Config to try again."
+        configErrorMessage = message
+        showNotification(message, kind: .warning)
     }
 
     func checkConfigHostReachability() {

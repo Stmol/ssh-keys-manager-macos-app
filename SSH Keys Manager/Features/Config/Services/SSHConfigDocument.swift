@@ -2,6 +2,8 @@ import Foundation
 
 struct SSHConfigDocument: Equatable {
     private let configURL: URL
+    private let fileURL: URL
+    private let originalData: Data
     private let lineEnding: String
     private var snapshot: SSHConfigDocumentSnapshot
 
@@ -50,28 +52,34 @@ struct SSHConfigDocument: Equatable {
     ) throws {
         snapshot = try snapshot.applying(
             mutation,
-            configPath: configURL.path,
+            configPath: fileURL.path,
             lineEnding: lineEnding,
             propertyIndentation: propertyIndentation
         )
     }
 
-    nonisolated mutating func renameIdentityFileReferences(_ replacements: [String: String]) throws {
-        guard !replacements.isEmpty else {
-            return
+    nonisolated mutating func renameIdentityFileReferences(
+        _ replacements: [String: String],
+        homeDirectoryPath: String = FileManager.default.homeDirectoryForCurrentUser.path
+    ) -> Bool {
+        guard !replacements.isEmpty else { return false }
+
+        let homePaths = SSHWorkspacePath.homePaths(for: homeDirectoryPath)
+        var expanded = replacements
+        for (oldPath, newPath) in replacements {
+            let alias = SSHWorkspacePath.abbreviate(oldPath, homePaths: homePaths)
+            if alias != oldPath {
+                expanded[alias] = SSHWorkspacePath.abbreviate(newPath, homePaths: homePaths)
+            }
         }
 
         let originalContents = snapshot.renderedContents()
-        let updatedContents = Self.updatedSSHConfigContents(
-            originalContents,
-            replacements: pathReplacementsWithTildeAliases(replacements)
-        )
+        let updatedContents = Self.updatedSSHConfigContents(originalContents, replacements: expanded)
 
-        guard updatedContents != originalContents else {
-            return
-        }
+        guard updatedContents != originalContents else { return false }
 
-        snapshot = SSHConfigParser.parseDocument(updatedContents, configPath: configURL.path)
+        snapshot = SSHConfigParser.parseDocument(updatedContents, configPath: fileURL.path)
+        return true
     }
 
     nonisolated func write(
@@ -82,41 +90,62 @@ struct SSHConfigDocument: Equatable {
             normalizingHostIndentation: true,
             propertyIndent: propertyIndentation.value
         )
-        try SSHConfigWriter.createBackupIfNeeded(for: configURL, limit: backupLimit)
-        try updatedContents.write(to: configURL, atomically: true, encoding: .utf8)
+        var coordinationError: NSError?
+        var writeError: Error?
+        NSFileCoordinator().coordinate(writingItemAt: fileURL, options: .forReplacing, error: &coordinationError) { url in
+            do {
+                try validateOriginal(at: url)
+                if backupLimit > 0 {
+                    try SSHConfigWriter.createBackupIfNeeded(for: configURL, limit: backupLimit)
+                    // Shell tools may not participate in file coordination.
+                    try validateOriginal(at: url)
+                }
+                try updatedContents.write(to: url, atomically: true, encoding: .utf8)
+            } catch {
+                writeError = error
+            }
+        }
+        if let coordinationError { throw coordinationError }
+        if let writeError { throw writeError }
     }
 
-    nonisolated private static func load(from configURL: URL) throws -> Self {
-        let contents = try String(contentsOf: configURL, encoding: .utf8)
+    nonisolated private func validateOriginal(at url: URL) throws {
+        guard url.standardizedFileURL == fileURL.standardizedFileURL,
+              try Self.existingFile(at: configURL) == fileURL,
+              try Data(contentsOf: fileURL) == originalData else {
+            throw SSHConfigWriterError.hostBlockNotFound
+        }
+    }
+
+    // Keep the workspace path for backup names. Read and atomically replace
+    // the same regular file so saving cannot replace the link itself.
+    nonisolated static func existingFile(at configURL: URL) throws -> URL {
+        let fileURL = configURL.resolvingSymlinksInPath()
+        let attributes = try FileManager.default.attributesOfItem(atPath: fileURL.path)
+        guard attributes[.type] as? FileAttributeType == .typeRegular else {
+            throw CocoaError(.fileWriteFileExists)
+        }
+        return fileURL
+    }
+
+    nonisolated static func load(from configURL: URL) throws -> Self {
+        let fileURL = try existingFile(at: configURL)
+        let data = try Data(contentsOf: fileURL)
+        guard let contents = String(data: data, encoding: .utf8) else {
+            throw CocoaError(.fileReadInapplicableStringEncoding)
+        }
         return Self(
             configURL: configURL,
+            fileURL: fileURL,
+            originalData: data,
             lineEnding: SSHConfigWriter.preferredLineEnding(for: contents),
-            snapshot: SSHConfigParser.parseDocument(contents, configPath: configURL.path)
+            snapshot: SSHConfigParser.parseDocument(contents, configPath: fileURL.path)
         )
     }
 
     nonisolated private static func sshConfigURL(for directoryPath: String) -> URL {
-        URL(fileURLWithPath: SSHWorkspacePath.normalizeDirectoryPath(directoryPath), isDirectory: true)
-            .appendingPathComponent("config")
-    }
-
-    nonisolated private func pathReplacementsWithTildeAliases(_ replacements: [String: String]) -> [String: String] {
-        var expanded = replacements
-
-        for (oldPath, newPath) in replacements {
-            expanded[tildePath(for: oldPath)] = tildePath(for: newPath)
-        }
-
-        return expanded
-    }
-
-    nonisolated private func tildePath(for path: String) -> String {
-        let homePath = FileManager.default.homeDirectoryForCurrentUser.path
-        guard path == homePath || path.hasPrefix(homePath + "/") else {
-            return path
-        }
-
-        return "~" + path.dropFirst(homePath.count)
+        URL(filePath: SSHWorkspacePath.normalizeDirectoryPath(directoryPath), directoryHint: .isDirectory)
+            .appending(path: "config")
     }
 
     nonisolated private static func updatedSSHConfigContents(

@@ -12,7 +12,7 @@ struct SSHConfigHostEditorView: View {
 
     let mode: SSHConfigHostEditorMode
     let configPath: String
-    let identityFileOptions: [SSHConfigIdentityFileOption]
+    private let identityFileMenuItems: [AppFormMenuItem<SSHConfigIdentityFileOption>]
     let onSave: (SSHConfigHostSaveRequest) async throws -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -33,7 +33,7 @@ struct SSHConfigHostEditorView: View {
     ) {
         self.mode = mode
         self.configPath = configPath
-        self.identityFileOptions = identityFileOptions
+        identityFileMenuItems = SSHConfigIdentityFileMenuPresentation.items(for: identityFileOptions)
         self.onSave = onSave
         _host = State(initialValue: initialHost)
         _properties = State(initialValue: initialProperties)
@@ -220,7 +220,7 @@ struct SSHConfigHostEditorView: View {
                             }
                         )
                         .frame(width: identityButtonWidth)
-                        .disabled(identityFileOptions.isEmpty)
+                        .disabled(identityFileMenuItems.isEmpty)
                     }
                 }
                 .frame(height: AppFormControlMetrics.height, alignment: .center)
@@ -246,20 +246,8 @@ struct SSHConfigHostEditorView: View {
         }
     }
 
-    private var identityFileMenuItems: [AppFormMenuItem<SSHConfigIdentityFileOption>] {
-        identityFileOptions.map { option in
-            AppFormMenuItem(
-                title: SSHConfigIdentityFileMenuPresentation.menuTitle(
-                    for: option,
-                    allOptions: identityFileOptions
-                ),
-                value: option
-            )
-        }
-    }
-
     private var identityFileMenuHelp: String {
-        if identityFileOptions.isEmpty {
+        if identityFileMenuItems.isEmpty {
             return "No loaded private keys available"
         }
 

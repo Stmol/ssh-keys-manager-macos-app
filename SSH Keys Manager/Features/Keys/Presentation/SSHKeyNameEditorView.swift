@@ -37,7 +37,9 @@ struct SSHKeyNameEditorView: View {
 
                 FormHintText(text: mode.description(for: key))
 
-                if let errorMessage = submitController.errorMessage {
+                if SSHKeyItem.isReservedFileName(name.trimmingCharacters(in: .whitespacesAndNewlines)) {
+                    FormErrorText(message: SSHKeyItem.reservedNameMessage)
+                } else if let errorMessage = submitController.errorMessage {
                     FormErrorText(message: errorMessage)
                 }
             }
