@@ -14,7 +14,7 @@ struct TabCommands: Commands {
 
     var body: some Commands {
         CommandGroup(after: .pasteboard) {
-            Button("Copy Field") {
+            Button(L10n.text("Copy Field")) {
                 guard canCopyField else { return }
                 model.copyDetailValue(detailFieldValue)
             }
@@ -23,7 +23,7 @@ struct TabCommands: Commands {
 
         CommandGroup(after: .toolbar) {
             ForEach(AppTab.allCases) { tab in
-                Button("Show \(tab.title)") {
+                Button(L10n.text("Show \(tab.title)")) {
                     model.selectedTab = tab
                 }
                 .keyboardShortcut(tab.keyboardShortcut, modifiers: .command)

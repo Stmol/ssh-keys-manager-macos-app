@@ -40,9 +40,9 @@ extension AppModel {
     private func saveConfigHost(_ request: SSHConfigHostSaveRequest, replacing entry: SSHConfigEntry?) async throws {
         let runner = WorkspaceMutationRunner(model: self)
         let mutation = entry.map { SSHConfigMutation.update(entry: $0, request: request) } ?? .add(request)
-        let message = entry == nil
-            ? L10n.text("Added SSH config host \(request.trimmedHost)")
-            : L10n.text("Updated SSH config host \(request.trimmedHost)")
+        let message: LocalizedStringResource = entry == nil
+            ? "Added SSH config host \(request.trimmedHost)"
+            : "Updated SSH config host \(request.trimmedHost)"
 
         try await runner.runConfigMutation { directoryPath in
             do {
@@ -56,9 +56,11 @@ extension AppModel {
                 throw SSHConfigWriterError.hostBlockNotFound
             } catch {
                 if runner.isCurrentWorkspace(directoryPath) {
-                    configErrorMessage = entry == nil
-                        ? L10n.text("Unable to add SSH config host: \(error.localizedDescription)")
-                        : L10n.text("Unable to update SSH config host: \(error.localizedDescription)")
+                    configErrorDescription = { [isNew = entry == nil] in
+                        isNew
+                            ? L10n.text("Unable to add SSH config host: \(error.localizedDescription)")
+                            : L10n.text("Unable to update SSH config host: \(error.localizedDescription)")
+                    }
                 }
                 throw error
             }
@@ -69,7 +71,7 @@ extension AppModel {
                 fallbackID: entry?.id,
                 preferLastHostMatch: entry == nil
             )
-            showNotification(message, kind: .success)
+            showNotification(L10n.text(message), kind: .success)
         }
     }
 
@@ -87,10 +89,10 @@ extension AppModel {
                 propertyIndentation: hostPropertyIndentation,
                 backupLimit: configBackupLimit
             )
-            let message = L10n.text("Deleted SSH config host \(entry.host)")
+            let message: LocalizedStringResource = "Deleted SSH config host \(entry.host)"
             guard await reloadCommittedConfig(in: directoryPath, operation: message) else { return }
             runner.selectNextConfigEntry(afterDeletingAt: previousIndex)
-            showNotification(message, kind: .success)
+            showNotification(L10n.text(message), kind: .success)
         }
     }
 
@@ -100,14 +102,14 @@ extension AppModel {
 
         // Rewriting one IdentityFile changes the document fingerprint of every host.
         await withConfigOperation {
-            guard await reloadCommittedConfig(in: directoryPath, operation: L10n.text("Renamed SSH key")) else { return }
+            guard await reloadCommittedConfig(in: directoryPath, operation: "Renamed SSH key") else { return }
             if !configEntries.contains(where: { $0.id == selectedConfigEntryID }) {
                 selectedConfigEntryID = configEntries.first?.id
             }
         }
     }
 
-    private func reloadCommittedConfig(in directoryPath: String, operation: String) async -> Bool {
+    private func reloadCommittedConfig(in directoryPath: String, operation: LocalizedStringResource) async -> Bool {
         guard directoryPath == sshDirectoryPath else { return false }
         do {
             try await reloadConfigEntries(from: directoryPath)
@@ -122,15 +124,17 @@ extension AppModel {
     }
 
     // The change is committed. Do not let the sheet retry it against stale entries.
-    private func clearConfigAfterFailedReload(_ operation: String) {
+    private func clearConfigAfterFailedReload(_ operation: LocalizedStringResource) {
         invalidateConfigHostReachability()
         configEntries = []
         originalConfigEntries = []
         selectedConfigEntryID = nil
         loadedConfigDirectoryPath = nil
-        let message = L10n.text("\(operation), but the list couldn’t reload. Choose Refresh Config to try again.")
-        configErrorMessage = message
-        showNotification(message, kind: .warning)
+        let message = {
+            L10n.text("\(L10n.text(operation)), but the list couldn’t reload. Choose Refresh Config to try again.")
+        }
+        configErrorDescription = message
+        showNotification(message(), kind: .warning)
     }
 
     func checkConfigHostReachability() {
@@ -224,7 +228,7 @@ private extension AppModel {
                 configEntries = []
                 originalConfigEntries = []
                 selectedConfigEntryID = nil
-                configErrorMessage = L10n.text("Unable to load SSH config: \(error.localizedDescription)")
+                configErrorDescription = { L10n.text("Unable to load SSH config: \(error.localizedDescription)") }
             }
 
             if directoryPath == sshDirectoryPath {

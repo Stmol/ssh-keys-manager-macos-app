@@ -8,7 +8,19 @@ struct SettingsView: View {
     @Bindable var model: AppModel
 
     var body: some View {
+        @Bindable var localization = L10n.shared
+
         Form {
+            Section("General") {
+                Picker("Language", selection: $localization.language) {
+                    Text("System Default").tag(nil as String?)
+                    ForEach(L10n.availableLanguages, id: \.self) { identifier in
+                        Text(verbatim: L10n.nativeName(for: identifier)).tag(identifier)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
+
             ReadOnlyModeSection(model: model)
             ClipboardSafetySection(model: model)
             MenuBarSection(model: model)

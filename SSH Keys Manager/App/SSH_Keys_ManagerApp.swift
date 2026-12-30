@@ -22,6 +22,7 @@ struct SSH_Keys_ManagerApp: App {
         // keeps restoring users' window frame.
         Window("SSH Keys Manager", id: "AppWindow") {
             ContentView(model: model)
+                .environment(\.locale, L10n.locale)
                 .onAppear {
                     appDelegate.configureStatusItem(model: model)
                 }
@@ -51,6 +52,7 @@ struct SSH_Keys_ManagerApp: App {
 
         Window(SettingsView.windowTitle, id: SettingsView.windowID) {
             SettingsView(model: model)
+                .environment(\.locale, L10n.locale)
         }
         // The settings window is menu-opened only (owner decision, phase 6
         // round 3): .suppressed is the documented opt-out of macOS state

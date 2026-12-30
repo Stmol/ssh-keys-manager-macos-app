@@ -35,10 +35,10 @@ final class ReadOnlyMenuValidation {
     private func observe() {
         withObservationTracking {
             _ = model.isReadOnlyModeEnabled
+            _ = L10n.locale
         } onChange: {
             Task { @MainActor in
                 self.observe()
-                self.apply()
             }
         }
         apply()

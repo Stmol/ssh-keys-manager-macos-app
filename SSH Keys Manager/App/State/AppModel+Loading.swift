@@ -15,7 +15,7 @@ extension AppModel {
     func reloadKeyInventoryPreservingSelection(
         _ selectedKeyID: SSHKeyItem.ID,
         directoryPath: String,
-        failurePrefix: String
+        failurePrefix: LocalizedStringResource
     ) async throws {
         do {
             try await reloadKeyInventory(from: directoryPath)
@@ -36,7 +36,7 @@ extension AppModel {
             keys = []
             otherKeys = []
             self.selectedKeyID = nil
-            keyErrorMessage = L10n.text("\(failurePrefix): \(error.localizedDescription)")
+            keyErrorDescription = { L10n.text("\(L10n.text(failurePrefix)): \(error.localizedDescription)") }
             throw error
         }
     }
@@ -77,7 +77,7 @@ extension AppModel {
     ) async rethrows -> T {
         beginKeyOperation()
         if resetError {
-            keyErrorMessage = nil
+            keyErrorDescription = nil
         }
         defer {
             endKeyOperation()
@@ -93,7 +93,7 @@ extension AppModel {
     ) async rethrows -> T {
         beginConfigOperation()
         if resetError {
-            configErrorMessage = nil
+            configErrorDescription = nil
         }
         if resetMissingFlag {
             isConfigFileMissing = false

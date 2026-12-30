@@ -18,8 +18,8 @@ struct KeysMenuCommands: Commands {
     @Bindable var model: AppModel
 
     var body: some Commands {
-        CommandMenu("Keys") {
-            Button("Generate New Key…") {
+        CommandMenu(L10n.text("Keys")) {
+            Button(L10n.text("Generate New Key…")) {
                 model.activeKeySheet = .generateKey
             }
             .keyboardShortcut("n", modifiers: .command)
@@ -31,23 +31,23 @@ struct KeysMenuCommands: Commands {
 
             Divider()
 
-            Button("Copy Public Key") {
+            Button(L10n.text("Copy Public Key")) {
                 Task { await model.copySelectedPublicKey() }
             }
             .disabled(!model.canCopySelectedPublicKey)
 
-            Button("Copy Private Key") {
+            Button(L10n.text("Copy Private Key")) {
                 Task { await model.copySelectedPrivateKey() }
             }
             .disabled(!model.canCopySelectedPrivateKey)
 
-            Button("Copy Fingerprint") {
+            Button(L10n.text("Copy Fingerprint")) {
                 model.copyDetailValue(model.selectedKey?.fingerprint)
             }
             .disabled(model.selectedKey?.fingerprint == nil)
 
-            copyPathButton("Copy Public Key Path", path: model.selectedKey?.publicKeyPath)
-            copyPathButton("Copy Private Key Path", path: model.selectedKey?.privateKeyPath)
+            copyPathButton(L10n.text("Copy Public Key Path"), path: model.selectedKey?.publicKeyPath)
+            copyPathButton(L10n.text("Copy Private Key Path"), path: model.selectedKey?.privateKeyPath)
 
             Divider()
 
@@ -55,40 +55,40 @@ struct KeysMenuCommands: Commands {
             // time (owner round 8 F1): the sheet's case carries its target,
             // so a later filter change cannot retarget the sheet's
             // operation onto a different key.
-            Button("Rename…") {
+            Button(L10n.text("Rename…")) {
                 if let key = model.selectedKey {
                     model.presentKeyDetailSheet(.rename(key))
                 }
             }
             .disabled(!model.hasSelectedKey || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
-            Button("Edit Comment…") {
+            Button(L10n.text("Edit Comment…")) {
                 if let key = model.selectedKey {
                     model.presentKeyDetailSheet(.editComment(key))
                 }
             }
             .disabled(!model.canEditSelectedKeyComment || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
-            Button("Change Passphrase…") {
+            Button(L10n.text("Change Passphrase…")) {
                 if let key = model.selectedKey {
                     model.presentKeyDetailSheet(model.keyDetailSheetForPassphrase(for: key))
                 }
             }
             .disabled(!model.canChangeSelectedKeyPassphrase || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
-            Button("Duplicate…") {
+            Button(L10n.text("Duplicate…")) {
                 if let key = model.selectedKey {
                     model.presentKeyDetailSheet(.duplicate(key))
                 }
             }
             .disabled(!model.hasSelectedKey || model.hasActiveSheet)
 
-            Button("Reveal Key in Finder") {
+            Button(L10n.text("Reveal Key in Finder")) {
                 model.revealSelectedKeyInFinder()
             }
             .disabled(!model.hasSelectedKey)
 
-            Button("Delete…", role: .destructive) {
+            Button(L10n.text("Delete…"), role: .destructive) {
                 if let key = model.selectedKey {
                     model.presentKeyDetailSheet(.delete(key))
                 }
@@ -97,12 +97,12 @@ struct KeysMenuCommands: Commands {
 
             Divider()
 
-            Button("Refresh Keys") {
+            Button(L10n.text("Refresh Keys")) {
                 model.loadKeys()
             }
             .keyboardShortcut("r", modifiers: .command)
 
-            Button("Reveal SSH Directory") {
+            Button(L10n.text("Reveal SSH Directory")) {
                 model.revealSSHDirectoryInFinder()
             }
             .keyboardShortcut("r", modifiers: [.command, .shift])
@@ -115,7 +115,7 @@ struct KeysMenuCommands: Commands {
         }
     }
 
-    private func copyPathButton(_ title: LocalizedStringKey, path: String?) -> some View {
+    private func copyPathButton(_ title: String, path: String?) -> some View {
         Button(title) {
             model.copyDetailValue(path)
         }
@@ -125,7 +125,7 @@ struct KeysMenuCommands: Commands {
     /// Sort order, checkmarked — mirrors the toolbar's `SortOrderMenu`
     /// (HIG: the sort control must also be reachable from the menu bar).
     private var sortSection: some View {
-        Picker("Sort Order", selection: $model.keySortOrder) {
+        Picker(L10n.text("Sort Order"), selection: $model.keySortOrder) {
             ForEach(SSHKeySortOrder.allCases) { order in
                 Text(order.title).tag(order)
             }
@@ -137,9 +137,9 @@ struct KeysMenuCommands: Commands {
     /// All (default, owner decision PR #17 remark 2), Complete Pairs, Other
     /// Files, each with its live count.
     private var filterSection: some View {
-        Picker("Filter", selection: $model.selectedKeyList) {
+        Picker(L10n.text("Filter"), selection: $model.selectedKeyList) {
             ForEach(SSHKeyListKind.allCases) { kind in
-                Text("\(kind.title) (\(count(for: kind)))").tag(kind)
+                Text(L10n.text("\(kind.title) (\(count(for: kind)))")).tag(kind)
             }
         }
         .pickerStyle(.inline)

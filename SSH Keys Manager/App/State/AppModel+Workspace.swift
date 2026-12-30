@@ -91,7 +91,7 @@ extension AppModel {
                     originalConfigEntries = []
                     selectedConfigEntryID = nil
                     isConfigFileMissing = true
-                    configErrorMessage = L10n.text("Unable to create SSH config: \(error.localizedDescription)")
+                    configErrorDescription = { L10n.text("Unable to create SSH config: \(error.localizedDescription)") }
                 }
             }
         } catch {
@@ -137,8 +137,8 @@ private extension AppModel {
         selectedConfigEntryID = nil
         loadedKeysDirectoryPath = nil
         loadedConfigDirectoryPath = nil
-        keyErrorMessage = nil
-        configErrorMessage = nil
+        keyErrorDescription = nil
+        configErrorDescription = nil
         isConfigFileMissing = false
         // The sheets die with the workspace that spawned them (round 9
         // G2): a captured-key sheet from the OLD workspace would act on

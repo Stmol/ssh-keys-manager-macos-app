@@ -17,7 +17,7 @@ struct SettingsCommands: Commands {
         AppScenePresenter.shared.install(openWindow)
 
         return CommandGroup(replacing: .appSettings) {
-            Button("Settings…") {
+            Button(L10n.text("Settings…")) {
                 AppScenePresenter.shared.presentSettings()
             }
             .keyboardShortcut(",", modifiers: .command)

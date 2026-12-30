@@ -1,4 +1,5 @@
 import AppKit
+import Observation
 
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
@@ -23,7 +24,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         super.init()
 
-        configureButton()
+        observeLanguage()
         menu.delegate = self
         statusItem.menu = menu
 
@@ -57,6 +58,17 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     private func showCopyResult(_ result: AppNotification?) {
         copyResult = result
+        configureButton()
+    }
+
+    private func observeLanguage() {
+        withObservationTracking {
+            _ = L10n.locale
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.observeLanguage()
+            }
+        }
         configureButton()
     }
 

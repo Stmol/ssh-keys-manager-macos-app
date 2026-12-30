@@ -1,8 +1,56 @@
 import Foundation
+import Observation
 
-nonisolated enum L10n {
+/// SwiftUI and background services read the same preference. Register reads
+/// even inside text(_:) so a nested view can update without losing its state.
+nonisolated final class L10n: Observable, Sendable {
+    static let shared = L10n()
+    static let availableLanguages = Bundle.main.localizations.filter {
+        $0 != "Base" && Locale.Language(identifier: $0).languageCode?.isISOLanguage == true
+    }.sorted()
+
+    private static let languageKey = "appLanguage"
+    private let registrar = ObservationRegistrar()
+
+    private init() {}
+
+    var language: String? {
+        get {
+            registrar.access(self, keyPath: \.language)
+            guard let stored = UserDefaults.standard.string(forKey: Self.languageKey),
+                  Self.availableLanguages.contains(stored) else { return nil }
+            return stored
+        }
+        set {
+            registrar.withMutation(of: self, keyPath: \.language) {
+                if let newValue, Self.availableLanguages.contains(newValue) {
+                    UserDefaults.standard.set(newValue, forKey: Self.languageKey)
+                } else {
+                    UserDefaults.standard.removeObject(forKey: Self.languageKey)
+                }
+            }
+        }
+    }
+
+    static var locale: Locale {
+        let identifier = shared.language
+            ?? Bundle.main.preferredLocalizations.first(where: availableLanguages.contains)
+            ?? Bundle.main.developmentLocalization
+            ?? "en"
+        return Locale(identifier: identifier)
+    }
+
+    static func nativeName(for identifier: String) -> String {
+        if identifier == "zh-Hans" { return "简体中文" }
+        let locale = Locale(identifier: identifier)
+        guard let name = locale.localizedString(forIdentifier: identifier) else { return identifier }
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
+    }
+
     static func text(_ resource: LocalizedStringResource) -> String {
-        String(localized: resource)
+        var resource = resource
+        resource.locale = locale
+        return String(localized: resource)
     }
 }
 
