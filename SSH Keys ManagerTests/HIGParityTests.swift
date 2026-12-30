@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import SSH_Keys_Manager
 
@@ -6,6 +7,30 @@ import XCTest
 /// menu commands use these properties, so the enable semantics are frozen
 /// here) and the sidebar empty-state content selection (M2).
 final class HIGParityTests: XCTestCase {
+    @MainActor
+    func testClosedMenuRefreshIgnoresTitlesAndUnrelatedShortcuts() {
+        let main = NSMenu()
+        let delegate = MenuUpdateRecorder()
+        func addMenu(_ title: String, modifiers: NSEvent.ModifierFlags) -> NSMenu {
+            let menu = NSMenu(title: title)
+            main.addItem(withTitle: title, action: nil, keyEquivalent: "").submenu = menu
+            menu.addItem(withTitle: "Refresh", action: nil, keyEquivalent: "r").keyEquivalentModifierMask = modifiers
+            menu.delegate = delegate
+            return menu
+        }
+
+        let keys = addMenu("Old key menu", modifiers: .command)
+        let config = addMenu("Old config menu", modifiers: .command)
+        let unrelated = addMenu("Config", modifiers: [.command, .shift])
+        let item = unrelated.addItem(withTitle: "Add Host Entry…", action: nil, keyEquivalent: "")
+        item.isEnabled = false
+
+        ReadOnlyMenuValidation.refreshCommands(in: main)
+
+        XCTAssertEqual(delegate.updated, [keys, config])
+        XCTAssertFalse(item.isEnabled)
+    }
+
     // MARK: H1 — selected-key action gating
 
     @MainActor
@@ -496,6 +521,15 @@ final class HIGParityTests: XCTestCase {
                 workspaceValidator: SSHWorkspaceValidator(fileManager: FileManager.default)
             )
         )
+    }
+}
+
+@MainActor
+private final class MenuUpdateRecorder: NSObject, NSMenuDelegate {
+    var updated: [NSMenu] = []
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        updated.append(menu)
     }
 }
 

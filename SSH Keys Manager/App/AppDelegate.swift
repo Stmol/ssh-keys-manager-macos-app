@@ -55,7 +55,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         presenceCoordinator?.applyMode()
         installWindowDelegates()
-        ReadOnlyMenuValidation.installIfNeeded(model: model)
         KeysShortcutRouter.installIfNeeded(model: model)
         SidebarCollapseGuard.install(sharedSidebarWidthProvider: { [weak model] in
             model?.sidebarWidth ?? AppModel.sidebarIdealColumnWidth

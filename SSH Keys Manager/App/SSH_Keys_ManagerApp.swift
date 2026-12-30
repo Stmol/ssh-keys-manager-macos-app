@@ -49,6 +49,9 @@ struct SSH_Keys_ManagerApp: App {
             ConfigMenuCommands(model: model)
             TabCommands(model: model)
         }
+        .onChange(of: ReadOnlyMenuValidation(model: model), initial: true) {
+            ReadOnlyMenuValidation.scheduleRefresh()
+        }
 
         Window(SettingsView.windowTitle, id: SettingsView.windowID) {
             SettingsView(model: model)
