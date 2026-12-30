@@ -443,12 +443,12 @@ struct SSHKeyStore: @unchecked Sendable {
 
             guard result.terminationStatus == 0 else {
                 let message = result.standardError.isEmpty ? result.standardOutput : result.standardError
-                throw SSHKeyStoreError.keyGenerationFailed(message)
+                throw SSHKeyStoreError.keyGenerationFailed(.output(message))
             }
         } catch let error as SSHKeyStoreError {
             throw error
         } catch {
-            throw SSHKeyStoreError.keyGenerationFailed(error.localizedDescription)
+            throw SSHKeyStoreError.keyGenerationFailed(.underlying(error))
         }
     }
 
@@ -470,12 +470,12 @@ struct SSHKeyStore: @unchecked Sendable {
 
             guard result.terminationStatus == 0 else {
                 let message = result.standardError.isEmpty ? result.standardOutput : result.standardError
-                throw SSHKeyStoreError.passphraseChangeFailed(message)
+                throw SSHKeyStoreError.passphraseChangeFailed(.output(message))
             }
         } catch let error as SSHKeyStoreError {
             throw error
         } catch {
-            throw SSHKeyStoreError.passphraseChangeFailed(error.localizedDescription)
+            throw SSHKeyStoreError.passphraseChangeFailed(.underlying(error))
         }
     }
 
@@ -541,7 +541,7 @@ struct SSHKeyStore: @unchecked Sendable {
             let attributes = try fileManager.attributesOfItem(atPath: file.path)
             guard attributes[.type] as? FileAttributeType == .typeRegular,
                   attributes[.referenceCount] as? Int == 1 else {
-                throw SSHKeyStoreError.keyGenerationFailed("Expected a new regular key file.")
+                throw SSHKeyStoreError.keyGenerationFailed(.expectedRegularFile)
             }
             try fileManager.setAttributes([.posixPermissions: permissions], ofItemAtPath: file.path)
         }
@@ -713,7 +713,7 @@ struct SSHKeyStore: @unchecked Sendable {
             privateKeyPath: privateKeyURL.path,
             filePath: privateKeyURL.path,
             kind: .completePair,
-            type: displayName(for: publicKey.type),
+            type: normalizedType(for: publicKey.type),
             fingerprint: publicKey.fingerprint,
             comment: publicKey.comment,
             createdAt: creationDate(for: privateKeyURL),
@@ -732,7 +732,7 @@ struct SSHKeyStore: @unchecked Sendable {
                 privateKeyPath: nil,
                 filePath: fileURL.path,
                 kind: .publicKey,
-                type: displayName(for: publicKey.type),
+                type: normalizedType(for: publicKey.type),
                 fingerprint: publicKey.fingerprint,
                 comment: publicKey.comment,
                 createdAt: creationDate(for: fileURL),
@@ -754,7 +754,7 @@ struct SSHKeyStore: @unchecked Sendable {
             kind: .privateKey,
             type: privateKey.type,
             fingerprint: nil,
-            comment: "No public key",
+            comment: "",
             createdAt: creationDate(for: fileURL),
             isPassphraseProtected: privateKey.isPassphraseProtected,
             relativeDirectory: relativeDirectory
@@ -801,7 +801,7 @@ struct SSHKeyStore: @unchecked Sendable {
         return PublicKey(
             type: String(parts[0]),
             line: matchesType && !containsPrivateHeader ? String(line) : nil,
-            comment: comment.isEmpty ? "No comment" : comment,
+            comment: comment,
             fingerprint: fingerprint(forPublicKeyData: keyData)
         )
     }
@@ -816,15 +816,15 @@ struct SSHKeyStore: @unchecked Sendable {
 
         let type: String
         if contents.contains("-----BEGIN OPENSSH PRIVATE KEY-----") {
-            type = "OpenSSH Private Key"
+            type = "OPENSSH PRIVATE KEY"
         } else if contents.contains("-----BEGIN RSA PRIVATE KEY-----") {
-            type = "RSA Private Key"
+            type = "RSA PRIVATE KEY"
         } else if contents.contains("-----BEGIN EC PRIVATE KEY-----") {
-            type = "EC Private Key"
+            type = "EC PRIVATE KEY"
         } else if contents.contains("-----BEGIN DSA PRIVATE KEY-----") {
-            type = "DSA Private Key"
+            type = "DSA PRIVATE KEY"
         } else if contents.contains("-----BEGIN PRIVATE KEY-----") {
-            type = "Private Key"
+            type = "PRIVATE KEY"
         } else {
             return nil
         }
@@ -903,7 +903,7 @@ struct SSHKeyStore: @unchecked Sendable {
             || type.hasPrefix("sk-")
     }
 
-    nonisolated private func displayName(for type: String) -> String {
+    nonisolated private func normalizedType(for type: String) -> String {
         switch type {
         case "ssh-ed25519":
             return "ED25519"
@@ -912,9 +912,9 @@ struct SSHKeyStore: @unchecked Sendable {
         case let value where value.hasPrefix("ecdsa-"):
             return "ECDSA"
         case let value where value.hasPrefix("sk-ssh-ed25519"):
-            return "Security Key ED25519"
+            return "sk-ssh-ed25519"
         case let value where value.hasPrefix("sk-ecdsa"):
-            return "Security Key ECDSA"
+            return "sk-ecdsa"
         default:
             return type
         }

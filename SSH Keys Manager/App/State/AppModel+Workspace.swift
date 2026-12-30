@@ -2,8 +2,24 @@ import Foundation
 
 @MainActor
 extension AppModel {
+    enum PathSelectionError: Error {
+        case unreadableDirectory
+        case invalidSSHKeygen(ExternalToolStatus)
+
+        func message(using localization: L10n = .shared) -> String {
+            switch self {
+            case .unreadableDirectory:
+                return localization.resolve("Couldn’t open the SSH directory. Choose a readable folder.")
+            case .invalidSSHKeygen(let status):
+                let warning = status.warningMessage(using: localization)
+                    ?? localization.resolve("Choose a valid ssh-keygen executable.")
+                return localization.resolve("Path unchanged. \(warning)")
+            }
+        }
+    }
+
     @discardableResult
-    func changeSSHDirectory(to selectedPath: String) async -> String? {
+    func changeSSHDirectory(to selectedPath: String) async -> PathSelectionError? {
         let normalizedPath = SSHWorkspacePath.normalizeDirectoryPath(selectedPath)
         guard normalizedPath != sshDirectoryPath else {
             return nil
@@ -25,7 +41,7 @@ extension AppModel {
             _ = await (keysReload, configReload, subfoldersReload)
             return nil
         } catch {
-            return "Couldn’t open the SSH directory. Choose a readable folder."
+            return .unreadableDirectory
         }
     }
 
@@ -91,7 +107,7 @@ extension AppModel {
                     originalConfigEntries = []
                     selectedConfigEntryID = nil
                     isConfigFileMissing = true
-                    configErrorMessage = "Unable to create SSH config: \(error.localizedDescription)"
+                    configErrorDescription = { L10n.text("Unable to create SSH config: \(error.localizedDescription)") }
                 }
             }
         } catch {
@@ -100,7 +116,7 @@ extension AppModel {
     }
 
     @discardableResult
-    func setSSHKeygenPath(_ path: String) async -> String? {
+    func setSSHKeygenPath(_ path: String) async -> PathSelectionError? {
         let normalizedPath = ExternalToolPath.normalizeExecutablePath(
             path,
             defaultPath: ExternalTool.sshKeygen.defaultPath
@@ -108,8 +124,7 @@ extension AppModel {
         let status = await externalToolValidator.status(for: .sshKeygen, path: normalizedPath)
 
         guard status.isAvailable else {
-            let warning = status.warningMessage ?? "Choose a valid ssh-keygen executable."
-            return "Path unchanged. \(warning)"
+            return .invalidSSHKeygen(status)
         }
 
         applyValidatedSSHKeygenStatus(status)
@@ -119,7 +134,7 @@ extension AppModel {
     }
 
     @discardableResult
-    func resetSSHKeygenPath() async -> String? {
+    func resetSSHKeygenPath() async -> PathSelectionError? {
         await setSSHKeygenPath(ExternalTool.sshKeygen.defaultPath)
     }
 }
@@ -137,8 +152,8 @@ private extension AppModel {
         selectedConfigEntryID = nil
         loadedKeysDirectoryPath = nil
         loadedConfigDirectoryPath = nil
-        keyErrorMessage = nil
-        configErrorMessage = nil
+        keyErrorDescription = nil
+        configErrorDescription = nil
         isConfigFileMissing = false
         // The sheets die with the workspace that spawned them (round 9
         // G2): a captured-key sheet from the OLD workspace would act on

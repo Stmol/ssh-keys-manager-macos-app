@@ -50,7 +50,12 @@ enum SSHConfigIdentityFileCatalog {
 
 struct SSHConfigHostPropertyDefinition: Identifiable, Hashable, Sendable {
     let name: String
-    let comment: String
+    let comment: LocalizedStringResource
+
+    // The directive name identifies the menu item, independent of its localized hint.
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(name)
+    }
 
     var id: String {
         name

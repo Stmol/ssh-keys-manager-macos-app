@@ -10,6 +10,7 @@
 		A00000000000000000001001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000001 /* ContentView.swift */; };
 		A00000000000000000001002 /* SSH_Keys_ManagerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000002 /* SSH_Keys_ManagerApp.swift */; };
 		A00000000000000000001003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000003 /* Assets.xcassets */; };
+		A00000000000000000001FFF /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000FFF /* Localizable.xcstrings */; };
 		A00000000000000000001004 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000004 /* AppModel.swift */; };
 		A00000000000000000001005 /* AppTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000005 /* AppTab.swift */; };
 		A00000000000000000001007 /* SSHConfigEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000007 /* SSHConfigEntry.swift */; };
@@ -166,6 +167,7 @@
 		A000000000000000000010AC /* SidebarSearchField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000AC /* SidebarSearchField.swift */; };
 		A000000000000000000010AD /* SheetHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000AD /* SheetHeader.swift */; };
 		A000000000000000000010CD /* AppColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000CD /* AppColors.swift */; };
+		A000000000000000000010F9 /* StatusBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000F9 /* StatusBadge.swift */; };
 		A000000000000000000010CE /* SidebarRowIconTint.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000CE /* SidebarRowIconTint.swift */; };
 		A000000000000000000010CF /* SidebarSubtitleStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000CF /* SidebarSubtitleStyle.swift */; };
 		A000000000000000000010D0 /* AppSectionMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000D0 /* AppSectionMetrics.swift */; };
@@ -215,6 +217,7 @@
 		A00000000000000000000001 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A00000000000000000000002 /* SSH_Keys_ManagerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSH_Keys_ManagerApp.swift; sourceTree = "<group>"; };
 		A00000000000000000000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A00000000000000000000FFF /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		A00000000000000000000004 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		A00000000000000000000005 /* AppTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTab.swift; sourceTree = "<group>"; };
 		A00000000000000000000007 /* SSHConfigEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigEntry.swift; sourceTree = "<group>"; };
@@ -374,6 +377,7 @@
 		A000000000000000000000AC /* SidebarSearchField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarSearchField.swift; sourceTree = "<group>"; };
 		A000000000000000000000AD /* SheetHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetHeader.swift; sourceTree = "<group>"; };
 		A000000000000000000000CD /* AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColors.swift; sourceTree = "<group>"; };
+		A000000000000000000000F9 /* StatusBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBadge.swift; sourceTree = "<group>"; };
 		A000000000000000000000CE /* SidebarRowIconTint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarRowIconTint.swift; sourceTree = "<group>"; };
 		A000000000000000000000CF /* SidebarSubtitleStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarSubtitleStyle.swift; sourceTree = "<group>"; };
 		A000000000000000000000D0 /* AppSectionMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSectionMetrics.swift; sourceTree = "<group>"; };
@@ -685,6 +689,7 @@
 				A000000000000000000000AC /* SidebarSearchField.swift */,
 				A000000000000000000000AD /* SheetHeader.swift */,
 				A000000000000000000000CD /* AppColors.swift */,
+				A000000000000000000000F9 /* StatusBadge.swift */,
 				A000000000000000000000CE /* SidebarRowIconTint.swift */,
 				A000000000000000000000CF /* SidebarSubtitleStyle.swift */,
 				A000000000000000000000D0 /* AppSectionMetrics.swift */,
@@ -768,9 +773,18 @@
 				A00000000000000000002001 /* App */,
 				A00000000000000000000003 /* Assets.xcassets */,
 				A00000000000000000002004 /* Features */,
+				A00000000000000000002FFF /* Resources */,
 				A00000000000000000002002 /* Shared */,
 			);
 			path = "SSH Keys Manager";
+			sourceTree = "<group>";
+		};
+		A00000000000000000002FFF /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000FFF /* Localizable.xcstrings */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		A00000000000000000002014 /* Support */ = {
@@ -893,6 +907,8 @@
 			knownRegions = (
 				en,
 				Base,
+				ru,
+				"zh-Hans",
 			);
 			mainGroup = F763D5C42F99202000B0E8E2;
 			minimizedProjectReferenceProxies = 1;
@@ -920,6 +936,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A00000000000000000001003 /* Assets.xcassets in Resources */,
+				A00000000000000000001FFF /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1071,6 +1088,7 @@
 				A000000000000000000010AC /* SidebarSearchField.swift in Sources */,
 				A000000000000000000010AD /* SheetHeader.swift in Sources */,
 				A000000000000000000010CD /* AppColors.swift in Sources */,
+				A000000000000000000010F9 /* StatusBadge.swift in Sources */,
 				A000000000000000000010CE /* SidebarRowIconTint.swift in Sources */,
 				A000000000000000000010CF /* SidebarSubtitleStyle.swift in Sources */,
 				A000000000000000000010D0 /* AppSectionMetrics.swift in Sources */,

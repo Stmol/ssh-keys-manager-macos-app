@@ -20,7 +20,7 @@ struct SSHKeyList: View {
             } else if let errorMessage {
                 AppEmptyStateView(
                     content: AppEmptyStateContent(
-                        title: "Unable to Load SSH Keys",
+                        title: L10n.text("Unable to Load SSH Keys"),
                         message: errorMessage,
                         systemImage: "exclamationmark.triangle"
                     )

@@ -124,9 +124,12 @@ final class AppModel {
     }
 
     var isLoadingKeys = false
-    var keyErrorMessage: String?
     var isLoadingConfig = false
-    var configErrorMessage: String?
+    // Resolve persistent errors in the current language without repeating the operation.
+    var keyErrorDescription: (() -> String)?
+    var configErrorDescription: (() -> String)?
+    var keyErrorMessage: String? { keyErrorDescription?() }
+    var configErrorMessage: String? { configErrorDescription?() }
     var isConfigFileMissing = false
     var isCheckingConfigHosts = false
     var isChangingSSHDirectory = false

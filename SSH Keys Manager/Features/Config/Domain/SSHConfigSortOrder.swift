@@ -14,15 +14,15 @@ enum SSHConfigSortOrder: String, SortOrderOption {
     var title: String {
         switch self {
         case .original:
-            return "Default"
+            return L10n.text("Default")
         case .hostAscending:
-            return "Host A-Z"
+            return L10n.text("Host A-Z")
         case .hostDescending:
-            return "Host Z-A"
+            return L10n.text("Host Z-A")
         case .hostNameAscending:
-            return "HostName A-Z"
+            return L10n.text("HostName A-Z")
         case .hostNameDescending:
-            return "HostName Z-A"
+            return L10n.text("HostName Z-A")
         }
     }
 }

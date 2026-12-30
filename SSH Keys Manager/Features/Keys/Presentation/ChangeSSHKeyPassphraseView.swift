@@ -12,11 +12,11 @@ struct ChangeSSHKeyPassphraseView: View {
 
     var body: some View {
         AppSheetScaffold(
-            title: "Change Passphrase",
+            title: L10n.text("Change Passphrase"),
             subtitle: keyName,
             systemImage: "key.horizontal",
             width: 460,
-            confirmTitle: "Change",
+            confirmTitle: L10n.text("Change"),
             canConfirm: canSave,
             controller: submitController,
             onConfirm: save
@@ -24,27 +24,27 @@ struct ChangeSSHKeyPassphraseView: View {
             VStack(alignment: .leading, spacing: 12) {
                 AppFormCapsule {
                     GridRow {
-                        AppFormFieldLabel(title: "Current passphrase")
-                        AppFormTextField("Current passphrase", text: $oldPassphrase, inputMode: .secure, showsLabel: false)
+                        AppFormFieldLabel(title: L10n.text("Current passphrase"))
+                        AppFormTextField(L10n.text("Current passphrase"), text: $oldPassphrase, inputMode: .secure, showsLabel: false)
                     }
 
                     AppFormCapsuleDivider()
 
                     GridRow {
-                        AppFormFieldLabel(title: "New passphrase")
-                        AppFormTextField("New passphrase", text: $newPassphrase, inputMode: .secure, showsLabel: false)
+                        AppFormFieldLabel(title: L10n.text("New passphrase"))
+                        AppFormTextField(L10n.text("New passphrase"), text: $newPassphrase, inputMode: .secure, showsLabel: false)
                     }
 
                     AppFormCapsuleDivider()
 
                     GridRow {
-                        AppFormFieldLabel(title: "Confirm new passphrase")
-                        AppFormTextField("Confirm new passphrase", text: $confirmNewPassphrase, inputMode: .secure, showsLabel: false)
+                        AppFormFieldLabel(title: L10n.text("Confirm new passphrase"))
+                        AppFormTextField(L10n.text("Confirm new passphrase"), text: $confirmNewPassphrase, inputMode: .secure, showsLabel: false)
                     }
                 }
 
                 if !newPassphrasesMatch {
-                    FormErrorText(message: "Passphrases do not match.")
+                    FormErrorText(message: L10n.text("Passphrases do not match."))
                 }
 
                 if let errorMessage = submitController.errorMessage {

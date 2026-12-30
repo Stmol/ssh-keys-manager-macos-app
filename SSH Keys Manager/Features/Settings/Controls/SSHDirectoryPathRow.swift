@@ -3,7 +3,7 @@ import SwiftUI
 
 struct SSHDirectoryPathRow: View {
     @Bindable var model: AppModel
-    @State private var selectionError: String?
+    @State private var selectionError: AppModel.PathSelectionError?
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -21,15 +21,15 @@ struct SSHDirectoryPathRow: View {
         }
 
         if let selectionError {
-            ExternalToolWarning(message: selectionError)
+            ExternalToolWarning(message: selectionError.message())
         }
     }
 
     private func chooseFolder() {
         let panel = NSOpenPanel()
-        panel.title = "Choose SSH Directory"
-        panel.message = "Select the directory that contains SSH keys and the SSH config file."
-        panel.prompt = "Use Directory"
+        panel.title = L10n.text("Choose SSH Directory")
+        panel.message = L10n.text("Select the directory that contains SSH keys and the SSH config file.")
+        panel.prompt = L10n.text("Use Directory")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = false

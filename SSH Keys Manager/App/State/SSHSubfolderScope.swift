@@ -11,9 +11,9 @@ enum SSHSubfolderScope: String, CaseIterable, Identifiable, Sendable {
     nonisolated var title: String {
         switch self {
         case .allSubfolders:
-            "All subfolders"
+            L10n.text("All subfolders")
         case .selectedFolders:
-            "Selected folders"
+            L10n.text("Selected folders")
         }
     }
 }

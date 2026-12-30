@@ -12,12 +12,12 @@ struct ClipboardSafetySection: View {
                     items: AppPreferences.allowedClipboardClearSeconds.map {
                         AppFormMenuItem(title: clipboardClearTitle(for: $0), value: $0)
                     },
-                    help: "Choose when private key clipboard copies are cleared"
+                    help: L10n.text("Choose when private key clipboard copies are cleared")
                 )
             }
 
             SettingsToggleRow(
-                title: "Confirm before copying private keys",
+                title: L10n.text("Confirm before copying private keys"),
                 description: confirmationDescription,
                 help: confirmationDescription,
                 isOn: $model.confirmPrivateKeyCopy
@@ -31,24 +31,17 @@ struct ClipboardSafetySection: View {
 
     private var confirmationDescription: String {
         model.isPrivateKeyCopyConfirmationSuppressed
-            ? "Off until the app restarts. Turn this on to resume confirmations now."
-            : "Show a confirmation dialog before copying a private key to the clipboard."
+            ? L10n.text("Off until the app restarts. Turn this on to resume confirmations now.")
+            : L10n.text("Show a confirmation dialog before copying a private key to the clipboard.")
     }
 
     private func clipboardClearTitle(for seconds: Int) -> String {
-        switch seconds {
-        case 0:
-            "Disabled"
-        case 30:
-            "30 seconds"
-        case 60:
-            "1 minute"
-        case 120:
-            "2 minutes"
-        case 300:
-            "5 minutes"
-        default:
-            "\(seconds) seconds"
+        if seconds == 0 {
+            return L10n.text("Disabled")
         }
+        if seconds.isMultiple(of: 60) {
+            return L10n.text("\(seconds / 60) minutes")
+        }
+        return L10n.text("\(seconds) seconds")
     }
 }

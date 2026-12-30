@@ -4,7 +4,13 @@ import SwiftUI
 /// stretch to fill a form column without changing its native height.
 struct AppFormPopUpButton<Value: CaseIterable & Equatable>: NSViewRepresentable {
     @Binding var selection: Value
-    let title: KeyPath<Value, String>
+    private let titles: [String]
+
+    init(selection: Binding<Value>, title: KeyPath<Value, String>) {
+        _selection = selection
+        // Resolve labels while SwiftUI is tracking the parent view's language.
+        titles = Value.allCases.map { $0[keyPath: title] }
+    }
 
     func makeCoordinator() -> Coordinator {
         Coordinator(selection: $selection)
@@ -12,7 +18,6 @@ struct AppFormPopUpButton<Value: CaseIterable & Equatable>: NSViewRepresentable 
 
     func makeNSView(context: Context) -> NSPopUpButton {
         let popUp = NSPopUpButton(frame: .zero, pullsDown: false)
-        popUp.addItems(withTitles: context.coordinator.options.map { $0[keyPath: title] })
         popUp.target = context.coordinator
         popUp.action = #selector(Coordinator.selectionDidChange(_:))
         return popUp
@@ -21,6 +26,11 @@ struct AppFormPopUpButton<Value: CaseIterable & Equatable>: NSViewRepresentable 
     func updateNSView(_ popUp: NSPopUpButton, context: Context) {
         // Refresh the binding and read the committed value from this render pass.
         context.coordinator.selection = $selection
+        if popUp.itemTitles != titles {
+            popUp.removeAllItems()
+            popUp.addItems(withTitles: titles)
+            popUp.invalidateIntrinsicContentSize()
+        }
         if let index = context.coordinator.options.firstIndex(of: selection),
            index != popUp.indexOfSelectedItem {
             popUp.selectItem(at: index)

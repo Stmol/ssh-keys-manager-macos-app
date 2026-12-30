@@ -38,6 +38,9 @@ fastlane/test_output/
 timeline.xctimeline
 playground.xcworkspace
 
+# Local documentation
+/docs/
+
 # Temporary files
 *.swp
 *.tmp

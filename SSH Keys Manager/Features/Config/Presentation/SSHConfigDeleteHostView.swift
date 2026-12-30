@@ -9,11 +9,11 @@ struct DeleteSSHConfigHostView: View {
 
     var body: some View {
         AppSheetScaffold(
-            title: "Delete Host Entry",
+            title: L10n.text("Delete Host Entry"),
             subtitle: entry.host,
             systemImage: "trash",
             width: 420,
-            confirmTitle: "Delete Entry",
+            confirmTitle: L10n.text("Delete Entry"),
             confirmSystemImage: "trash",
             confirmTone: .destructive,
             confirmDeliberate: true,

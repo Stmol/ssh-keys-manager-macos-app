@@ -42,7 +42,7 @@ struct NotificationBannerView: View {
 #Preview("Success Notification") {
     NotificationPreviewHost(
         notification: AppNotification(
-            message: "Copied public key",
+            localizedMessage: "Copied to clipboard",
             kind: .success
         )
     )
@@ -51,7 +51,7 @@ struct NotificationBannerView: View {
 #Preview("Danger Notification") {
     NotificationPreviewHost(
         notification: AppNotification(
-            message: "Unable to delete key: permission denied",
+            localizedMessage: "Couldn’t copy to the clipboard. Try again.",
             kind: .danger
         )
     )
@@ -60,7 +60,7 @@ struct NotificationBannerView: View {
 #Preview("Warning Notification") {
     NotificationPreviewHost(
         notification: AppNotification(
-            message: "Operation is unavailable.",
+            localizedMessage: "Operation is unavailable.",
             kind: .warning
         )
     )
@@ -69,7 +69,7 @@ struct NotificationBannerView: View {
 #Preview("Long Notification") {
     NotificationPreviewHost(
         notification: AppNotification(
-            message: "Duplicated key, but could not refresh SSH keys: the selected directory is unavailable.",
+            localizedMessage: "Couldn’t read the private key. Check the file and its permissions.",
             kind: .danger
         )
     )

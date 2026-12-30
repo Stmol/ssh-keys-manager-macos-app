@@ -54,23 +54,23 @@ struct SSHKeysView: View {
     private var keyDetailEmptyState: AppEmptyStateContent {
         if model.isLoadingKeys {
             return AppEmptyStateContent(
-                title: "Loading SSH Keys",
-                message: "Please wait while the app reads the selected SSH workspace.",
+                title: L10n.text("Loading SSH Keys"),
+                message: L10n.text("Please wait while the app reads the selected SSH workspace."),
                 systemImage: "arrow.clockwise"
             )
         }
 
         if let errorMessage = model.keyErrorMessage {
             return AppEmptyStateContent(
-                title: "SSH Keys Unavailable",
+                title: L10n.text("SSH Keys Unavailable"),
                 message: errorMessage,
                 systemImage: "exclamationmark.triangle"
             )
         }
 
         return AppEmptyStateContent(
-            title: "Select a Key",
-            message: "Choose a key in the sidebar to display its details.",
+            title: L10n.text("Select a Key"),
+            message: L10n.text("Choose a key in the sidebar to display its details."),
             systemImage: "key"
         )
     }
@@ -80,12 +80,12 @@ extension AppSidebarToolbar {
     var keysActions: some View {
         SidebarToolbarActions(
             width: $model.sidebarWidth,
-            overflowHelp: "Refresh, sort, and filter SSH keys",
+            overflowHelp: L10n.text("Refresh, sort, and filter SSH keys"),
             primary: generateKeyButton
         ) { isWide in
             ToolbarRefreshButton(
-                title: "Refresh Keys",
-                help: "Refresh SSH keys from the selected directory",
+                title: L10n.text("Refresh Keys"),
+                help: L10n.text("Refresh SSH keys from the selected directory"),
                 isDisabled: model.isLoadingKeys
             ) {
                 model.loadKeys()
@@ -93,8 +93,8 @@ extension AppSidebarToolbar {
 
             SortOrderMenu(
                 sortOrder: $model.keySortOrder,
-                help: "Sort SSH keys",
-                accessibilityLabel: "Sort SSH keys",
+                help: L10n.text("Sort SSH keys"),
+                accessibilityLabel: L10n.text("Sort SSH keys"),
                 showsIconOnlyLabel: isWide
             )
 
@@ -120,7 +120,7 @@ extension AppSidebarToolbar {
         // states the policy instead of leaving the enabled button reading
         // as an oversight.
         .help(model.isReadOnlyModeEnabled
-            ? "Read-only mode blocks changes to existing files. Creating new files stays allowed."
-            : "Generate a new private and public SSH key pair")
+            ? L10n.text("Read-only mode blocks changes to existing files. Creating new files stays allowed.")
+            : L10n.text("Generate a new private and public SSH key pair"))
     }
 }

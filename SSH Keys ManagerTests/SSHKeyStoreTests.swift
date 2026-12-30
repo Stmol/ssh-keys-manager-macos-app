@@ -236,7 +236,7 @@ final class SSHKeyStoreTests: XCTestCase {
         let keys = try SSHKeyStore().loadKeys(from: directory.path).otherKeys
         let privateKey = try XCTUnwrap(keys.first { $0.kind == .privateKey })
         let publicKey = try XCTUnwrap(keys.first { $0.kind == .publicKey })
-        XCTAssertEqual(privateKey.passphraseStatus, "no")
+        XCTAssertEqual(privateKey.passphraseStatus, L10n.text("no"))
         XCTAssertNil(publicKey.passphraseStatus)
         XCTAssertNil(privateKey.fingerprint)
         let fingerprint = try XCTUnwrap(publicKey.fingerprint)
@@ -257,7 +257,7 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertEqual(pasteboard.string(forType: .string), fingerprint)
         let notification = try XCTUnwrap(model.notification)
         XCTAssertEqual(notification.kind, .success)
-        XCTAssertEqual(notification.message, "Copied to clipboard")
+        XCTAssertEqual(notification.message, L10n.text("Copied to clipboard"))
 
         SSHKeyActions(model: model).copyValue(publicKey.fingerprint)
         XCTAssertNotEqual(try XCTUnwrap(model.notification).id, notification.id)
@@ -358,7 +358,7 @@ final class SSHKeyStoreTests: XCTestCase {
         let key = try completePair(named: "encrypted_rsa", in: directory)
 
         XCTAssertTrue(key.isPassphraseProtected)
-        XCTAssertEqual(key.passphraseStatus, "yes")
+        XCTAssertEqual(key.passphraseStatus, L10n.text("yes"))
     }
 
     func testLoadKeysWithAllSubfoldersIncludesNestedKeysAndQualifiesDisplayNames() throws {
@@ -828,7 +828,7 @@ final class SSHKeyStoreTests: XCTestCase {
 
         XCTAssertEqual(model.configHostStatuses[invalidPortEntry.id], .error)
         XCTAssertEqual(model.configHostStatuses[runtimeErrorEntry.id], .error)
-        XCTAssertEqual(model.notification?.message, "Could not fully check 2 hosts")
+        XCTAssertEqual(model.notification?.message, L10n.text("Could not fully check \(2) hosts"))
         XCTAssertEqual(model.notification?.kind, .warning)
     }
 
@@ -2073,6 +2073,30 @@ final class SSHKeyStoreTests: XCTestCase {
         }
     }
 
+    func testStoredKeygenErrorsRelocalizeNestedReasonsAndPreserveToolOutput() throws {
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let localization = L10n(suiteName: suite)
+        let path = "/tmp/ssh-keygen"
+        let timeout = SSHKeyStoreError.keyGenerationFailed(.underlying(ProcessRunnerError.timedOut(path, 60)))
+        let terminal = SSHKeyStoreError.passphraseChangeFailed(.underlying(ProcessRunnerError.pseudoTerminalUnavailable(EIO)))
+        let file = SSHKeyStoreError.keyGenerationFailed(.expectedRegularFile)
+        let output = "Expected a new regular key file."
+        let external = SSHKeyStoreError.keyGenerationFailed(.output(output))
+
+        for language in ["en", "ru"] {
+            localization.language = language
+            let timeoutDetail = localization.resolve("\(path) did not finish within \(60) seconds.")
+            let terminalDetail = localization.resolve("Unable to allocate a pseudo-terminal: \(String(cString: strerror(EIO)))")
+            let fileDetail = localization.resolve("Expected a new regular key file.")
+            XCTAssertEqual(timeout.message(using: localization), localization.resolve("Unable to generate the SSH key: \(timeoutDetail)"))
+            XCTAssertEqual(terminal.message(using: localization), localization.resolve("Unable to change the key passphrase: \(terminalDetail)"))
+            XCTAssertEqual(file.message(using: localization), localization.resolve("Unable to generate the SSH key: \(fileDetail)"))
+            XCTAssertEqual(external.message(using: localization), localization.resolve("Unable to generate the SSH key: \(output)"))
+        }
+    }
+
     func testGenerateKeyRemovesPartialFilesWhenSSHKeygenFails() async throws {
         let directory = try makeTemporaryDirectory()
         let failingSSHKeygenURL = try writeFailingSSHKeygenScript(in: directory)
@@ -2087,7 +2111,7 @@ final class SSHKeyStoreTests: XCTestCase {
             _ = try await SSHKeyStore(sshKeygenURL: failingSSHKeygenURL).generateKey(request, in: directory.path)
             XCTFail("Expected an error, but none was thrown")
         } catch {
-            guard case SSHKeyStoreError.keyGenerationFailed(let message) = error else {
+            guard case SSHKeyStoreError.keyGenerationFailed(.output(let message)) = error else {
                 XCTFail("Expected keyGenerationFailed, got \(error)")
                 return
             }
@@ -2155,7 +2179,11 @@ final class SSHKeyStoreTests: XCTestCase {
             }
 
             XCTAssertEqual(path, normalizedExternalToolPath(missingSSHKeygenURL.path))
-            XCTAssertTrue(error.localizedDescription.contains("ssh-keygen was not found"))
+            let displayPath = ExternalToolPath.displayPath(for: path)
+            XCTAssertEqual(
+                error.localizedDescription,
+                L10n.text("ssh-keygen was not found at \(displayPath). Choose the binary in Settings to enable key generation and passphrase changes.")
+            )
         }
 
         XCTAssertFalse(fileManager.fileExists(atPath: directory.appendingPathComponent("id_missing_tool").path))
@@ -2182,7 +2210,11 @@ final class SSHKeyStoreTests: XCTestCase {
             }
 
             XCTAssertEqual(path, normalizedExternalToolPath(nonExecutableSSHKeygenURL.path))
-            XCTAssertTrue(error.localizedDescription.contains("is not executable"))
+            let displayPath = ExternalToolPath.displayPath(for: path)
+            XCTAssertEqual(
+                error.localizedDescription,
+                L10n.text("ssh-keygen at \(displayPath) is not executable. Choose a valid binary in Settings.")
+            )
         }
 
         XCTAssertFalse(fileManager.fileExists(atPath: directory.appendingPathComponent("id_non_executable_tool").path))
@@ -2212,7 +2244,11 @@ final class SSHKeyStoreTests: XCTestCase {
             }
 
             XCTAssertEqual(path, normalizedExternalToolPath(missingSSHKeygenURL.path))
-            XCTAssertTrue(error.localizedDescription.contains("ssh-keygen was not found"))
+            let displayPath = ExternalToolPath.displayPath(for: path)
+            XCTAssertEqual(
+                error.localizedDescription,
+                L10n.text("ssh-keygen was not found at \(displayPath). Choose the binary in Settings to enable key generation and passphrase changes.")
+            )
         }
     }
 
@@ -2308,7 +2344,10 @@ final class SSHKeyStoreTests: XCTestCase {
             XCTAssertNil(model.selectedConfigEntryID)
             XCTAssertNil(model.loadedConfigDirectoryPath)
             XCTAssertEqual(model.notification?.kind, .warning)
-            XCTAssertTrue(model.configErrorMessage?.contains("Refresh Config") == true)
+            let operation = adding
+                ? L10n.text("Added SSH config host \(request.host)")
+                : L10n.text("Updated SSH config host \(request.host)")
+            assertConfigReloadWarning(model.configErrorMessage, after: operation)
         }
     }
 
@@ -2344,9 +2383,43 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertNil(model.selectedConfigEntryID)
         XCTAssertNil(model.loadedConfigDirectoryPath)
         let message = try XCTUnwrap(model.configErrorMessage)
-        XCTAssertTrue(message.contains("Deleted SSH config host work"))
-        XCTAssertTrue(message.contains("Refresh Config"))
+        let operation = L10n.text("Deleted SSH config host \(entry.host)")
+        assertConfigReloadWarning(message, after: operation)
         XCTAssertEqual(model.notification?.message, message)
+
+        let warning = try XCTUnwrap(model.notification)
+        let localization = L10n(suiteName: suite)
+        for language in ["en", "ru"] {
+            localization.language = language
+            let deleted = localization.resolve("Deleted SSH config host \(entry.host)")
+            let expected = localization.resolve("\(deleted), but the list couldn’t reload. Choose Refresh Config to try again.")
+            XCTAssertEqual(warning.message(using: localization), expected)
+        }
+    }
+
+    @MainActor
+    func testVisibleNotificationChangesLanguageWithoutReplacingTimedBanner() throws {
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = AppPreferences(userDefaults: defaults)
+        preferences.setSSHDirectoryPath(try makeTemporaryDirectory().path)
+        let model = AppModel(dependencies: AppModelDependencies(
+            keyStorage: RecordingSSHKeyStorage(),
+            configStorage: RecordingSSHConfigStorage(),
+            keyActions: SSHKeyFileActions(),
+            preferences: preferences
+        ))
+        let localization = L10n(suiteName: suite)
+        localization.language = "en"
+        model.showNotification("Read-only mode is off", kind: .success, fixedDuration: .seconds(1.5))
+        let banner = try XCTUnwrap(model.notification)
+        XCTAssertEqual(banner.message(using: localization), "Read-only mode is off")
+
+        localization.language = "ru"
+        XCTAssertEqual(banner.message(using: localization), localization.resolve("Read-only mode is off"))
+        XCTAssertEqual(model.notification?.id, banner.id)
+        XCTAssertEqual(banner.fixedDuration, .seconds(1.5))
     }
 
     @MainActor
@@ -2390,7 +2463,7 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertEqual(deletedHosts, ["second"])
         XCTAssertEqual(configHosts, ["first", "third"])
         XCTAssertEqual(selectedConfigEntryID, updatedSelectedID)
-        XCTAssertEqual(notificationMessage, "Deleted SSH config host second")
+        XCTAssertEqual(notificationMessage, L10n.text("Deleted SSH config host \(initialEntries[1].host)"))
         XCTAssertNil(configErrorMessage)
     }
 
@@ -2423,7 +2496,7 @@ final class SSHKeyStoreTests: XCTestCase {
         let notificationMessage = model.notification?.message
         XCTAssertTrue(configEntries.isEmpty)
         XCTAssertNil(selectedConfigEntryID)
-        XCTAssertEqual(notificationMessage, "Deleted SSH config host solo")
+        XCTAssertEqual(notificationMessage, L10n.text("Deleted SSH config host \(initialEntry.host)"))
     }
 
     func testIdentityFileOptionsIncludeAllPrivateKeysDeduplicateAndUseTildePaths() {
@@ -2509,7 +2582,7 @@ final class SSHKeyStoreTests: XCTestCase {
             let notification = try XCTUnwrap(model.notification)
             XCTAssertNotEqual(notification.id, previousID)
             XCTAssertEqual(notification.kind, .success)
-            XCTAssertEqual(notification.message, "Copied to clipboard")
+            XCTAssertEqual(notification.message, L10n.text("Copied to clipboard"))
         }
     }
 
@@ -2562,7 +2635,8 @@ final class SSHKeyStoreTests: XCTestCase {
         }
 
         let keyErrorMessage = model.keyErrorMessage
-        XCTAssertEqual(keyErrorMessage, "Unable to rename \(keyName): Use a file name without path separators.")
+        let reason = L10n.text("Use a file name without path separators.")
+        XCTAssertEqual(keyErrorMessage, L10n.text("Unable to rename \(keyName): \(reason)"))
     }
 
     @MainActor
@@ -2656,7 +2730,7 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertTrue(model.originalConfigEntries.isEmpty)
         XCTAssertNil(model.selectedConfigEntryID)
         XCTAssertNil(model.loadedConfigDirectoryPath)
-        XCTAssertTrue(model.configErrorMessage?.contains("Refresh Config") == true)
+        assertConfigReloadWarning(model.configErrorMessage, after: L10n.text("Renamed SSH key"))
         XCTAssertEqual(model.notification?.kind, .warning)
     }
 
@@ -2708,7 +2782,8 @@ final class SSHKeyStoreTests: XCTestCase {
     @MainActor
     func testDuplicateSelectedKeyPropagatesFailureAndKeepsErrorMessage() async {
         let key = makeKeyItem(name: "id_ed25519")
-        let keyStorage = FakeSSHKeyStorage(duplicateError: SSHKeyStoreError.keyNameAlreadyExists("id_ed25519_copy"))
+        let duplicateName = "id_ed25519_copy"
+        let keyStorage = FakeSSHKeyStorage(duplicateError: SSHKeyStoreError.keyNameAlreadyExists(duplicateName))
         let model = AppModel(
             keys: [key],
             dependencies: AppModelDependencies(
@@ -2722,7 +2797,7 @@ final class SSHKeyStoreTests: XCTestCase {
         model.selectedKeyID = selectedKeyID
 
         do {
-            try await model.duplicateSelectedKey(to: "id_ed25519_copy")
+            try await model.duplicateSelectedKey(to: duplicateName)
             XCTFail("Expected duplicateSelectedKey to throw")
         } catch {
             guard case SSHKeyStoreError.keyNameAlreadyExists("id_ed25519_copy") = error else {
@@ -2732,9 +2807,10 @@ final class SSHKeyStoreTests: XCTestCase {
         }
 
         let keyErrorMessage = model.keyErrorMessage
+        let reason = L10n.text("A key file named \(duplicateName) already exists.")
         XCTAssertEqual(
             keyErrorMessage,
-            "Unable to duplicate \(keyName): A key file named id_ed25519_copy already exists."
+            L10n.text("Unable to duplicate \(keyName): \(reason)")
         )
     }
 
@@ -3004,7 +3080,7 @@ final class SSHKeyStoreTests: XCTestCase {
             XCTAssertEqual(error as? ReadOnlyModeRestrictionError, .unavailable)
         }
 
-        XCTAssertEqual(model.notification?.message, ReadOnlyModeRestrictionError.unavailable.notificationMessage)
+        XCTAssertEqual(model.notification?.message, L10n.text(ReadOnlyModeRestrictionError.unavailable.notificationMessage))
         XCTAssertEqual(model.notification?.kind, .warning)
     }
 
@@ -3107,7 +3183,7 @@ final class SSHKeyStoreTests: XCTestCase {
             XCTAssertEqual(error as? ReadOnlyModeRestrictionError, .unavailable)
         }
 
-        XCTAssertEqual(model.notification?.message, ReadOnlyModeRestrictionError.unavailable.notificationMessage)
+        XCTAssertEqual(model.notification?.message, L10n.text(ReadOnlyModeRestrictionError.unavailable.notificationMessage))
         XCTAssertEqual(model.notification?.kind, .warning)
     }
 
@@ -3319,7 +3395,7 @@ final class SSHKeyStoreTests: XCTestCase {
         await model.createEmptyConfigFile()
 
         XCTAssertTrue(fileManager.fileExists(atPath: configURL.path))
-        XCTAssertEqual(model.notification?.message, "Created SSH config file")
+        XCTAssertEqual(model.notification?.message, L10n.text("Created SSH config file"))
         XCTAssertFalse(model.isConfigFileMissing)
     }
 
@@ -3526,8 +3602,17 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertEqual(model.sshKeygenPath, previousPath)
         XCTAssertEqual(preferences.sshKeygenPath, previousPath)
         assertExternalToolStatus(model.sshKeygenStatus, is: .available, path: previousPath)
-        XCTAssertTrue(selectionError?.contains(invalidBinaryURL.lastPathComponent) == true)
-        XCTAssertTrue(selectionError?.contains("Choose the real ssh-keygen binary") == true)
+        XCTAssertTrue(selectionError?.message().contains(invalidBinaryURL.lastPathComponent) == true)
+        let displayPath = ExternalToolPath.displayPath(for: invalidBinaryURL.path)
+        let resource: LocalizedStringResource = "The file at \(displayPath) does not behave like ssh-keygen. Choose the real ssh-keygen binary in Settings."
+        let warning = L10n.text(resource)
+        XCTAssertEqual(selectionError?.message(), L10n.text("Path unchanged. \(warning)"))
+        let localization = L10n(suiteName: suiteName)
+        for language in ["en", "ru"] {
+            localization.language = language
+            let detail = localization.resolve(resource)
+            XCTAssertEqual(selectionError?.message(using: localization), localization.resolve("Path unchanged. \(detail)"))
+        }
         XCTAssertNil(model.notification)
         let updates = await keyStorage.sshKeygenPathUpdatesSnapshot()
         XCTAssertEqual(updates, [])
@@ -3634,7 +3719,13 @@ final class SSHKeyStoreTests: XCTestCase {
         )
 
         let selectionError = await model.changeSSHDirectory(to: directory.appending(path: "missing").path)
-        XCTAssertTrue(selectionError?.contains("Choose a readable folder") == true)
+        let resource: LocalizedStringResource = "Couldn’t open the SSH directory. Choose a readable folder."
+        XCTAssertEqual(selectionError?.message(), L10n.text(resource))
+        let localization = L10n(suiteName: suiteName)
+        for language in ["en", "ru"] {
+            localization.language = language
+            XCTAssertEqual(selectionError?.message(using: localization), localization.resolve(resource))
+        }
         XCTAssertNil(model.notification)
         XCTAssertEqual(model.sshDirectoryPath, normalizedPath)
         XCTAssertEqual(preferences.sshDirectoryPath, normalizedPath)
@@ -3885,7 +3976,8 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertTrue(model.isConfigFileMissing)
         XCTAssertTrue(model.configEntries.isEmpty)
         XCTAssertNotNil(model.configErrorMessage)
-        XCTAssertTrue(model.configErrorMessage?.hasPrefix("Unable to create SSH config:") == true)
+        let reason = TestError.expectedFailure.localizedDescription
+        XCTAssertEqual(model.configErrorMessage, L10n.text("Unable to create SSH config: \(reason)"))
     }
 
     @MainActor
@@ -4002,6 +4094,14 @@ final class SSHKeyStoreTests: XCTestCase {
         default:
             XCTFail("Expected \(expectedStatus), got \(status)", file: file, line: line)
         }
+    }
+
+    private func assertConfigReloadWarning(
+        _ message: String?, after operation: String, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let expected = L10n.text("\(operation), but the list couldn’t reload. Choose Refresh Config to try again.")
+        XCTAssertEqual(message, expected, file: file, line: line)
+        XCTAssertTrue(message?.contains(L10n.text("Refresh Config")) == true, file: file, line: line)
     }
 
     private func normalizedExternalToolPath(_ path: String) -> String {

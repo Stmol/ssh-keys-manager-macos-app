@@ -54,12 +54,12 @@ struct SSHConfigHostEditorView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     AppFormCapsule {
                         GridRow {
-                            AppFormFieldLabel(title: "Host alias")
-                            AppFormTextField("Host alias", text: $host, showsLabel: false)
+                            AppFormFieldLabel(title: L10n.text("Host alias"))
+                            AppFormTextField(L10n.text("Host alias"), text: $host, showsLabel: false)
                         }
                     }
 
-                    FormHintText(text: validationError == .emptyHost ? "Enter a host alias to continue." : mode.helperText)
+                    FormHintText(text: validationError == .emptyHost ? L10n.text("Enter a host alias to continue.") : mode.helperText)
                 }
 
                 Divider()
@@ -197,15 +197,15 @@ struct SSHConfigHostEditorView: View {
                 AppFormMenuPicker(
                     selection: propertyBinding.name,
                     items: propertyMenuItems(for: property),
-                    help: "Select SSH config property"
+                    help: L10n.text("Select SSH config property")
                 )
                 .frame(width: propertyPickerWidth, alignment: .leading)
                 .frame(height: AppFormControlMetrics.height, alignment: .center)
 
                 HStack(alignment: .center, spacing: 10) {
                     AppFormTextField(
-                        "Value",
-                        placeholder: property.definition.comment,
+                        L10n.text("Value"),
+                        placeholder: L10n.text(property.definition.comment),
                         text: propertyBinding.value,
                         showsLabel: false
                     )
@@ -228,7 +228,7 @@ struct SSHConfigHostEditorView: View {
 
                 AppFormPlainIconButton(
                     systemImage: "minus.circle",
-                    help: "Remove property",
+                    help: L10n.text("Remove property"),
                     action: {
                         removeProperty(withID: property.id)
                     }
@@ -248,10 +248,10 @@ struct SSHConfigHostEditorView: View {
 
     private var identityFileMenuHelp: String {
         if identityFileMenuItems.isEmpty {
-            return "No loaded private keys available"
+            return L10n.text("No loaded private keys available")
         }
 
-        return "Select loaded private key path"
+        return L10n.text("Select loaded private key path")
     }
 
     private func removeProperty(withID id: SSHConfigHostPropertyValue.ID) {
@@ -342,10 +342,10 @@ private struct AddSSHConfigPropertyMenu: View {
 
     var body: some View {
         AppFormMenuButton(
-            title: "Add Property",
+            title: L10n.text("Add Property"),
             systemImage: "plus.circle",
             items: menuItems,
-            help: "Add SSH config property",
+            help: L10n.text("Add SSH config property"),
             onSelect: onSelect
         )
     }
@@ -367,14 +367,14 @@ private struct SSHConfigPropertyMoveControls: View {
         VStack(spacing: 2) {
             moveButton(
                 systemName: "chevron.up",
-                help: "Move property up",
+                help: L10n.text("Move property up"),
                 isVisible: canMoveUp,
                 action: onMoveUp
             )
 
             moveButton(
                 systemName: "chevron.down",
-                help: "Move property down",
+                help: L10n.text("Move property down"),
                 isVisible: canMoveDown,
                 action: onMoveDown
             )
