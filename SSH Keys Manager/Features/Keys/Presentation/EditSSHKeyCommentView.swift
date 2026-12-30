@@ -50,7 +50,7 @@ struct EditSSHKeyCommentView: View {
                         // save shortcut is Command-Return (see the
                         // scaffold's confirm button) and Esc stays the
                         // cancel path.
-                        TextField("Comment", text: $comment, axis: .vertical)
+                        TextField(L10n.text("Comment"), text: $comment, axis: .vertical)
                             .lineLimit(3...8)
                             .font(.body)
                             .onKeyPress(phases: .down) { press in
@@ -60,7 +60,7 @@ struct EditSSHKeyCommentView: View {
                                 comment.append("\n")
                                 return .handled
                             }
-                            .accessibilityLabel("Comment")
+                            .accessibilityLabel(L10n.text("Comment"))
                     }
                 }
 

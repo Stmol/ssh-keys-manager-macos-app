@@ -4,7 +4,7 @@ struct SSHKeyActionsView: View {
     let key: SSHKeyItem
     let actions: SSHKeyActions
     @Environment(\.colorScheme) private var colorScheme
-    @ScaledMetric(relativeTo: .body) private var copyLabelWidth: CGFloat = 150
+    @ScaledMetric(relativeTo: .body) private var copyLabelMinWidth: CGFloat = 150
     @ScaledMetric(relativeTo: .body) private var copyLabelMinHeight: CGFloat = 20
 
     var body: some View {
@@ -74,8 +74,7 @@ struct SSHKeyActionsView: View {
     private func copyButton(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
-                .frame(width: copyLabelWidth)
-                .frame(minHeight: copyLabelMinHeight)
+                .frame(minWidth: copyLabelMinWidth, minHeight: copyLabelMinHeight)
         }
         .buttonStyle(.bordered)
         .buttonBorderShape(.capsule)

@@ -30,17 +30,15 @@ struct SSHSubfolderSelectionSheet: View {
                 AppFormCapsule {
                     GridRow {
                         AppFormFieldLabel(title: L10n.text("Search folders"))
-                        TextField("Search folders", text: $searchText)
+                        TextField(L10n.text("Search folders"), text: $searchText)
+                            .frame(minWidth: 100)
                     }
                 }
 
-                AppButton(L10n.text("Select All"), action: selectAllFiltered)
-                    .disabled(filteredFolders.allSatisfy(selection.contains))
-                    .help("Select all folders shown in the list")
-
-                AppButton(L10n.text("Select None"), action: deselectAllFiltered)
-                    .disabled(!filteredFolders.contains(where: selection.contains))
-                    .help("Deselect all folders shown in the list")
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { selectionButtons }
+                    VStack(alignment: .trailing, spacing: 8) { selectionButtons }
+                }
             }
 
             SSHSubfolderSelectionList(
@@ -60,6 +58,16 @@ struct SSHSubfolderSelectionSheet: View {
         }
         .padding(24)
         .frame(width: 480)
+    }
+
+    @ViewBuilder private var selectionButtons: some View {
+        AppButton(L10n.text("Select All"), action: selectAllFiltered)
+            .disabled(filteredFolders.allSatisfy(selection.contains))
+            .help("Select all folders shown in the list")
+
+        AppButton(L10n.text("Select None"), action: deselectAllFiltered)
+            .disabled(!filteredFolders.contains(where: selection.contains))
+            .help("Deselect all folders shown in the list")
     }
 
     private var filteredFolders: [String] {

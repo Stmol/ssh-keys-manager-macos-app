@@ -52,7 +52,7 @@ struct GenerateSSHKeyView: View {
                 // longest label across all capsules. Re-reports on Dynamic
                 // Type changes, so the column re-measures instead of
                 // clipping.
-                Text("Confirm passphrase")
+                Text(L10n.text("Confirm passphrase"))
                     .font(.body)
                     .hidden()
                     .onGeometryChange(for: CGFloat.self) { proxy in
@@ -135,7 +135,7 @@ struct GenerateSSHKeyView: View {
                         // disarmed by the same onKeyPress mechanism as Edit
                         // Comment), so the sheet's Generate shortcut is
                         // Command-Return (see the scaffold's confirm button).
-                        TextField("Comment", text: $comment, axis: .vertical)
+                        TextField(L10n.text("Comment"), text: $comment, axis: .vertical)
                             .lineLimit(3...8)
                             .font(.body)
                             .onKeyPress(phases: .down) { press in
@@ -145,7 +145,7 @@ struct GenerateSSHKeyView: View {
                                 comment.append("\n")
                                 return .handled
                             }
-                            .accessibilityLabel("Comment")
+                            .accessibilityLabel(L10n.text("Comment"))
                     }
                 }
 

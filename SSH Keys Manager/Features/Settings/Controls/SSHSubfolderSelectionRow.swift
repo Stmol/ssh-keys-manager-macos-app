@@ -20,6 +20,7 @@ struct SSHSubfolderSelectionRow: View {
                 selectedFolders: model.selectedSubfolders,
                 onApply: model.setSelectedSubfolders
             )
+            .environment(\.locale, L10n.locale)
         }
     }
 
