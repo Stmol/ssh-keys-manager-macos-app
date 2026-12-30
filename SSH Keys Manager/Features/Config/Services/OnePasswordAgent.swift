@@ -4,7 +4,9 @@ import Foundation
 /// Only `ssh-add -L` is used, which returns public keys.
 nonisolated struct OnePasswordAgent: SSHAgentKeyProviding {
     static let socketPath = "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
-    static let publicKeyFolderName = "1password"
+    /// Not "1password": 1Password owns `~/.ssh/1Password` and may delete it,
+    /// and both names are the same folder on a case-insensitive disk.
+    static let publicKeyFolderName = "agent-keys"
 
     private let socketURL: URL
     private let sshAddURL: URL
@@ -20,8 +22,14 @@ nonisolated struct OnePasswordAgent: SSHAgentKeyProviding {
     /// `IdentityFile` value for a key saved in the given SSH directory.
     static func identityFileValue(for key: SSHAgentKey, inDirectory directoryPath: String) -> String {
         let directory = SSHWorkspacePath.displayPath(for: directoryPath)
-        let path = "\(directory == "/" ? "" : directory)/\(publicKeyFolderName)/\(key.fileName)"
-        return path.contains(where: \.isWhitespace) ? "\"\(path)\"" : path
+        return SSHWorkspacePath.configValue(
+            for: "\(directory == "/" ? "" : directory)/\(publicKeyFolderName)/\(key.fileName)"
+        )
+    }
+
+    static func isSocketValue(_ value: String) -> Bool {
+        let path = value.trimmingCharacters(in: CharacterSet(charactersIn: "\"' "))
+        return (path as NSString).expandingTildeInPath == (socketPath as NSString).expandingTildeInPath
     }
 
     func loadKeys() async -> [SSHAgentKey] {

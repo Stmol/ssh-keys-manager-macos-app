@@ -21,6 +21,7 @@ struct SSHConfigHostEditorView: View {
     @State private var host: String
     @State private var properties: [SSHConfigHostPropertyValue]
     @State private var agentOptions: [SSHConfigIdentityFileOption] = []
+    @State private var replacedAgentProperties: [SSHConfigHostPropertyValue]?
     @State private var submitController = AsyncActionController()
     @State private var moveControlSnapshot: [SSHConfigHostPropertyValue.ID: SSHConfigPropertyMoveAvailability] = [:]
     @State private var moveControlResetTask: Task<Void, Never>?
@@ -232,7 +233,11 @@ struct SSHConfigHostEditorView: View {
                             sections: identityFileMenuSections,
                             help: identityFileMenuHelp,
                             onSelect: { option in
-                                properties.applyIdentityFile(option, to: property.id)
+                                properties.applyIdentityFile(
+                                    option,
+                                    to: property.id,
+                                    replacedProperties: &replacedAgentProperties
+                                )
                             }
                         )
                         .frame(width: identityButtonWidth)
