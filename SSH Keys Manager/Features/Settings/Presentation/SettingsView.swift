@@ -19,6 +19,15 @@ struct SettingsView: View {
                     }
                 }
                 .pickerStyle(.menu)
+
+                LabeledContent {
+                    AppFormPopUpButton(selection: $model.appAppearance, title: \.title)
+                        .fixedSize()
+                        .accessibilityLabel("Theme")
+                } label: {
+                    Text("Theme")
+                        .accessibilityHidden(true)
+                }
             }
 
             ReadOnlyModeSection(model: model)

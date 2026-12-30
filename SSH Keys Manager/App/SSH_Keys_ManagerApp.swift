@@ -52,6 +52,9 @@ struct SSH_Keys_ManagerApp: App {
         .onChange(of: ReadOnlyMenuValidation(model: model), initial: true) {
             ReadOnlyMenuValidation.scheduleRefresh()
         }
+        .onChange(of: model.appAppearance) {
+            model.appAppearance.apply()
+        }
 
         Window(SettingsView.windowTitle, id: SettingsView.windowID) {
             SettingsView(model: model)

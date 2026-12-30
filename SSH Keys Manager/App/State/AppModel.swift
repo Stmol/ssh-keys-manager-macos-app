@@ -74,6 +74,11 @@ final class AppModel {
             preferences.setReadOnlyModeEnabled(isReadOnlyModeEnabled)
         }
     }
+    var appAppearance: AppAppearance {
+        didSet {
+            preferences.setAppAppearance(appAppearance)
+        }
+    }
     /// Where the app is visible while it runs (Dock icon, menu bar extra,
     /// or both). One mode replaces the former "Show in Menu Bar" /
     /// "Minimize to Menu Bar" boolean pair; the presence coordinator is
@@ -188,6 +193,7 @@ final class AppModel {
         self.hostPropertyIndentation = resolvedDependencies.preferences.hostPropertyIndentation
         self.configBackupLimit = resolvedDependencies.preferences.configBackupLimit
         self.isReadOnlyModeEnabled = resolvedDependencies.preferences.isReadOnlyModeEnabled
+        self.appAppearance = resolvedDependencies.preferences.appAppearance
         self.appPresenceMode = resolvedDependencies.preferences.appPresenceMode
         // Quick status (path/existence/executability only) keeps init
         // synchronous; the functional subprocess probe runs off the main

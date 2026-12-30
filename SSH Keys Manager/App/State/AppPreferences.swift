@@ -78,6 +78,7 @@ protocol AppPreferencesManaging {
     var hostPropertyIndentation: SSHConfigHostPropertyIndentation { get }
     var configBackupLimit: Int { get }
     var isReadOnlyModeEnabled: Bool { get }
+    var appAppearance: AppAppearance { get }
     var appPresenceMode: AppPresenceMode { get }
     var clipboardClearSeconds: Int { get }
     var confirmPrivateKeyCopy: Bool { get }
@@ -89,6 +90,7 @@ protocol AppPreferencesManaging {
     func setHostPropertyIndentation(_ indentation: SSHConfigHostPropertyIndentation)
     func setConfigBackupLimit(_ limit: Int)
     func setReadOnlyModeEnabled(_ isEnabled: Bool)
+    func setAppAppearance(_ appearance: AppAppearance)
     func setAppPresenceMode(_ mode: AppPresenceMode)
     func setClipboardClearSeconds(_ seconds: Int)
     func setConfirmPrivateKeyCopy(_ isEnabled: Bool)
@@ -107,6 +109,7 @@ struct AppPreferences: AppPreferencesManaging {
         static let hostPropertyIndentation = "hostPropertyIndentation"
         static let configBackupLimit = "configBackupLimit"
         static let isReadOnlyModeEnabled = "isReadOnlyModeEnabled"
+        static let appAppearance = "appAppearance"
         static let appPresenceMode = "appPresenceMode"
         // Legacy keys of the pre-mode "Show in Menu Bar" / "Minimize to
         // Menu Bar" toggles: read once to migrate into appPresenceMode,
@@ -163,6 +166,11 @@ struct AppPreferences: AppPreferencesManaging {
 
     var isReadOnlyModeEnabled: Bool {
         userDefaults.bool(forKey: Keys.isReadOnlyModeEnabled)
+    }
+
+    var appAppearance: AppAppearance {
+        guard let value = userDefaults.string(forKey: Keys.appAppearance) else { return .system }
+        return AppAppearance(rawValue: value) ?? .system
     }
 
     var appPresenceMode: AppPresenceMode {
@@ -246,6 +254,14 @@ struct AppPreferences: AppPreferencesManaging {
 
     func setReadOnlyModeEnabled(_ isEnabled: Bool) {
         userDefaults.set(isEnabled, forKey: Keys.isReadOnlyModeEnabled)
+    }
+
+    func setAppAppearance(_ appearance: AppAppearance) {
+        if appearance == .system {
+            userDefaults.removeObject(forKey: Keys.appAppearance)
+        } else {
+            userDefaults.set(appearance.rawValue, forKey: Keys.appAppearance)
+        }
     }
 
     func setAppPresenceMode(_ mode: AppPresenceMode) {

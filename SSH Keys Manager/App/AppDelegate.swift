@@ -37,7 +37,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Try the launch policy before the first window appears. The coordinator
     /// checks it again once the model and status item are available.
     func applicationWillFinishLaunching(_ notification: Notification) {
-        let mode = AppPreferences().appPresenceMode
+        let preferences = AppPreferences()
+        preferences.appAppearance.apply()
+        let mode = preferences.appPresenceMode
         if !AppPresenceCoordinator.applyActivationPolicy(for: mode, preserveActivation: false) {
             NSLog("Could not apply the launch activation policy. Will retry during configuration.")
         }
