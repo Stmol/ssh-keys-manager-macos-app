@@ -56,8 +56,9 @@ extension AppModel {
             : "Updated SSH config host \(request.trimmedHost)"
 
         try await runner.runConfigMutation { directoryPath in
+            let savedKeys: SSHSavedAgentKeys
             do {
-                let savedKeys = try await agentKeyProvider.savePublicKeys(request.agentKeys, inDirectory: directoryPath)
+                savedKeys = try await agentKeyProvider.savePublicKeys(request.agentKeys, inDirectory: directoryPath)
                 do {
                     try runner.guardWriteAccess()
                     try await configStorage.apply(
@@ -92,6 +93,11 @@ extension AppModel {
                 preferLastHostMatch: entry == nil
             )
             showNotification(message, kind: .success)
+
+            // Show the new files if the key list covers their folder.
+            if !savedKeys.files.isEmpty, keyScanOptions.includesSubfolders, loadedKeysDirectoryPath == directoryPath {
+                try? await reloadKeyInventory(from: directoryPath)
+            }
         }
     }
 

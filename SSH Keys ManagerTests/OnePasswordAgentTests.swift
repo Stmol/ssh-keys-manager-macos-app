@@ -197,6 +197,49 @@ final class OnePasswordAgentTests: XCTestCase {
         XCTAssertEqual(properties.map(\.value), ["~/.ssh/id", "~/.ssh/id", "~/mine.sock"])
     }
 
+    func testUndoKeepsAnAgentTypedBetweenTwoChoices() {
+        let row = SSHConfigHostPropertyValue(name: "IdentityFile")
+        var properties = [row]
+        var settings = SSHConfigAgentSettings(properties: properties)
+        settings.choose(agentOption, for: row.id, in: &properties)
+        properties[1].value = "~/mine.sock"
+        settings.choose(agentOption, for: row.id, in: &properties)
+        XCTAssertEqual(properties[1].value, agentValue)
+
+        settings.choose(fileOption, for: row.id, in: &properties)
+
+        XCTAssertEqual(properties.map(\.value), ["~/.ssh/id", "~/mine.sock"])
+    }
+
+    func testTypingOverChosenKeyRestoresTheUserSettingsOnSave() {
+        let row = SSHConfigHostPropertyValue(name: "IdentityFile")
+        let customAgent = SSHConfigHostPropertyValue(name: "IdentityAgent", value: "~/work.sock")
+        var properties = [row, customAgent]
+        var settings = SSHConfigAgentSettings(properties: properties)
+        settings.choose(agentOption, for: row.id, in: &properties)
+        XCTAssertEqual(settings.resolved(properties), properties)
+
+        for (typed, expected) in [
+            ("~/.ssh/id", ["~/.ssh/id", "~/work.sock"]),
+            ("", ["", "~/work.sock"]),
+            // The user's own copy of a 1Password public key still needs the agent.
+            ("~/copy.pub", ["~/copy.pub", agentValue, "yes"])
+        ] {
+            properties[0].value = typed
+            XCTAssertEqual(settings.resolved(properties).map(\.value), expected)
+            XCTAssertFalse(settings.leavesUnusedAgent(in: properties))
+        }
+    }
+
+    func testLinkToTheOnePasswordSocketIsTheSameAgent() throws {
+        let socket = try makeFile("agent.sock", contents: "")
+        let link = directory.appending(path: "short.sock")
+        try fileManager.createSymbolicLink(at: link, withDestinationURL: socket)
+
+        XCTAssertTrue(OnePasswordAgent.isSocketValue("\"\(link.path)\" # short", socketPath: socket.path))
+        XCTAssertFalse(OnePasswordAgent.isSocketValue("SSH_AUTH_SOCK", socketPath: socket.path))
+    }
+
     func testLeavingAgentKeyOfSavedHostKeepsItsSettingsAndSaysSo() {
         let row = SSHConfigHostPropertyValue(name: "IdentityFile", value: "~/a.pub")
         var properties = [
@@ -317,9 +360,9 @@ final class OnePasswordAgentTests: XCTestCase {
             properties: [.init(name: "IdentityFile", value: option.configValue)],
             agentKeys: [serverKey]
         )
+        await model.loadKeysIfNeeded()
         try await model.addConfigHost(request)
 
-        await model.loadKeysIfNeeded()
         let key = try XCTUnwrap(model.otherKeys.first)
         XCTAssertEqual(key.displayName, "agent-keys/\(serverKey.fileName)")
         XCTAssertEqual(key.fingerprint, serverKey.fingerprint)

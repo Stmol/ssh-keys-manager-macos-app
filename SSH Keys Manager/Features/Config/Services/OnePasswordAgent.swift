@@ -32,11 +32,14 @@ nonisolated struct OnePasswordAgent: SSHAgentKeyProviding {
         )
     }
 
-    static func isSocketValue(_ value: String) -> Bool {
+    /// Follows links, because 1Password suggests `~/.1password/agent.sock` as
+    /// a shorter path to the same socket.
+    static func isSocketValue(_ value: String, socketPath: String = Self.socketPath) -> Bool {
         guard let path = SSHConfigDocument.sshConfigValue(in: value.trimmingCharacters(in: .whitespacesAndNewlines)[...])?.value else {
             return false
         }
-        return (path as NSString).expandingTildeInPath == (socketPath as NSString).expandingTildeInPath
+        return SSHWorkspacePath.physicalPath(for: (path as NSString).expandingTildeInPath)
+            == SSHWorkspacePath.physicalPath(for: (socketPath as NSString).expandingTildeInPath)
     }
 
     func loadKeys() async -> [SSHAgentKey] {
@@ -63,6 +66,7 @@ nonisolated struct OnePasswordAgent: SSHAgentKeyProviding {
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
+    @concurrent
     func savePublicKeys(_ keys: [SSHAgentKey], inDirectory directoryPath: String) async throws -> SSHSavedAgentKeys {
         guard !keys.isEmpty else {
             return SSHSavedAgentKeys()
@@ -94,6 +98,7 @@ nonisolated struct OnePasswordAgent: SSHAgentKeyProviding {
         }
     }
 
+    @concurrent
     func removePublicKeys(_ savedKeys: SSHSavedAgentKeys) async {
         guard savedKeys.didCreateFolder || !savedKeys.files.isEmpty,
               let workspace = try? Self.openWorkspace(at: savedKeys.directoryPath) else {

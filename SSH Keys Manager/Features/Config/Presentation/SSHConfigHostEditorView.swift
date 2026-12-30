@@ -140,6 +140,7 @@ struct SSHConfigHostEditorView: View {
     }
 
     private var saveRequest: SSHConfigHostSaveRequest {
+        let properties = agentSettings.resolved(properties)
         let identityFiles = Set(properties.compactMap(\.identityFilePath))
         return SSHConfigHostSaveRequest(
             host: host,
@@ -331,7 +332,9 @@ struct SSHConfigHostEditorView: View {
     }
 
     private func removeProperty(withID id: SSHConfigHostPropertyValue.ID) {
-        let removesIdentityFile = properties.contains { $0.id == id && $0.identityFilePath != nil }
+        let removesIdentityFile = properties.contains {
+            $0.id == id && SSHConfigHostPropertyDefinition.isIdentityFilePropertyName($0.name)
+        }
         properties.removeAll { $0.id == id }
         if removesIdentityFile {
             agentSettings.undoUnusedEdits(in: &properties)

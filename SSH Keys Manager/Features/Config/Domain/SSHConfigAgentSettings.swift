@@ -14,9 +14,11 @@ struct SSHConfigAgentSettings {
 
     private var edits: [Edit] = []
     private var chosenPaths = Set<String>()
+    private let initialPaths: Set<String>
     private var didUseAgentKey: Bool
 
     init(properties: [SSHConfigHostPropertyValue]) {
+        initialPaths = Set(properties.compactMap(\.identityFilePath))
         didUseAgentKey = properties.usesOnePasswordAgent && properties.contains(where: \.isPublicKeyIdentity)
     }
 
@@ -73,13 +75,21 @@ struct SSHConfigAgentSettings {
         }
     }
 
-    /// Call after an `IdentityFile` row changed to a key file or was removed.
+    /// Takes back the rows written here once no chosen key is left. A public
+    /// key path typed since then may need the agent too, so it counts as one.
     mutating func undoUnusedEdits(in properties: inout [SSHConfigHostPropertyValue]) {
-        guard !properties.contains(where: { chosenPaths.contains($0.identityFilePath ?? "") }) else {
+        let usesAgentKey = properties.contains { property in
+            guard property.isPublicKeyIdentity, let path = property.identityFilePath else {
+                return false
+            }
+            return chosenPaths.contains(path) || !initialPaths.contains(path)
+        }
+        guard !usesAgentKey else {
             return
         }
 
-        for edit in edits {
+        // Newest first, because a row can be written twice.
+        for edit in edits.reversed() {
             guard let index = properties.firstIndex(of: edit.row) else {
                 continue
             }
@@ -95,7 +105,17 @@ struct SSHConfigAgentSettings {
     /// The host moved away from its 1Password keys, but `IdentityAgent` was
     /// there before this edit, so removing it is up to the user.
     func leavesUnusedAgent(in properties: [SSHConfigHostPropertyValue]) -> Bool {
-        didUseAgentKey && properties.usesOnePasswordAgent && !properties.contains(where: \.isPublicKeyIdentity)
+        let properties = resolved(properties)
+        return didUseAgentKey && properties.usesOnePasswordAgent && !properties.contains(where: \.isPublicKeyIdentity)
+    }
+
+    /// The rows to save. Typing never moves other rows in the form, so a path
+    /// typed over a chosen key is accounted for here.
+    func resolved(_ properties: [SSHConfigHostPropertyValue]) -> [SSHConfigHostPropertyValue] {
+        var settings = self
+        var properties = properties
+        settings.undoUnusedEdits(in: &properties)
+        return properties
     }
 
     private mutating func write(_ value: String, to name: String, in properties: inout [SSHConfigHostPropertyValue]) {
