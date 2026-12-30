@@ -12,13 +12,15 @@ struct SSHConfigHostEditorView: View {
 
     let mode: SSHConfigHostEditorMode
     let configPath: String
-    private let identityFileMenuItems: [AppFormMenuItem<SSHConfigIdentityFileOption>]
+    let identityFileOptions: [SSHConfigIdentityFileOption]
+    let loadAgentOptions: () async -> [SSHConfigIdentityFileOption]
     let onSave: (SSHConfigHostSaveRequest) async throws -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var host: String
     @State private var properties: [SSHConfigHostPropertyValue]
+    @State private var agentOptions: [SSHConfigIdentityFileOption] = []
     @State private var submitController = AsyncActionController()
     @State private var moveControlSnapshot: [SSHConfigHostPropertyValue.ID: SSHConfigPropertyMoveAvailability] = [:]
     @State private var moveControlResetTask: Task<Void, Never>?
@@ -27,13 +29,15 @@ struct SSHConfigHostEditorView: View {
         mode: SSHConfigHostEditorMode,
         configPath: String,
         identityFileOptions: [SSHConfigIdentityFileOption],
+        loadAgentOptions: @escaping () async -> [SSHConfigIdentityFileOption],
         initialHost: String,
         initialProperties: [SSHConfigHostPropertyValue],
         onSave: @escaping (SSHConfigHostSaveRequest) async throws -> Void
     ) {
         self.mode = mode
         self.configPath = configPath
-        identityFileMenuItems = SSHConfigIdentityFileMenuPresentation.items(for: identityFileOptions)
+        self.identityFileOptions = identityFileOptions
+        self.loadAgentOptions = loadAgentOptions
         self.onSave = onSave
         _host = State(initialValue: initialHost)
         _properties = State(initialValue: initialProperties)
@@ -103,6 +107,9 @@ struct SSHConfigHostEditorView: View {
             .padding(.horizontal, modalHorizontalPadding)
             .padding(.vertical, 16)
         }
+        .task {
+            agentOptions = await loadAgentOptions()
+        }
         .onDisappear {
             moveControlResetTask?.cancel()
             moveControlResetTask = nil
@@ -110,7 +117,16 @@ struct SSHConfigHostEditorView: View {
     }
 
     private var saveRequest: SSHConfigHostSaveRequest {
-        SSHConfigHostSaveRequest(host: host, properties: properties)
+        let identityFiles = Set(
+            properties
+                .filter { SSHConfigHostPropertyDefinition.isIdentityFilePropertyName($0.name) }
+                .map { $0.value.trimmingCharacters(in: .whitespacesAndNewlines) }
+        )
+        return SSHConfigHostSaveRequest(
+            host: host,
+            properties: properties,
+            agentKeys: agentOptions.filter { identityFiles.contains($0.value) }.compactMap(\.agentKey)
+        )
     }
 
     private var validationError: SSHConfigWriterError? {
@@ -213,14 +229,14 @@ struct SSHConfigHostEditorView: View {
                     if SSHConfigHostPropertyDefinition.isIdentityFilePropertyName(property.name) {
                         AppFormIconMenuButton(
                             leadingSystemImage: "key.horizontal",
-                            items: identityFileMenuItems,
+                            sections: identityFileMenuSections,
                             help: identityFileMenuHelp,
                             onSelect: { option in
-                                propertyBinding.wrappedValue.value = option.value
+                                properties.applyIdentityFile(option, to: property.id)
                             }
                         )
                         .frame(width: identityButtonWidth)
-                        .disabled(identityFileMenuItems.isEmpty)
+                        .disabled(identityFileMenuSections.isEmpty)
                     }
                 }
                 .frame(height: AppFormControlMetrics.height, alignment: .center)
@@ -246,12 +262,19 @@ struct SSHConfigHostEditorView: View {
         }
     }
 
+    private var identityFileMenuSections: [AppFormMenuSection<SSHConfigIdentityFileOption>] {
+        SSHConfigIdentityFileMenuPresentation.sections(
+            fileOptions: identityFileOptions,
+            agentOptions: agentOptions
+        )
+    }
+
     private var identityFileMenuHelp: String {
-        if identityFileMenuItems.isEmpty {
+        if identityFileMenuSections.isEmpty {
             return "No loaded private keys available"
         }
 
-        return "Select loaded private key path"
+        return agentOptions.isEmpty ? "Select loaded private key path" : "Select private key path or 1Password key"
     }
 
     private func removeProperty(withID id: SSHConfigHostPropertyValue.ID) {

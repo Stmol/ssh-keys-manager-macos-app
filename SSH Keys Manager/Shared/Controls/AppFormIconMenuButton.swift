@@ -9,15 +9,23 @@ import SwiftUI
 /// §3).
 struct AppFormIconMenuButton<SelectionValue: Hashable>: View {
     let leadingSystemImage: String
-    let items: [AppFormMenuItem<SelectionValue>]
+    let sections: [AppFormMenuSection<SelectionValue>]
     var help: String?
     let onSelect: (SelectionValue) -> Void
 
     var body: some View {
         Menu {
-            ForEach(items) { item in
-                Button(item.title) {
-                    onSelect(item.value)
+            ForEach(sections) { section in
+                Section {
+                    ForEach(section.items) { item in
+                        Button(item.title) {
+                            onSelect(item.value)
+                        }
+                    }
+                } header: {
+                    if let title = section.title {
+                        Text(title)
+                    }
                 }
             }
         } label: {

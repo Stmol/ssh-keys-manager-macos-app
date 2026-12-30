@@ -3,6 +3,8 @@ import Foundation
 struct SSHConfigIdentityFileOption: Identifiable, Hashable, Sendable {
     let keyName: String
     let value: String
+    /// Set when the key lives in the 1Password agent instead of a file.
+    var agentKey: SSHAgentKey?
 
     var id: String {
         value
@@ -140,6 +142,37 @@ struct SSHConfigHostPropertyDefinition: Identifiable, Hashable, Sendable {
 
     static func isIdentityFilePropertyName(_ name: String) -> Bool {
         normalizedPropertyName(name) == "identityfile"
+    }
+}
+
+extension [SSHConfigHostPropertyValue] {
+    /// Fills the chosen `IdentityFile` row. An agent key also needs
+    /// `IdentityAgent`, and `IdentitiesOnly` so SSH offers only this key.
+    mutating func applyIdentityFile(
+        _ option: SSHConfigIdentityFileOption,
+        to propertyID: SSHConfigHostPropertyValue.ID
+    ) {
+        guard let index = firstIndex(where: { $0.id == propertyID }) else {
+            return
+        }
+
+        self[index].value = option.value
+
+        if option.agentKey != nil {
+            setValue("\"\(OnePasswordAgent.socketPath)\"", forPropertyNamed: "IdentityAgent")
+            setValue("yes", forPropertyNamed: "IdentitiesOnly")
+        }
+    }
+
+    private mutating func setValue(_ value: String, forPropertyNamed name: String) {
+        let normalizedName = SSHConfigHostPropertyDefinition.normalizedPropertyName(name)
+        if let index = firstIndex(where: {
+            SSHConfigHostPropertyDefinition.normalizedPropertyName($0.name) == normalizedName
+        }) {
+            self[index].value = value
+        } else {
+            append(.init(name: name, value: value))
+        }
     }
 }
 

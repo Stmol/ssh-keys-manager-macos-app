@@ -4,6 +4,7 @@ struct EditSSHConfigHostView: View {
     let entry: SSHConfigEntry
     let configPath: String
     let identityFileOptions: [SSHConfigIdentityFileOption]
+    let loadAgentOptions: () async -> [SSHConfigIdentityFileOption]
     let onSave: (SSHConfigHostSaveRequest) async throws -> Void
 
     var body: some View {
@@ -11,6 +12,7 @@ struct EditSSHConfigHostView: View {
             mode: .edit,
             configPath: configPath,
             identityFileOptions: identityFileOptions,
+            loadAgentOptions: loadAgentOptions,
             initialHost: entry.host,
             initialProperties: entry.editableProperties,
             onSave: onSave

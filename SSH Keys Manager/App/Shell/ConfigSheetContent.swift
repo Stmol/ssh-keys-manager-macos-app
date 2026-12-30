@@ -10,6 +10,7 @@ struct ConfigSheetContent: View {
             AddSSHConfigHostView(
                 configPath: SSHWorkspacePath.configDisplayPath(for: model.sshDirectoryPath),
                 identityFileOptions: model.availableIdentityFileOptions,
+                loadAgentOptions: model.loadAgentIdentityFileOptions,
                 onSave: model.addConfigHost
             )
         case .edit(let entry):
@@ -17,6 +18,7 @@ struct ConfigSheetContent: View {
                 entry: entry,
                 configPath: SSHWorkspacePath.configDisplayPath(for: model.sshDirectoryPath),
                 identityFileOptions: model.availableIdentityFileOptions,
+                loadAgentOptions: model.loadAgentIdentityFileOptions,
                 onSave: { request in
                     try await model.updateConfigHost(entry, with: request)
                 }

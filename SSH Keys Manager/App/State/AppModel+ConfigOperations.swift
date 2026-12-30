@@ -37,6 +37,17 @@ extension AppModel {
         try await saveConfigHost(request, replacing: entry)
     }
 
+    func loadAgentIdentityFileOptions() async -> [SSHConfigIdentityFileOption] {
+        let directoryPath = sshDirectoryPath
+        return await agentKeyProvider.loadKeys().map { key in
+            SSHConfigIdentityFileOption(
+                keyName: key.name,
+                value: OnePasswordAgent.identityFileValue(for: key, inDirectory: directoryPath),
+                agentKey: key
+            )
+        }
+    }
+
     private func saveConfigHost(_ request: SSHConfigHostSaveRequest, replacing entry: SSHConfigEntry?) async throws {
         let runner = WorkspaceMutationRunner(model: self)
         let mutation = entry.map { SSHConfigMutation.update(entry: $0, request: request) } ?? .add(request)
@@ -45,6 +56,7 @@ extension AppModel {
 
         try await runner.runConfigMutation { directoryPath in
             do {
+                try await agentKeyProvider.savePublicKeys(request.agentKeys, inDirectory: directoryPath)
                 try await configStorage.apply(
                     mutation,
                     inDirectory: directoryPath,
