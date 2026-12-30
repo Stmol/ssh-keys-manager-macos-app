@@ -57,15 +57,23 @@ extension AppModel {
 
         try await runner.runConfigMutation { directoryPath in
             do {
-                try await agentKeyProvider.savePublicKeys(request.agentKeys, inDirectory: directoryPath)
-                try await configStorage.apply(
-                    mutation,
-                    inDirectory: directoryPath,
-                    propertyIndentation: hostPropertyIndentation,
-                    backupLimit: configBackupLimit
-                )
+                let savedKeys = try await agentKeyProvider.savePublicKeys(request.agentKeys, inDirectory: directoryPath)
+                do {
+                    try runner.guardWriteAccess()
+                    try await configStorage.apply(
+                        mutation,
+                        inDirectory: directoryPath,
+                        propertyIndentation: hostPropertyIndentation,
+                        backupLimit: configBackupLimit
+                    )
+                } catch {
+                    await agentKeyProvider.removePublicKeys(savedKeys)
+                    throw error
+                }
             } catch SSHConfigWriterError.hostBlockNotFound {
                 throw SSHConfigWriterError.hostBlockNotFound
+            } catch let error as ReadOnlyModeRestrictionError {
+                throw error
             } catch {
                 if runner.isCurrentWorkspace(directoryPath) {
                     configErrorDescription = { [isNew = entry == nil] in

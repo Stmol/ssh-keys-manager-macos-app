@@ -154,73 +154,6 @@ struct SSHConfigHostPropertyDefinition: Identifiable, Hashable, Sendable {
     }
 }
 
-extension [SSHConfigHostPropertyValue] {
-    /// Fills the chosen `IdentityFile` row. An agent key also needs
-    /// `IdentityAgent`, and `IdentitiesOnly` so SSH offers only this key.
-    ///
-    /// Going back to a key file undoes that, otherwise SSH would keep asking
-    /// 1Password instead of the user's own agent. `replacedProperties` holds
-    /// the rows as they were before the first agent key was chosen.
-    mutating func applyIdentityFile(
-        _ option: SSHConfigIdentityFileOption,
-        to propertyID: SSHConfigHostPropertyValue.ID,
-        replacedProperties: inout [SSHConfigHostPropertyValue]?
-    ) {
-        guard let index = firstIndex(where: { $0.id == propertyID }) else {
-            return
-        }
-
-        let previousValue = self[index].value
-        self[index].value = option.configValue
-        let usesOnePassword = property(named: "IdentityAgent").map { OnePasswordAgent.isSocketValue($0.value) } ?? false
-
-        if option.agentKey != nil {
-            if !usesOnePassword {
-                replacedProperties = ["IdentityAgent", "IdentitiesOnly"].compactMap(property(named:))
-            }
-            setValue("\"\(OnePasswordAgent.socketPath)\"", forPropertyNamed: "IdentityAgent")
-            setValue("yes", forPropertyNamed: "IdentitiesOnly")
-        } else if usesOnePassword, Self.isPublicKeyFile(previousValue), !contains(where: {
-            SSHConfigHostPropertyDefinition.isIdentityFilePropertyName($0.name) && Self.isPublicKeyFile($0.value)
-        }) {
-            if let replaced = replacedProperties {
-                setValue(replaced.property(named: "IdentityAgent")?.value, forPropertyNamed: "IdentityAgent")
-                setValue(replaced.property(named: "IdentitiesOnly")?.value, forPropertyNamed: "IdentitiesOnly")
-            } else {
-                // Saved earlier, so the old rows are unknown. IdentitiesOnly
-                // may be the user's own choice and works with a key file.
-                setValue(nil, forPropertyNamed: "IdentityAgent")
-            }
-            replacedProperties = nil
-        }
-    }
-
-    /// SSH can only use a public key file together with an agent.
-    private static func isPublicKeyFile(_ value: String) -> Bool {
-        value.trimmingCharacters(in: CharacterSet(charactersIn: "\"' ")).hasSuffix(".pub")
-    }
-
-    private func property(named name: String) -> SSHConfigHostPropertyValue? {
-        let normalizedName = SSHConfigHostPropertyDefinition.normalizedPropertyName(name)
-        return first { SSHConfigHostPropertyDefinition.normalizedPropertyName($0.name) == normalizedName }
-    }
-
-    /// Updates or adds the property. `nil` removes it.
-    private mutating func setValue(_ value: String?, forPropertyNamed name: String) {
-        let index = property(named: name).flatMap { existing in firstIndex { $0.id == existing.id } }
-        switch (index, value) {
-        case (let index?, let value?):
-            self[index].value = value
-        case (let index?, nil):
-            remove(at: index)
-        case (nil, let value?):
-            append(.init(name: name, value: value))
-        case (nil, nil):
-            break
-        }
-    }
-}
-
 struct SSHConfigHostPropertyValue: Identifiable, Hashable, Sendable {
     let id: UUID
     var name: String
@@ -234,5 +167,13 @@ struct SSHConfigHostPropertyValue: Identifiable, Hashable, Sendable {
 
     var definition: SSHConfigHostPropertyDefinition {
         SSHConfigHostPropertyDefinition.definition(named: name)
+    }
+
+    /// Path of an `IdentityFile` row without quotes or a trailing comment.
+    var identityFilePath: String? {
+        guard SSHConfigHostPropertyDefinition.isIdentityFilePropertyName(name) else {
+            return nil
+        }
+        return SSHConfigDocument.sshConfigValue(in: value.trimmingCharacters(in: .whitespacesAndNewlines)[...])?.value
     }
 }

@@ -6,14 +6,15 @@ final class OnePasswordAgentTests: XCTestCase {
     private let fileManager = FileManager.default
     private var directory: URL!
 
-    private let serverKey = SSHAgentKey(name: "My Server", algorithm: "ssh-ed25519", encodedKey: "AAAAC3NzaC1lZDI1NTE5AAAAIAAA")
-    private let otherKey = SSHAgentKey(name: "My Server", algorithm: "ssh-ed25519", encodedKey: "AAAAC3NzaC1lZDI1NTE5AAAAIBBB")
+    private let serverKey = SSHAgentKey(name: "My Server", algorithm: "ssh-ed25519", keyData: keyData(1))
+    private let otherKey = SSHAgentKey(name: "My Server", algorithm: "ssh-ed25519", keyData: keyData(2))
 
     private var agentOption: SSHConfigIdentityFileOption {
         .init(keyName: "My Server", value: "~/a.pub", agentKey: serverKey)
     }
 
     private let fileOption = SSHConfigIdentityFileOption(keyName: "id", value: "~/.ssh/id")
+    private let agentValue = "\"\(OnePasswordAgent.socketPath)\""
 
     override func setUp() async throws {
         directory = fileManager.temporaryDirectory.appending(path: "OnePasswordAgentTests-\(UUID().uuidString)")
@@ -28,9 +29,10 @@ final class OnePasswordAgentTests: XCTestCase {
         let socket = try makeFile("agent.sock", contents: "")
         let sshAdd = try makeScript("""
         [ "$1" = "-L" ] && [ "$SSH_AUTH_SOCK" = "\(socket.path)" ] || exit 2
-        echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBBB Zeta - web"
+        echo "\(otherKey.publicKeyLine) Zeta - web"
         echo "not a key"
-        echo "\(serverKey.publicKeyLine)"
+        echo "\(serverKey.publicKeyLine) My Server"
+        echo "\(serverKey.publicKeyLine) My Server in another vault"
         """)
 
         let keys = await OnePasswordAgent(socketURL: socket, sshAddURL: sshAdd).loadKeys()
@@ -50,20 +52,19 @@ final class OnePasswordAgentTests: XCTestCase {
         XCTAssertTrue(failing.isEmpty)
     }
 
-    func testFileNamesAreSafeAndUniquePerKey() {
-        let unsafe = SSHAgentKey(name: "../../Évil / #1", algorithm: "ssh-ed25519", encodedKey: "AAAA")
-        let unnamed = SSHAgentKey(name: "سرور", algorithm: "ssh-ed25519", encodedKey: "AAAA")
+    func testPublicKeyFilesDoNotRevealTheItemName() {
+        let renamed = SSHAgentKey(name: "../../Client X", algorithm: "ssh-ed25519", keyData: serverKey.keyData)
 
-        XCTAssertTrue(serverKey.fileName.hasPrefix("my-server-"))
+        XCTAssertNotNil(serverKey.fileName.wholeMatch(of: /1password-[0-9a-f]{16}\.pub/))
         XCTAssertNotEqual(serverKey.fileName, otherKey.fileName)
-        XCTAssertNotNil(unsafe.fileName.wholeMatch(of: /[a-z0-9-]+\.pub/))
-        XCTAssertTrue(unnamed.fileName.hasPrefix("key-"))
+        XCTAssertEqual(renamed.fileName, serverKey.fileName)
+        XCTAssertEqual(renamed.publicKeyLine, "ssh-ed25519 \(serverKey.keyData.base64EncodedString())")
     }
 
     func testIdentityFileValueIsEscapedForTheConfig() {
         for (directory, expected) in [
-            ("~/.ssh", "~/.ssh/agent-keys/\(serverKey.fileName)"),
-            ("/tmp/my \"keys\"", "\"/tmp/my \\\"keys\\\"/agent-keys/\(serverKey.fileName)\"")
+            ("~/none", "~/none/agent-keys/\(serverKey.fileName)"),
+            ("/none/my \"keys\"", "\"/none/my \\\"keys\\\"/agent-keys/\(serverKey.fileName)\"")
         ] {
             let path = OnePasswordAgent.identityFilePath(for: serverKey, inDirectory: directory)
             XCTAssertEqual(SSHConfigIdentityFileOption(keyName: "", value: path).configValue, expected)
@@ -72,83 +73,147 @@ final class OnePasswordAgentTests: XCTestCase {
 
     func testSavePublicKeysCanRepeatButNeverReplacesAnotherKey() async throws {
         let agent = OnePasswordAgent()
-        try await agent.savePublicKeys([serverKey], inDirectory: directory.path)
-        try await agent.savePublicKeys([serverKey], inDirectory: directory.path)
-        XCTAssertEqual(try String(contentsOf: publicKeyURL(serverKey), encoding: .utf8), serverKey.publicKeyLine + "\n")
+        _ = try await agent.savePublicKeys([serverKey], inDirectory: directory.path)
+        let repeated = try await agent.savePublicKeys([serverKey], inDirectory: directory.path)
+        XCTAssertTrue(repeated.files.isEmpty)
+        XCTAssertEqual(try contents(of: serverKey), serverKey.publicKeyLine + "\n")
 
+        // The first key of a failed save goes away. Files from before stay.
         let conflicting = otherKey.publicKeyLine + "\n"
         try Data(conflicting.utf8).write(to: publicKeyURL(serverKey))
-        do {
-            try await agent.savePublicKeys([serverKey], inDirectory: directory.path)
-            XCTFail("Expected a conflict")
-        } catch let error as SSHAgentKeyError {
-            XCTAssertEqual(error, .publicKeyFileConflict(publicKeyURL(serverKey).path))
+        await assertThrows(SSHAgentKeyError.publicKeyFileConflict(publicKeyURL(serverKey).path)) {
+            _ = try await agent.savePublicKeys([self.otherKey, self.serverKey], inDirectory: self.directory.path)
         }
-        XCTAssertEqual(try String(contentsOf: publicKeyURL(serverKey), encoding: .utf8), conflicting)
+        XCTAssertEqual(try contents(of: serverKey), conflicting)
+        XCTAssertFalse(fileManager.fileExists(atPath: publicKeyURL(otherKey).path))
     }
 
-    func testChoosingAgentKeyUpdatesExistingRowsAndAddsMissingOnes() {
-        let row = SSHConfigHostPropertyValue(name: "IdentityFile")
-        var properties = [row, .init(name: "identitiesonly", value: "no")]
-        var replaced: [SSHConfigHostPropertyValue]?
+    func testSavePublicKeysNeverWritesThroughLinks() async throws {
+        let agent = OnePasswordAgent()
+        let outside = directory.appending(path: "outside")
+        let workspace = directory.appending(path: "ssh")
+        let folder = workspace.appending(path: "agent-keys")
+        for url in [outside, workspace] {
+            try fileManager.createDirectory(at: url, withIntermediateDirectories: false)
+        }
 
-        properties.applyIdentityFile(agentOption, to: row.id, replacedProperties: &replaced)
+        try fileManager.createSymbolicLink(at: folder, withDestinationURL: outside)
+        await assertThrows(SSHAgentKeyError.unsafePublicKeyFolder(folder.path)) {
+            _ = try await agent.savePublicKeys([self.serverKey], inDirectory: workspace.path)
+        }
+        XCTAssertEqual(try fileManager.contentsOfDirectory(atPath: outside.path), [])
 
-        XCTAssertEqual(properties.map(\.name), ["IdentityFile", "identitiesonly", "IdentityAgent"])
-        XCTAssertEqual(properties.map(\.value), ["~/a.pub", "yes", "\"\(OnePasswordAgent.socketPath)\""])
+        // A link in place of the key file, also one that points nowhere.
+        try fileManager.removeItem(at: folder)
+        try fileManager.createDirectory(at: folder, withIntermediateDirectories: false)
+        let link = folder.appending(path: serverKey.fileName)
+        try fileManager.createSymbolicLink(at: link, withDestinationURL: outside.appending(path: "new"))
+        await assertThrows(SSHAgentKeyError.publicKeyFileConflict(link.path)) {
+            _ = try await agent.savePublicKeys([self.serverKey], inDirectory: workspace.path)
+        }
+        XCTAssertEqual(try fileManager.contentsOfDirectory(atPath: outside.path), [])
+        XCTAssertNoThrow(try fileManager.destinationOfSymbolicLink(atPath: link.path))
     }
 
-    func testGoingBackToKeyFileRestoresTheOriginalRows() {
+    func testRemovingSavedKeysKeepsFilesThatChangedSince() async throws {
+        let agent = OnePasswordAgent()
+        let saved = try await agent.savePublicKeys([serverKey, otherKey], inDirectory: directory.path)
+        try Data("mine".utf8).write(to: publicKeyURL(otherKey), options: .atomic)
+
+        await agent.removePublicKeys(saved)
+
+        XCTAssertFalse(fileManager.fileExists(atPath: publicKeyURL(serverKey).path))
+        XCTAssertEqual(try contents(of: otherKey), "mine")
+    }
+
+    func testChoosingAgentKeyAddsOnlyMissingSettings() {
         let row = SSHConfigHostPropertyValue(name: "IdentityFile")
-        let originals: [[SSHConfigHostPropertyValue]] = [
-            [row],
-            [row, .init(name: "IdentityAgent", value: "~/work.sock"), .init(name: "IdentitiesOnly", value: "no")]
+        let cases: [(before: [SSHConfigHostPropertyValue], after: [String])] = [
+            ([], [agentValue, "yes"]),
+            ([.init(name: "identitiesonly", value: "no")], ["no", agentValue]),
+            ([.init(name: "IdentityAgent"), .init(name: "IdentitiesOnly")], [agentValue, "yes"]),
+            ([.init(name: "IdentityAgent", value: agentValue + " # work")], [agentValue + " # work", "yes"]),
+            ([.init(name: "PKCS11Provider", value: "/lib/card.so")], ["/lib/card.so", agentValue])
         ]
 
-        for original in originals {
-            var properties = original
-            var replaced: [SSHConfigHostPropertyValue]?
-            properties.applyIdentityFile(agentOption, to: row.id, replacedProperties: &replaced)
-            properties.applyIdentityFile(agentOption, to: row.id, replacedProperties: &replaced)
-            properties.applyIdentityFile(fileOption, to: row.id, replacedProperties: &replaced)
+        for (before, after) in cases {
+            var properties = [row] + before
+            var settings = SSHConfigAgentSettings(properties: properties)
+            XCTAssertFalse(settings.needsConfirmation(toChoose: agentOption, for: row.id, in: properties, agentOptions: [agentOption]))
+            settings.choose(agentOption, for: row.id, in: &properties)
+            XCTAssertEqual(properties.map(\.value), ["~/a.pub"] + after)
 
-            XCTAssertEqual(properties.map(\.name), original.map(\.name))
-            XCTAssertEqual(properties.map(\.value), ["~/.ssh/id"] + original.dropFirst().map(\.value))
+            settings.choose(fileOption, for: row.id, in: &properties)
+            XCTAssertEqual(properties.map(\.name), ["IdentityFile"] + before.map(\.name))
+            XCTAssertEqual(properties.map(\.value), ["~/.ssh/id"] + before.map(\.value))
         }
     }
 
-    func testGoingBackToKeyFileOnSavedHostRemovesTheOnePasswordAgent() {
-        let row = SSHConfigHostPropertyValue(name: "IdentityFile", value: "~/.ssh/agent-keys/a.pub")
+    func testReplacingAnotherAgentNeedsConfirmation() {
+        let row = SSHConfigHostPropertyValue(name: "IdentityFile")
+        let customAgent = SSHConfigHostPropertyValue(name: "IdentityAgent", value: "~/work.sock")
+        let hardwareKey = SSHConfigHostPropertyValue(name: "IdentityFile", value: "~/.ssh/token.pub")
+        let otherAgentKey = SSHConfigHostPropertyValue(name: "IdentityFile", value: "\"~/b.pub\"")
+        let options = [agentOption, .init(keyName: "B", value: "~/b.pub", agentKey: otherKey)]
+
+        for (properties, option, expected) in [
+            ([row, customAgent], agentOption, true),
+            ([row, customAgent], fileOption, false),
+            ([row, hardwareKey], agentOption, true),
+            ([row, otherAgentKey], agentOption, false),
+            ([row, .init(name: "IdentityFile", value: "~/.ssh/id")], agentOption, false)
+        ] {
+            XCTAssertEqual(
+                SSHConfigAgentSettings(properties: properties)
+                    .needsConfirmation(toChoose: option, for: row.id, in: properties, agentOptions: options),
+                expected
+            )
+        }
+
+        // Once confirmed, removing the row brings the user's agent back.
+        var properties = [row, customAgent]
+        var settings = SSHConfigAgentSettings(properties: properties)
+        settings.choose(agentOption, for: row.id, in: &properties)
+        XCTAssertEqual(properties[1].value, agentValue)
+        properties.removeFirst()
+        settings.undoUnusedEdits(in: &properties)
+        XCTAssertEqual(properties, [customAgent])
+    }
+
+    func testSettingsStayWhileAnotherAgentKeyIsUsedOrAfterManualChanges() {
+        let first = SSHConfigHostPropertyValue(name: "IdentityFile")
+        let second = SSHConfigHostPropertyValue(name: "IdentityFile")
+        var properties = [first, second]
+        var settings = SSHConfigAgentSettings(properties: properties)
+        let otherOption = SSHConfigIdentityFileOption(keyName: "B", value: "~/b.pub", agentKey: otherKey)
+        settings.choose(agentOption, for: first.id, in: &properties)
+        settings.choose(otherOption, for: second.id, in: &properties)
+
+        settings.choose(fileOption, for: first.id, in: &properties)
+        XCTAssertEqual(properties.map(\.value), ["~/.ssh/id", "~/b.pub", agentValue, "yes"])
+
+        properties[2].value = "~/mine.sock"
+        settings.choose(fileOption, for: second.id, in: &properties)
+        XCTAssertEqual(properties.map(\.value), ["~/.ssh/id", "~/.ssh/id", "~/mine.sock"])
+    }
+
+    func testLeavingAgentKeyOfSavedHostKeepsItsSettingsAndSaysSo() {
+        let row = SSHConfigHostPropertyValue(name: "IdentityFile", value: "~/a.pub")
         var properties = [
             row,
-            .init(name: "IdentityAgent", value: "\"\(OnePasswordAgent.socketPath)\""),
+            .init(name: "IdentityAgent", value: agentValue),
             .init(name: "IdentitiesOnly", value: "yes")
         ]
-        var replaced: [SSHConfigHostPropertyValue]?
+        let saved = properties
+        var settings = SSHConfigAgentSettings(properties: properties)
+        XCTAssertFalse(settings.leavesUnusedAgent(in: properties))
 
-        properties.applyIdentityFile(fileOption, to: row.id, replacedProperties: &replaced)
+        settings.choose(fileOption, for: row.id, in: &properties)
 
-        XCTAssertEqual(properties.map(\.name), ["IdentityFile", "IdentitiesOnly"])
-    }
-
-    func testChoosingKeyFileKeepsAgentRowsThatAreStillNeededOrSetByTheUser() {
-        let socket = SSHConfigHostPropertyValue(name: "IdentityAgent", value: "\"\(OnePasswordAgent.socketPath)\"")
-        let agentRow = SSHConfigHostPropertyValue(name: "IdentityFile", value: "~/a.pub")
-        let fileRow = SSHConfigHostPropertyValue(name: "IdentityFile", value: "~/.ssh/old")
-        let customAgent = SSHConfigHostPropertyValue(name: "IdentityAgent", value: "~/work.sock")
-
-        for (original, id) in [
-            ([agentRow, .init(name: "IdentityFile", value: "~/b.pub"), socket], agentRow.id),
-            ([fileRow, socket], fileRow.id),
-            ([agentRow, customAgent], agentRow.id)
-        ] {
-            var properties = original
-            var replaced: [SSHConfigHostPropertyValue]?
-            properties.applyIdentityFile(fileOption, to: id, replacedProperties: &replaced)
-
-            XCTAssertEqual(properties.first?.value, "~/.ssh/id")
-            XCTAssertEqual(Array(properties.dropFirst()), Array(original.dropFirst()))
-        }
+        XCTAssertEqual(Array(properties.dropFirst()), Array(saved.dropFirst()))
+        XCTAssertTrue(settings.leavesUnusedAgent(in: properties))
+        // A host that uses 1Password without a key file never sees the hint.
+        XCTAssertFalse(SSHConfigAgentSettings(properties: [saved[1]]).leavesUnusedAgent(in: [saved[1]]))
     }
 
     func testKeyMenuShowsOnePasswordSectionOnlyWhenAgentHasKeys() {
@@ -161,6 +226,17 @@ final class OnePasswordAgentTests: XCTestCase {
         XCTAssertEqual(both.map(\.title), [nil, "1Password"])
         XCTAssertEqual(both.last?.items.map(\.title), ["My Server"])
         XCTAssertEqual(filesOnly.map(\.title), [nil])
+    }
+
+    func testKeyMenuShowsFingerprintsForEqualNames() {
+        let items = SSHConfigIdentityFileMenuPresentation.items(for: [serverKey, otherKey].map {
+            .init(keyName: $0.name, value: $0.fileName, agentKey: $0)
+        })
+
+        XCTAssertEqual(items.map(\.title), [
+            "My Server • \(serverKey.fingerprint)", "My Server • \(otherKey.fingerprint)"
+        ])
+        XCTAssertNotEqual(serverKey.fingerprint, otherKey.fingerprint)
     }
 
     func testSavingHostWritesPublicKeyBesideConfig() async throws {
@@ -188,16 +264,119 @@ final class OnePasswordAgentTests: XCTestCase {
         XCTAssertEqual(try fileManager.contentsOfDirectory(atPath: directory.path), [])
     }
 
-    private func makeModel(readOnly: Bool) throws -> AppModel {
+    func testReadOnlyModeTurnedOnDuringSaveLeavesEverythingUnchanged() async throws {
+        let config = try makeFile("config", contents: "Host old\n    User me\n")
+        let provider = PausingAgent()
+        let model = try makeModel(readOnly: false, agentKeyProvider: provider)
+        await model.loadConfigIfNeeded()
+        let entry = try XCTUnwrap(model.configEntries.first)
+        provider.afterSave = { model.isReadOnlyModeEnabled = true }
+
+        await assertThrows(ReadOnlyModeRestrictionError.unavailable) {
+            try await model.updateConfigHost(entry, with: .init(
+                host: "old", properties: [.init(name: "User", value: "new")], agentKeys: [self.serverKey]
+            ))
+        }
+
+        XCTAssertEqual(try String(contentsOf: config, encoding: .utf8), "Host old\n    User me\n")
+        XCTAssertEqual(try fileManager.contentsOfDirectory(atPath: directory.path), ["config"])
+        XCTAssertNil(model.configErrorMessage)
+    }
+
+    func testFailedConfigSaveRemovesOnlyNewPublicKeys() async throws {
+        let config = try makeFile("config", contents: "Host old\n    User me\n")
+        let model = try makeModel(readOnly: false)
+        await model.loadConfigIfNeeded()
+        let entry = try XCTUnwrap(model.configEntries.first)
+        _ = try await OnePasswordAgent().savePublicKeys([otherKey], inDirectory: directory.path)
+        try Data("Host changed\n".utf8).write(to: config)
+
+        await assertThrows(SSHConfigWriterError.hostBlockNotFound) {
+            try await model.updateConfigHost(entry, with: .init(
+                host: "old", properties: [], agentKeys: [self.serverKey, self.otherKey]
+            ))
+        }
+
+        XCTAssertEqual(try fileManager.contentsOfDirectory(atPath: directory.appending(path: "agent-keys").path), [otherKey.fileName])
+    }
+
+    func testSavedPublicKeyWorksWithSubfolderScanRenameAndDelete() async throws {
+        // A linked SSH directory, like a dotfiles setup.
+        let workspace = directory.appending(path: "dotfiles")
+        let link = directory.appending(path: "link")
+        try fileManager.createDirectory(at: workspace, withIntermediateDirectories: false)
+        try fileManager.createSymbolicLink(at: link, withDestinationURL: workspace)
+        let model = try makeModel(readOnly: false, sshDirectory: link, includeSubfolders: true)
+        let option = SSHConfigIdentityFileOption(
+            keyName: "My Server",
+            value: OnePasswordAgent.identityFilePath(for: serverKey, inDirectory: link.path),
+            agentKey: serverKey
+        )
+        let request = SSHConfigHostSaveRequest(
+            host: "web",
+            properties: [.init(name: "IdentityFile", value: option.configValue)],
+            agentKeys: [serverKey]
+        )
+        try await model.addConfigHost(request)
+
+        await model.loadKeysIfNeeded()
+        let key = try XCTUnwrap(model.otherKeys.first)
+        XCTAssertEqual(key.displayName, "agent-keys/\(serverKey.fileName)")
+        XCTAssertEqual(key.fingerprint, serverKey.fingerprint)
+
+        try await model.renameKey(key, to: "web server")
+        let renamed = try XCTUnwrap(model.otherKeys.first)
+        let config = try String(contentsOf: workspace.appending(path: "config"), encoding: .utf8)
+        XCTAssertTrue(config.contains("agent-keys/web server.pub\""), config)
+
+        try await model.deleteKey(renamed)
+        XCTAssertTrue(model.otherKeys.isEmpty)
+        // Saving the host with the key again brings its file back.
+        try await model.updateConfigHost(try XCTUnwrap(model.configEntries.first), with: request)
+        XCTAssertTrue(fileManager.fileExists(atPath: workspace.appending(path: "agent-keys/\(serverKey.fileName)").path))
+    }
+
+    func testNewTextIsTranslated() throws {
+        let suite = "OnePasswordAgentTests-\(UUID().uuidString)"
+        addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let localization = L10n(suiteName: suite)
+        let texts: [LocalizedStringResource] = [
+            "Select private key path or 1Password key",
+            "1Password key: \("x")",
+            "Use the 1Password agent for this host?",
+            "Use 1Password Agent",
+            "SSH uses one agent per host. This replaces the current agent setting, and keys on this host that come from another agent will stop working.",
+            "IdentityAgent still points to 1Password. Remove that row if this host no longer uses 1Password.",
+            "\("x") already exists and holds a different key. Move or delete it, then save again.",
+            "\("x") must be a normal folder, not a link or a file. Move or delete it, then save again."
+        ]
+
+        for text in texts {
+            let translations = ["en", "ru", "zh-Hans"].map { language in
+                localization.language = language
+                return localization.resolve(text)
+            }
+            XCTAssertEqual(Set(translations).count, 3, translations[0])
+        }
+    }
+
+    private func makeModel(
+        readOnly: Bool,
+        sshDirectory: URL? = nil,
+        includeSubfolders: Bool = false,
+        agentKeyProvider: any SSHAgentKeyProviding = OnePasswordAgent()
+    ) throws -> AppModel {
         let suite = "OnePasswordAgentTests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
         let preferences = AppPreferences(userDefaults: defaults)
-        preferences.setSSHDirectoryPath(directory.path)
+        preferences.setSSHDirectoryPath((sshDirectory ?? directory).path)
+        preferences.setIncludeSubfolders(includeSubfolders)
         preferences.setReadOnlyModeEnabled(readOnly)
         return AppModel(dependencies: AppModelDependencies(
             keyStorage: SSHKeyStorage(keyStore: SSHKeyStore()),
             configStorage: SSHConfigStorage(),
+            agentKeyProvider: agentKeyProvider,
             keyActions: SSHKeyFileActions(),
             preferences: preferences
         ))
@@ -205,6 +384,19 @@ final class OnePasswordAgentTests: XCTestCase {
 
     private func publicKeyURL(_ key: SSHAgentKey) -> URL {
         directory.appending(path: "agent-keys/\(key.fileName)")
+    }
+
+    private func contents(of key: SSHAgentKey) throws -> String {
+        try String(contentsOf: publicKeyURL(key), encoding: .utf8)
+    }
+
+    private func assertThrows<E: Error & Equatable>(_ expected: E, _ operation: () async throws -> Void) async {
+        do {
+            try await operation()
+            XCTFail("Expected \(expected)")
+        } catch {
+            XCTAssertEqual(error as? E, expected, "\(error)")
+        }
     }
 
     private func makeFile(_ name: String, contents: String) throws -> URL {
@@ -217,5 +409,27 @@ final class OnePasswordAgentTests: XCTestCase {
         let url = try makeFile("ssh-add", contents: "#!/bin/sh\n\(body)\n")
         try fileManager.setAttributes([.posixPermissions: NSNumber(value: 0o755)], ofItemAtPath: url.path)
         return url
+    }
+}
+
+/// An `ssh-ed25519` public key blob filled with one byte.
+private func keyData(_ byte: UInt8) -> Data {
+    Data([0, 0, 0, 11]) + Data("ssh-ed25519".utf8) + Data([0, 0, 0, 32]) + Data(repeating: byte, count: 32)
+}
+
+/// Runs a step between saving the keys and writing the config.
+private nonisolated final class PausingAgent: @unchecked Sendable, SSHAgentKeyProviding {
+    @MainActor var afterSave: () -> Void = {}
+
+    func loadKeys() async -> [SSHAgentKey] { [] }
+
+    func savePublicKeys(_ keys: [SSHAgentKey], inDirectory directoryPath: String) async throws -> SSHSavedAgentKeys {
+        let saved = try await OnePasswordAgent().savePublicKeys(keys, inDirectory: directoryPath)
+        await MainActor.run { afterSave() }
+        return saved
+    }
+
+    func removePublicKeys(_ savedKeys: SSHSavedAgentKeys) async {
+        await OnePasswordAgent().removePublicKeys(savedKeys)
     }
 }

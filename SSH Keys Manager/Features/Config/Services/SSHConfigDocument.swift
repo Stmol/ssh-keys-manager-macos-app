@@ -187,7 +187,7 @@ struct SSHConfigDocument: Equatable {
         return "\(contentLine[..<valueAndSuffix.startIndex])\(updatedValue)\(parsedValue.suffix)\(lineEnding)"
     }
 
-    nonisolated private static func sshConfigValue(in valueAndSuffix: Substring) -> SSHConfigValue? {
+    nonisolated static func sshConfigValue(in valueAndSuffix: Substring) -> SSHConfigValue? {
         guard let firstCharacter = valueAndSuffix.first else {
             return nil
         }
@@ -223,7 +223,7 @@ struct SSHConfigDocument: Equatable {
     }
 }
 
-private struct SSHConfigValue {
+struct SSHConfigValue {
     let value: String
     let quote: Character?
     let suffix: String

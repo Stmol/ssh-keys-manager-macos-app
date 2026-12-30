@@ -25,10 +25,15 @@ enum SSHWorkspacePath {
     // instead of /tmp). Resolve the home once, never the already renamed key.
     nonisolated static func homePaths(for home: String) -> [String] {
         guard !home.isEmpty else { return [] }
-        guard let resolved = realpath(home, nil) else { return [home] }
-        defer { free(resolved) }
-        let physical = FileManager.default.string(withFileSystemRepresentation: resolved, length: strlen(resolved))
+        let physical = physicalPath(for: home)
         return physical == home ? [home] : [home, physical]
+    }
+
+    /// The path without links, or the same path when it does not exist.
+    nonisolated static func physicalPath(for path: String) -> String {
+        guard let resolved = realpath(path, nil) else { return path }
+        defer { free(resolved) }
+        return FileManager.default.string(withFileSystemRepresentation: resolved, length: strlen(resolved))
     }
 
     nonisolated static func abbreviate(_ path: String, homePaths: [String]) -> String {

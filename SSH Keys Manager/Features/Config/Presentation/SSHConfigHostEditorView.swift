@@ -21,7 +21,8 @@ struct SSHConfigHostEditorView: View {
     @State private var host: String
     @State private var properties: [SSHConfigHostPropertyValue]
     @State private var agentOptions: [SSHConfigIdentityFileOption] = []
-    @State private var replacedAgentProperties: [SSHConfigHostPropertyValue]?
+    @State private var agentSettings: SSHConfigAgentSettings
+    @State private var pendingAgentChoice: PendingAgentChoice?
     @State private var submitController = AsyncActionController()
     @State private var moveControlSnapshot: [SSHConfigHostPropertyValue.ID: SSHConfigPropertyMoveAvailability] = [:]
     @State private var moveControlResetTask: Task<Void, Never>?
@@ -42,6 +43,7 @@ struct SSHConfigHostEditorView: View {
         self.onSave = onSave
         _host = State(initialValue: initialHost)
         _properties = State(initialValue: initialProperties)
+        _agentSettings = State(initialValue: SSHConfigAgentSettings(properties: initialProperties))
     }
 
     var body: some View {
@@ -99,6 +101,12 @@ struct SSHConfigHostEditorView: View {
                 }
                 .padding(.horizontal, -modalHorizontalPadding)
 
+                if agentSettings.leavesUnusedAgent(in: properties) {
+                    FormHintText(text: L10n.text(
+                        "IdentityAgent still points to 1Password. Remove that row if this host no longer uses 1Password."
+                    ))
+                }
+
                 if let validationError, validationError != .emptyHost {
                     FormErrorText(message: validationError.localizedDescription)
                 } else if let errorMessage = submitController.errorMessage {
@@ -111,6 +119,20 @@ struct SSHConfigHostEditorView: View {
         .task {
             agentOptions = await loadAgentOptions()
         }
+        .alert(
+            L10n.text("Use the 1Password agent for this host?"),
+            isPresented: isConfirmingAgentChoice,
+            presenting: pendingAgentChoice
+        ) { choice in
+            Button(L10n.text("Use 1Password Agent")) {
+                agentSettings.choose(choice.option, for: choice.propertyID, in: &properties)
+            }
+            Button(L10n.text("Cancel"), role: .cancel) {}
+        } message: { _ in
+            Text(L10n.text(
+                "SSH uses one agent per host. This replaces the current agent setting, and keys on this host that come from another agent will stop working."
+            ))
+        }
         .onDisappear {
             moveControlResetTask?.cancel()
             moveControlResetTask = nil
@@ -118,15 +140,11 @@ struct SSHConfigHostEditorView: View {
     }
 
     private var saveRequest: SSHConfigHostSaveRequest {
-        let identityFiles = Set(
-            properties
-                .filter { SSHConfigHostPropertyDefinition.isIdentityFilePropertyName($0.name) }
-                .map { $0.value.trimmingCharacters(in: .whitespacesAndNewlines) }
-        )
+        let identityFiles = Set(properties.compactMap(\.identityFilePath))
         return SSHConfigHostSaveRequest(
             host: host,
             properties: properties,
-            agentKeys: agentOptions.filter { identityFiles.contains($0.configValue) }.compactMap(\.agentKey)
+            agentKeys: agentOptions.filter { identityFiles.contains($0.value) }.compactMap(\.agentKey)
         )
     }
 
@@ -231,13 +249,9 @@ struct SSHConfigHostEditorView: View {
                         AppFormIconMenuButton(
                             leadingSystemImage: "key.horizontal",
                             sections: identityFileMenuSections,
-                            help: identityFileMenuHelp,
+                            help: identityFileMenuHelp(for: property),
                             onSelect: { option in
-                                properties.applyIdentityFile(
-                                    option,
-                                    to: property.id,
-                                    replacedProperties: &replacedAgentProperties
-                                )
+                                chooseIdentityFile(option, for: property.id)
                             }
                         )
                         .frame(width: identityButtonWidth)
@@ -274,7 +288,39 @@ struct SSHConfigHostEditorView: View {
         )
     }
 
-    private var identityFileMenuHelp: String {
+    private var isConfirmingAgentChoice: Binding<Bool> {
+        Binding(
+            get: { pendingAgentChoice != nil },
+            set: { isPresented in
+                if !isPresented {
+                    pendingAgentChoice = nil
+                }
+            }
+        )
+    }
+
+    private func chooseIdentityFile(
+        _ option: SSHConfigIdentityFileOption,
+        for propertyID: SSHConfigHostPropertyValue.ID
+    ) {
+        if agentSettings.needsConfirmation(
+            toChoose: option,
+            for: propertyID,
+            in: properties,
+            agentOptions: agentOptions
+        ) {
+            pendingAgentChoice = PendingAgentChoice(option: option, propertyID: propertyID)
+        } else {
+            agentSettings.choose(option, for: propertyID, in: &properties)
+        }
+    }
+
+    /// The config only shows a file path, so the key's name appears here.
+    private func identityFileMenuHelp(for property: SSHConfigHostPropertyValue) -> String {
+        if let path = property.identityFilePath, let option = agentOptions.first(where: { $0.value == path }) {
+            return L10n.text("1Password key: \(option.keyName)")
+        }
+
         if identityFileMenuSections.isEmpty {
             return L10n.text("No loaded private keys available")
         }
@@ -285,7 +331,11 @@ struct SSHConfigHostEditorView: View {
     }
 
     private func removeProperty(withID id: SSHConfigHostPropertyValue.ID) {
+        let removesIdentityFile = properties.contains { $0.id == id && $0.identityFilePath != nil }
         properties.removeAll { $0.id == id }
+        if removesIdentityFile {
+            agentSettings.undoUnusedEdits(in: &properties)
+        }
     }
 
     private func moveAvailability(
@@ -359,6 +409,11 @@ struct SSHConfigHostEditorView: View {
             onSuccess: dismiss.callAsFunction
         )
     }
+}
+
+private struct PendingAgentChoice {
+    let option: SSHConfigIdentityFileOption
+    let propertyID: SSHConfigHostPropertyValue.ID
 }
 
 private struct SSHConfigPropertyMoveAvailability {

@@ -63,6 +63,8 @@
 		A00000000000000000001035 /* SSHConfigHostProperty.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000035 /* SSHConfigHostProperty.swift */; };
 		A00000000000000000001036 /* SSHConfigHostSaveRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000036 /* SSHConfigHostSaveRequest.swift */; };
 		A00000000000000000007001 /* SSHAgentKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000006001 /* SSHAgentKey.swift */; };
+		A00000000000000000007008 /* SSHConfigAgentSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000006008 /* SSHConfigAgentSettings.swift */; };
+		A00000000000000000007007 /* SSHSavedAgentKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000006007 /* SSHSavedAgentKeys.swift */; };
 		A00000000000000000001037 /* SSHConfigSortOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000037 /* SSHConfigSortOrder.swift */; };
 		A00000000000000000001038 /* SSHConfigWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000038 /* SSHConfigWriter.swift */; };
 		A00000000000000000001039 /* AppPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000039 /* AppPreferences.swift */; };
@@ -280,6 +282,8 @@
 		A00000000000000000000035 /* SSHConfigHostProperty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigHostProperty.swift; sourceTree = "<group>"; };
 		A00000000000000000000036 /* SSHConfigHostSaveRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigHostSaveRequest.swift; sourceTree = "<group>"; };
 		A00000000000000000006001 /* SSHAgentKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHAgentKey.swift; sourceTree = "<group>"; };
+		A00000000000000000006008 /* SSHConfigAgentSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigAgentSettings.swift; sourceTree = "<group>"; };
+		A00000000000000000006007 /* SSHSavedAgentKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHSavedAgentKeys.swift; sourceTree = "<group>"; };
 		A00000000000000000000037 /* SSHConfigSortOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigSortOrder.swift; sourceTree = "<group>"; };
 		A00000000000000000000038 /* SSHConfigWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigWriter.swift; sourceTree = "<group>"; };
 		A00000000000000000000039 /* AppPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferences.swift; sourceTree = "<group>"; };
@@ -591,6 +595,8 @@
 				A00000000000000000000035 /* SSHConfigHostProperty.swift */,
 				A00000000000000000000036 /* SSHConfigHostSaveRequest.swift */,
 				A00000000000000000006001 /* SSHAgentKey.swift */,
+				A00000000000000000006008 /* SSHConfigAgentSettings.swift */,
+				A00000000000000000006007 /* SSHSavedAgentKeys.swift */,
 				A00000000000000000000037 /* SSHConfigSortOrder.swift */,
 			);
 			path = Domain;
@@ -1016,6 +1022,8 @@
 				A00000000000000000001035 /* SSHConfigHostProperty.swift in Sources */,
 				A00000000000000000001036 /* SSHConfigHostSaveRequest.swift in Sources */,
 				A00000000000000000007001 /* SSHAgentKey.swift in Sources */,
+				A00000000000000000007008 /* SSHConfigAgentSettings.swift in Sources */,
+				A00000000000000000007007 /* SSHSavedAgentKeys.swift in Sources */,
 				A00000000000000000001037 /* SSHConfigSortOrder.swift in Sources */,
 				A00000000000000000001030 /* SSHConfigStorage.swift in Sources */,
 				A00000000000000000007004 /* OnePasswordAgent.swift in Sources */,

@@ -71,6 +71,22 @@
         }
       }
     },
+    "%@ already exists and holds a different key. Move or delete it, then save again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ уже существует и содержит другой ключ. Переместите или удалите этот файл и сохраните снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已存在，且包含另一个密钥。请移动或删除该文件，然后重新保存。"
+          }
+        }
+      }
+    },
     "%@ did not finish within %lld seconds." : {
       "localizations" : {
         "en" : {
@@ -105,6 +121,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 不是有效的 SSH 配置参数名。"
+          }
+        }
+      }
+    },
+    "%@ must be a normal folder, not a link or a file. Move or delete it, then save again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ должен быть обычной папкой, а не ссылкой или файлом. Переместите или удалите этот объект и сохраните снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 必须是普通文件夹，不能是链接或文件。请移动或删除它，然后重新保存。"
           }
         }
       }
@@ -475,6 +507,22 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "1Password key: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ 1Password: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1Password 密钥：%@"
           }
         }
       }
@@ -3500,6 +3548,22 @@
         }
       }
     },
+    "IdentityAgent still points to 1Password. Remove that row if this host no longer uses 1Password." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IdentityAgent по-прежнему указывает на 1Password. Удалите эту строку, если хост больше не использует 1Password."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IdentityAgent 仍指向 1Password。如果此主机不再使用 1Password，请移除该行。"
+          }
+        }
+      }
+    },
     "Include another config file" : {
       "localizations" : {
         "ru" : {
@@ -6184,6 +6248,22 @@
         }
       }
     },
+    "SSH uses one agent per host. This replaces the current agent setting, and keys on this host that come from another agent will stop working." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH использует один агент на хост. Текущая настройка агента будет заменена, и ключи этого хоста из другого агента перестанут работать."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 对每个主机只使用一个代理。这会替换当前的代理设置，此主机上来自其他代理的密钥将无法使用。"
+          }
+        }
+      }
+    },
     "ssh-keygen at %@ is not executable. Choose a valid binary in Settings." : {
       "localizations" : {
         "ru" : {
@@ -7264,6 +7344,22 @@
         }
       }
     },
+    "Use 1Password Agent" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать агент 1Password"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 1Password 代理"
+          }
+        }
+      }
+    },
     "Use a file name without path separators or .pub extension." : {
       "localizations" : {
         "ru" : {
@@ -7340,6 +7436,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仅使用已配置的身份"
+          }
+        }
+      }
+    },
+    "Use the 1Password agent for this host?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать агент 1Password для этого хоста?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要对此主机使用 1Password 代理吗？"
           }
         }
       }

@@ -801,7 +801,7 @@ struct SSHKeyStore: @unchecked Sendable {
             type: String(parts[0]),
             line: matchesType && !containsPrivateHeader ? String(line) : nil,
             comment: comment,
-            fingerprint: fingerprint(forPublicKeyData: keyData)
+            fingerprint: Self.fingerprint(forPublicKeyData: keyData)
         )
     }
 
@@ -869,7 +869,7 @@ struct SSHKeyStore: @unchecked Sendable {
         }
     }
 
-    nonisolated private func fingerprint(forPublicKeyData data: Data) -> String {
+    nonisolated static func fingerprint(forPublicKeyData data: Data) -> String {
         let digest = SHA256.hash(data: data)
         let base64Digest = Data(digest).base64EncodedString().trimmingCharacters(in: CharacterSet(charactersIn: "="))
         return "SHA256:\(base64Digest)"
