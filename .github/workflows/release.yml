@@ -49,11 +49,16 @@ jobs:
           mkdir -p "$root/mount" "$root/home/.ssh"
           image="dist/SSH-Keys-Manager-$VERSION.dmg"
           cmp "$image" dist/SSH-Keys-Manager.dmg
-          hdiutil attach -readonly -nobrowse -mountpoint "$root/mount" "$image"
+          if diskutil image attach --help >/dev/null 2>&1; then
+            diskutil image attach --readOnly --nobrowse --mountPoint "$root/mount" "$image"
+          else
+            hdiutil attach -readonly -nobrowse -mountpoint "$root/mount" "$image"
+          fi
           trap 'diskutil eject "$root/mount"' EXIT
           app="$root/mount/SSH Keys Manager.app"
           executable="$app/Contents/MacOS/SSH Keys Manager"
-          lipo "$executable" -verify_arch arm64 x86_64
+          lipo "$executable" -verify_arch arm64
+          lipo "$executable" -verify_arch x86_64
           test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$APP_VERSION"
           HOME="$root/home" CFFIXED_USER_HOME="$root/home" "$executable" \
             -sshDirectoryPath "$root/home/.ssh" -appPresenceMode dockOnly -isReadOnlyModeEnabled YES &
