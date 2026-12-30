@@ -5,13 +5,18 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      use_intel:
+        description: Run the macOS 26 preview on Intel if Apple silicon runners are busy
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 jobs:
   build-release:
-    runs-on: ${{ github.event_name == 'workflow_dispatch' && 'macos-26' || 'macos-latest' }}
+    runs-on: ${{ github.event_name == 'push' && 'macos-latest' || inputs.use_intel && 'macos-26-intel' || 'macos-26' }}
 
     steps:
       - name: Checkout repository
