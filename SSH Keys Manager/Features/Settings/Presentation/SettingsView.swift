@@ -19,6 +19,13 @@ struct SettingsView: View {
                     }
                 }
                 .pickerStyle(.menu)
+
+                Picker("Theme", selection: $model.appAppearance) {
+                    Text("Adaptive").tag(AppAppearance.system)
+                    Text("Light").tag(AppAppearance.light)
+                    Text("Dark").tag(AppAppearance.dark)
+                }
+                .pickerStyle(.menu)
             }
 
             ReadOnlyModeSection(model: model)

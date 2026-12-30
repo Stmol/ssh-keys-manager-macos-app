@@ -2952,6 +2952,17 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertTrue(preferences.isReadOnlyModeEnabled)
     }
 
+    func testAppPreferencesUsesSystemAppearanceForMissingOrUnknownValue() throws {
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        XCTAssertEqual(AppPreferences(userDefaults: defaults).appAppearance, .system)
+
+        defaults.set("unknown", forKey: "appAppearance")
+        XCTAssertEqual(AppPreferences(userDefaults: defaults).appAppearance, .system)
+    }
+
     func testAppPreferencesDefaultsToDockAndMenuBarPresence() throws {
         let suiteName = "SSHKeyStoreTests-\(UUID().uuidString)"
         let userDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
@@ -3028,6 +3039,47 @@ final class SSHKeyStoreTests: XCTestCase {
         model.isReadOnlyModeEnabled = true
 
         XCTAssertTrue(preferences.isReadOnlyModeEnabled)
+    }
+
+    @MainActor
+    func testAppModelPersistsAndResetsAppearanceInReadOnlyMode() throws {
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = AppPreferences(userDefaults: defaults)
+        let directory = try makeTemporaryDirectory()
+        let missingKeygenURL = directory.appending(path: "ssh-keygen")
+        preferences.setSSHDirectoryPath(directory.path)
+        preferences.setSSHKeygenPath(missingKeygenURL.path)
+        preferences.setReadOnlyModeEnabled(true)
+
+        func makeModel() -> AppModel {
+            AppModel(
+                keyStore: SSHKeyStore(sshKeygenURL: missingKeygenURL),
+                dependencies: AppModelDependencies(
+                    keyStorage: RecordingSSHKeyStorage(),
+                    configStorage: RecordingSSHConfigStorage(),
+                    keyActions: RecordingFinderActions(),
+                    preferences: AppPreferences(userDefaults: defaults)
+                )
+            )
+        }
+
+        let model = makeModel()
+        XCTAssertTrue(model.isReadOnlyModeEnabled)
+        XCTAssertEqual(model.appAppearance, .system)
+
+        model.appAppearance = .light
+        XCTAssertEqual(defaults.string(forKey: "appAppearance"), "light")
+        XCTAssertEqual(makeModel().appAppearance, .light)
+
+        model.appAppearance = .dark
+        XCTAssertEqual(defaults.string(forKey: "appAppearance"), "dark")
+        XCTAssertEqual(makeModel().appAppearance, .dark)
+
+        model.appAppearance = .system
+        XCTAssertNil(defaults.object(forKey: "appAppearance"))
+        XCTAssertEqual(makeModel().appAppearance, .system)
     }
 
     @MainActor

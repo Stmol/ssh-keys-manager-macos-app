@@ -65,6 +65,7 @@
 		A0000000000000000000103A /* AppModel+Workspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000003A /* AppModel+Workspace.swift */; };
 		A0000000000000000000103B /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000003B /* EmptyStateView.swift */; };
 		A0000000000000000000103C /* SSHKeysMenuBarExtra.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000003C /* SSHKeysMenuBarExtra.swift */; };
+		A000000000000000000010E3 /* AppAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000E3 /* AppAppearance.swift */; };
 		A000000000000000000010D2 /* AppPresenceMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000D2 /* AppPresenceMode.swift */; };
 		A000000000000000000010D3 /* AppPresenceCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000D3 /* AppPresenceCoordinator.swift */; };
 		A000000000000000000010D4 /* MainWindowPredicate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000D4 /* MainWindowPredicate.swift */; };
@@ -275,6 +276,7 @@
 		A0000000000000000000003A /* AppModel+Workspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Workspace.swift"; sourceTree = "<group>"; };
 		A0000000000000000000003B /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
 		A0000000000000000000003C /* SSHKeysMenuBarExtra.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeysMenuBarExtra.swift; sourceTree = "<group>"; };
+		A000000000000000000000E3 /* AppAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAppearance.swift; sourceTree = "<group>"; };
 		A000000000000000000000D2 /* AppPresenceMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPresenceMode.swift; sourceTree = "<group>"; };
 		A000000000000000000000D3 /* AppPresenceCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPresenceCoordinator.swift; sourceTree = "<group>"; };
 		A000000000000000000000D4 /* MainWindowPredicate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowPredicate.swift; sourceTree = "<group>"; };
@@ -550,6 +552,7 @@
 				A0000000000000000000004A /* AppModel+ConfigReachability.swift */,
 				A0000000000000000000003A /* AppModel+Workspace.swift */,
 				A0000000000000000000004B /* WorkspaceMutationRunner.swift */,
+				A000000000000000000000E3 /* AppAppearance.swift */,
 				A000000000000000000000D2 /* AppPresenceMode.swift */,
 			);
 			path = State;
@@ -962,6 +965,7 @@
 				A00000000000000000001002 /* SSH_Keys_ManagerApp.swift in Sources */,
 				A00000000000000000001001 /* ContentView.swift in Sources */,
 				A0000000000000000000103C /* SSHKeysMenuBarExtra.swift in Sources */,
+				A000000000000000000010E3 /* AppAppearance.swift in Sources */,
 				A000000000000000000010D2 /* AppPresenceMode.swift in Sources */,
 				A000000000000000000010D3 /* AppPresenceCoordinator.swift in Sources */,
 				A000000000000000000010D4 /* MainWindowPredicate.swift in Sources */,
