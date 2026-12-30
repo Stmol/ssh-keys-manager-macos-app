@@ -83,7 +83,7 @@ struct AppSheetScaffold<Content: View>: View {
 
                 Spacer()
 
-                AppButton("Cancel", action: dismiss.callAsFunction)
+                AppButton(L10n.text("Cancel"), action: dismiss.callAsFunction)
                     .keyboardShortcut(.cancelAction)
                     .disabled(controller.isPerforming)
 

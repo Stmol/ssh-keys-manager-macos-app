@@ -1,5 +1,75 @@
+import Observation
 import XCTest
 @testable import SSH_Keys_Manager
+
+final class LocalizationTests: XCTestCase {
+    func testBundledLanguagesHaveNativeNames() {
+        let languages = L10n.availableLanguages
+        XCTAssertFalse(languages.contains("Base"))
+        for (code, name) in ["en": "English", "ru": "Русский", "zh-Hans": "简体中文"] {
+            XCTAssertTrue(languages.contains(code), "Missing bundled language \(code)")
+            XCTAssertEqual(L10n.nativeName(for: code), name)
+        }
+    }
+
+    func testLanguageSelectionPersistsAndFallsBackToSystem() throws {
+        let suite = "LocalizationTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let localization = L10n(suiteName: suite)
+        let system = try XCTUnwrap(Bundle.main.preferredLocalizations.first)
+        XCTAssertNil(localization.language)
+        XCTAssertEqual(localization.resolvedLocale, Locale(identifier: system))
+
+        let resource: LocalizedStringResource = "Copied to clipboard"
+        let changed = expectation(description: "A localized string observes language changes")
+        _ = withObservationTracking {
+            localization.resolve(resource)
+        } onChange: {
+            changed.fulfill()
+        }
+        localization.language = "ru"
+        wait(for: [changed], timeout: 1)
+        XCTAssertEqual(localization.resolve(resource), "Скопировано в буфер обмена")
+        XCTAssertEqual(L10n(suiteName: suite).language, "ru")
+        localization.language = "zh-Hans"
+        XCTAssertEqual(localization.resolve(resource), "已复制到剪贴板")
+        localization.language = "en"
+        XCTAssertEqual(localization.resolve(resource), "Copied to clipboard")
+        localization.language = nil
+        XCTAssertNil(defaults.object(forKey: "appLanguage"))
+        XCTAssertEqual(localization.resolvedLocale, Locale(identifier: system))
+
+        defaults.set("unsupported", forKey: "appLanguage")
+        XCTAssertNil(localization.language)
+        XCTAssertEqual(localization.resolvedLocale, Locale(identifier: system))
+    }
+
+    func testKeyCountUsesPluralRulesOfSelectedLanguage() throws {
+        let suite = "LocalizationTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let localization = L10n(suiteName: suite)
+        let counts = [1, 2, 5, 11, 21]
+        localization.language = "ru"
+        XCTAssertEqual(counts.map { localization.resolve("\($0) keys") },
+                       ["1 ключ", "2 ключа", "5 ключей", "11 ключей", "21 ключ"])
+        localization.language = "en"
+        XCTAssertEqual(localization.resolve("\(1) keys"), "1 key")
+        XCTAssertEqual(localization.resolve("\(2) keys"), "2 keys")
+        localization.language = "zh-Hans"
+        XCTAssertEqual(localization.resolve("\(2) keys"), "2 个密钥")
+    }
+
+    @MainActor
+    func testNotificationUsesCurrentLanguageInsteadOfResourceLocale() {
+        var resource: LocalizedStringResource = "Copied to clipboard"
+        resource.locale = Locale(identifier: L10n.locale.language.languageCode == "ru" ? "en" : "ru")
+        let notification = AppNotification(localizedMessage: resource, kind: .success)
+        XCTAssertNotEqual(String(localized: resource), notification.message)
+        XCTAssertEqual(notification.message, L10n.text("Copied to clipboard"))
+    }
+}
 
 /// Migration of the legacy "Show in Menu Bar" / "Minimize to Menu Bar"
 /// boolean pair onto the single `AppPresenceMode` setting. Legacy keys are

@@ -74,6 +74,11 @@ final class AppModel {
             preferences.setReadOnlyModeEnabled(isReadOnlyModeEnabled)
         }
     }
+    var appAppearance: AppAppearance {
+        didSet {
+            preferences.setAppAppearance(appAppearance)
+        }
+    }
     /// Where the app is visible while it runs (Dock icon, menu bar extra,
     /// or both). One mode replaces the former "Show in Menu Bar" /
     /// "Minimize to Menu Bar" boolean pair; the presence coordinator is
@@ -124,9 +129,12 @@ final class AppModel {
     }
 
     var isLoadingKeys = false
-    var keyErrorMessage: String?
     var isLoadingConfig = false
-    var configErrorMessage: String?
+    // Resolve persistent errors in the current language without repeating the operation.
+    var keyErrorDescription: (() -> String)?
+    var configErrorDescription: (() -> String)?
+    var keyErrorMessage: String? { keyErrorDescription?() }
+    var configErrorMessage: String? { configErrorDescription?() }
     var isConfigFileMissing = false
     var isCheckingConfigHosts = false
     var isChangingSSHDirectory = false
@@ -162,7 +170,7 @@ final class AppModel {
         dependencies: AppModelDependencies? = nil
     ) {
         let resolvedKeyStore = keyStore ?? SSHKeyStore(
-            sshKeygenURL: URL(fileURLWithPath: AppPreferences().sshKeygenPath)
+            sshKeygenURL: URL(filePath: AppPreferences().sshKeygenPath)
         )
         let resolvedDependencies = dependencies ?? .live(keyStore: resolvedKeyStore)
 
@@ -185,6 +193,7 @@ final class AppModel {
         self.hostPropertyIndentation = resolvedDependencies.preferences.hostPropertyIndentation
         self.configBackupLimit = resolvedDependencies.preferences.configBackupLimit
         self.isReadOnlyModeEnabled = resolvedDependencies.preferences.isReadOnlyModeEnabled
+        self.appAppearance = resolvedDependencies.preferences.appAppearance
         self.appPresenceMode = resolvedDependencies.preferences.appPresenceMode
         // Quick status (path/existence/executability only) keeps init
         // synchronous; the functional subprocess probe runs off the main

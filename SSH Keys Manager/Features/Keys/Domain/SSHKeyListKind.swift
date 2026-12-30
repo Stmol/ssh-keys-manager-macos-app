@@ -14,11 +14,11 @@ enum SSHKeyListKind: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .all:
-            return "All"
+            return L10n.text("All")
         case .completePairs:
-            return "Complete Pairs"
+            return L10n.text("Complete Pairs")
         case .otherKeys:
-            return "Other Files"
+            return L10n.text("Other Files")
         }
     }
 }

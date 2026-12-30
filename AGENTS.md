@@ -12,7 +12,7 @@ The app reads and writes the user's real `~/.ssh`.
 
 ## Verification by change type
 
-V1–V5 are defined in `docs/design/03-verification.md`. Run the narrowest set that covers the change:
+V1–V5 are defined in the [verification guide](docs/design/03-verification.md). Run the narrowest set that covers the change:
 
 | Change | Run |
 | --- | --- |
@@ -30,7 +30,7 @@ A `.swift` file dropped into `SSH Keys ManagerTests/` without a `PBXFileReferenc
 
 ## One behavior, one path
 
-A behavior reachable from several entrypoints (menu bar, context menu, keyboard shortcut, toolbar button) is implemented once, and every entrypoint routes through the shared path. Entrypoint parity is a recurring review finding: after changing a shared path, exercise each entrypoint.
+A behavior reachable from several entrypoints (menu bar, context menu, keyboard shortcut, toolbar button) is implemented once, and every entrypoint routes through the shared path. After changing a shared path, exercise each entrypoint in the [command table](docs/design/command-parity.md).
 
 ## Skills
 
@@ -44,4 +44,4 @@ Read the matching skill before starting; pinned versions live in `skills-lock.js
 
 ## Release
 
-`make help` lists the release targets. Builds are unsigned and not notarized; the README quarantine note is the user-facing workaround. A release task ends when `make release-assets` prints all three artifact paths.
+`make help` lists the release targets. Builds lack a Developer ID signature and notarization. The README explains first launch. Store the release body in `docs/releases/v<version>.md`. The manual workflow builds a preview. Only a matching tag push publishes a release. A local packaging task ends when `make release-assets` prints all three artifact paths.

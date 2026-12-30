@@ -4,7 +4,8 @@ import SwiftUI
 @Observable
 @MainActor
 final class AsyncActionController {
-    var errorMessage: String?
+    private var failure: (any Error)?
+    var errorMessage: String? { failure?.localizedDescription }
     var isPerforming = false
 
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -15,7 +16,7 @@ final class AsyncActionController {
         onFailure: @escaping @MainActor (Error) -> Void = { _ in }
     ) {
         isPerforming = true
-        errorMessage = nil
+        failure = nil
         task?.cancel()
         task = Task { @MainActor in
             do {
@@ -28,7 +29,7 @@ final class AsyncActionController {
             } catch is CancellationError {
                 return
             } catch {
-                errorMessage = error.localizedDescription
+                failure = error
                 isPerforming = false
                 onFailure(error)
             }

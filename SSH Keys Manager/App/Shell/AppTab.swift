@@ -9,9 +9,9 @@ enum AppTab: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .keys:
-            "Keys"
+            L10n.text("Keys")
         case .config:
-            "Config"
+            L10n.text("Config")
         }
     }
 
@@ -27,9 +27,9 @@ enum AppTab: String, CaseIterable, Identifiable {
     var windowTitle: String {
         switch self {
         case .keys:
-            "SSH Keys"
+            L10n.text("SSH Keys")
         case .config:
-            "SSH Config"
+            L10n.text("SSH Config")
         }
     }
 

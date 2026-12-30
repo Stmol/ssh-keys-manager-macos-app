@@ -6,7 +6,7 @@ struct ChooseFolderButton: View {
     let action: () -> Void
 
     var body: some View {
-        AppButton("Choose Folder...", systemImage: "folder", action: action)
+        AppButton(L10n.text("Choose Folder..."), systemImage: "folder", action: action)
             .disabled(isDisabled)
             .help("Choose the SSH workspace directory")
     }

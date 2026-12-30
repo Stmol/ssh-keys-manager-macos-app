@@ -62,7 +62,7 @@ struct SSHConfigView: View {
                 .labelStyle(.iconOnly)
         }
         .menuIndicator(.hidden)
-        .help(actions.canMutateExistingFiles ? "Actions for the selected entry" : "Unavailable in read-only mode")
+        .help(actions.canMutateExistingFiles ? L10n.text("Actions for the selected entry") : L10n.text("Unavailable in read-only mode"))
         .disabled(entry == nil || model.hasActiveSheet)
     }
 
@@ -88,15 +88,15 @@ struct SSHConfigView: View {
 
         if model.isLoadingConfig {
             return AppEmptyStateContent(
-                title: "Loading SSH Config",
-                message: "Please wait while the app reads \(configPath).",
+                title: L10n.text("Loading SSH Config"),
+                message: L10n.text("Please wait while the app reads \(configPath)."),
                 systemImage: "arrow.clockwise"
             )
         }
 
         if let errorMessage = model.configErrorMessage {
             return AppEmptyStateContent(
-                title: "SSH Config Unavailable",
+                title: L10n.text("SSH Config Unavailable"),
                 message: errorMessage,
                 systemImage: "exclamationmark.triangle"
             )
@@ -104,11 +104,11 @@ struct SSHConfigView: View {
 
         if model.isConfigFileMissing {
             return AppEmptyStateContent(
-                title: "Config File Missing",
-                message: "No SSH config file was found at \(configPath).",
+                title: L10n.text("Config File Missing"),
+                message: L10n.text("No SSH config file was found at \(configPath)."),
                 systemImage: "doc.badge.plus",
                 primaryAction: AppEmptyStateAction(
-                    title: "Create Config",
+                    title: L10n.text("Create Config"),
                     systemImage: "plus.circle.fill",
                     action: {
                         Task {
@@ -121,15 +121,15 @@ struct SSHConfigView: View {
 
         if model.configEntries.isEmpty {
             return AppEmptyStateContent(
-                title: "Config File Is Empty",
-                message: "No Host blocks were found in \(configPath). Press Add Host Entry to add the first host.",
+                title: L10n.text("Config File Is Empty"),
+                message: L10n.text("No Host blocks were found in \(configPath). Press Add Host Entry to add the first host."),
                 systemImage: "doc.text.magnifyingglass"
             )
         }
 
         return AppEmptyStateContent(
-            title: "Select a Host",
-            message: "Choose a host entry to inspect its SSH config fields.",
+            title: L10n.text("Select a Host"),
+            message: L10n.text("Choose a host entry to inspect its SSH config fields."),
             systemImage: "server.rack"
         )
     }
@@ -139,12 +139,12 @@ extension AppSidebarToolbar {
     var configActions: some View {
         SidebarToolbarActions(
             width: $model.sidebarWidth,
-            overflowHelp: "Refresh, sort, and check SSH host reachability",
+            overflowHelp: L10n.text("Refresh, sort, and check SSH host reachability"),
             primary: addHostEntryButton
         ) { isWide in
             ToolbarRefreshButton(
-                title: "Refresh Config",
-                help: "Refresh SSH config from disk",
+                title: L10n.text("Refresh Config"),
+                help: L10n.text("Refresh SSH config from disk"),
                 isDisabled: model.isLoadingConfig
             ) {
                 model.loadConfig()
@@ -152,8 +152,8 @@ extension AppSidebarToolbar {
 
             SortOrderMenu(
                 sortOrder: $model.configSortOrder,
-                help: "Sort SSH config hosts",
-                accessibilityLabel: "Sort SSH config hosts",
+                help: L10n.text("Sort SSH config hosts"),
+                accessibilityLabel: L10n.text("Sort SSH config hosts"),
                 showsIconOnlyLabel: isWide
             )
 
@@ -163,11 +163,12 @@ extension AppSidebarToolbar {
             ) {
                 model.checkConfigHostReachability()
             }
+            .accessibilityLabel("Check SSH host reachability")
             .disabled(model.isCheckingConfigHosts)
             .help(
                 model.isCheckingConfigHosts
-                    ? "Checking SSH host reachability"
-                    : "Check SSH host reachability"
+                    ? L10n.text("Checking SSH host reachability")
+                    : L10n.text("Check SSH host reachability")
             )
         }
     }
@@ -176,6 +177,7 @@ extension AppSidebarToolbar {
         Button("Add Host Entry", systemImage: "plus") {
             model.activeConfigSheet = .add
         }
+        .accessibilityLabel("Add Host Entry")
         .font(.body.weight(.medium))
         .disabled(model.isConfigFileMissing || model.isReadOnlyModeEnabled)
         .help(addHostHelp)
@@ -183,13 +185,13 @@ extension AppSidebarToolbar {
 
     private var addHostHelp: String {
         if model.isReadOnlyModeEnabled {
-            return "Unavailable in read-only mode"
+            return L10n.text("Unavailable in read-only mode")
         }
 
         if model.isConfigFileMissing {
-            return "No SSH config file was found in the selected directory."
+            return L10n.text("No SSH config file was found in the selected directory.")
         }
 
-        return "Append a Host block to SSH config"
+        return L10n.text("Append a Host block to SSH config")
     }
 }

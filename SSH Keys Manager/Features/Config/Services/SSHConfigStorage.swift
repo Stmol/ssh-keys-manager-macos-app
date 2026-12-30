@@ -67,13 +67,12 @@ actor SSHConfigStorage: SSHConfigStorageManaging {
             return
         }
 
-        var document = try SSHConfigDocument.loadIfPresent(fromDirectory: directoryPath)
-        guard document != nil else {
+        guard var document = try SSHConfigDocument.loadIfPresent(fromDirectory: directoryPath),
+              document.renameIdentityFileReferences(replacements) else {
             return
         }
 
-        try document?.renameIdentityFileReferences(replacements)
-        try document?.write(
+        try document.write(
             propertyIndentation: propertyIndentation,
             backupLimit: backupLimit
         )

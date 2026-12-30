@@ -39,6 +39,6 @@ struct SidebarSearchField: View {
         .padding(.leading, 10)
         .padding(.trailing, 10)
         .padding(.vertical, 8)
-        .background(Capsule().fill(Color(nsColor: .controlBackgroundColor)))
+        .background(Color(nsColor: .controlBackgroundColor), in: .capsule)
     }
 }

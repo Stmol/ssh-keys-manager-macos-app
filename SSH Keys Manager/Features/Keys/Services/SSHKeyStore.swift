@@ -8,7 +8,7 @@ struct SSHKeyStore: @unchecked Sendable {
 
     nonisolated init(
         fileManager: FileManager = .default,
-        sshKeygenURL: URL = URL(fileURLWithPath: "/usr/bin/ssh-keygen")
+        sshKeygenURL: URL = URL(filePath: "/usr/bin/ssh-keygen")
     ) {
         self.fileManager = fileManager
         self.sshKeygenURL = sshKeygenURL
@@ -75,17 +75,7 @@ struct SSHKeyStore: @unchecked Sendable {
         // as a successful deletion (round 9 G3): the destructive action
         // fails loudly like every other key operation, instead of showing
         // a success banner for a no-op.
-        var deletedAnyKeyFile = false
-        for path in key.pathsToDelete {
-            let url = URL(fileURLWithPath: path)
-
-            if fileManager.fileExists(atPath: url.path) {
-                try fileManager.removeItem(at: url)
-                deletedAnyKeyFile = true
-            }
-        }
-
-        guard deletedAnyKeyFile else {
+        guard try removeKeyFiles(at: key.pathsToDelete) else {
             throw SSHKeyStoreError.noKeyFilesToDelete
         }
     }
@@ -95,7 +85,7 @@ struct SSHKeyStore: @unchecked Sendable {
             throw SSHKeyStoreError.commentRequiresPublicKey
         }
 
-        let publicKeyURL = URL(fileURLWithPath: publicKeyPath)
+        let publicKeyURL = URL(filePath: publicKeyPath)
         guard
             let contents = try? String(contentsOf: publicKeyURL, encoding: .utf8),
             let line = contents.split(whereSeparator: \.isNewline).first
@@ -130,7 +120,7 @@ struct SSHKeyStore: @unchecked Sendable {
             throw SSHKeyStoreError.passphraseChangeRequiresPrivateKey
         }
 
-        let privateKeyURL = URL(fileURLWithPath: privateKeyPath)
+        let privateKeyURL = URL(filePath: privateKeyPath)
         guard fileManager.fileExists(atPath: privateKeyURL.path) else {
             throw SSHKeyStoreError.keyFileMissing(privateKeyURL.path)
         }
@@ -144,15 +134,15 @@ struct SSHKeyStore: @unchecked Sendable {
 
     nonisolated func rename(_ key: SSHKeyItem, to newName: String) throws -> SSHKeyRenameResult {
         let normalizedName = try normalizedKeyName(newName)
-        let sourceURLs = key.pathsToRename.map(URL.init(fileURLWithPath:))
+        let sourceURLs = key.pathsToRename.map { URL(filePath: $0) }
         guard !sourceURLs.isEmpty else {
             throw SSHKeyStoreError.noKeyFilesToRename
         }
 
-        let primaryURL = URL(fileURLWithPath: key.filePath)
+        let primaryURL = URL(filePath: key.filePath)
         let targetDirectoryURL = primaryURL.deletingLastPathComponent()
-        let targetPrimaryURL = targetDirectoryURL.appendingPathComponent(
-            targetName(for: key, normalizedName: normalizedName)
+        let targetPrimaryURL = targetDirectoryURL.appending(
+            path: targetName(for: key, normalizedName: normalizedName)
         )
         let targetURLs = targetURLs(
             for: key,
@@ -186,15 +176,15 @@ struct SSHKeyStore: @unchecked Sendable {
 
     nonisolated func duplicate(_ key: SSHKeyItem, to newName: String) throws -> String {
         let normalizedName = try normalizedKeyName(newName)
-        let sourceURLs = key.pathsToRename.map(URL.init(fileURLWithPath:))
+        let sourceURLs = key.pathsToRename.map { URL(filePath: $0) }
         guard !sourceURLs.isEmpty else {
             throw SSHKeyStoreError.noKeyFilesToRename
         }
 
-        let primaryURL = URL(fileURLWithPath: key.filePath)
+        let primaryURL = URL(filePath: key.filePath)
         let targetDirectoryURL = primaryURL.deletingLastPathComponent()
-        let targetPrimaryURL = targetDirectoryURL.appendingPathComponent(
-            targetName(for: key, normalizedName: normalizedName)
+        let targetPrimaryURL = targetDirectoryURL.appending(
+            path: targetName(for: key, normalizedName: normalizedName)
         )
         let targetURLs = targetURLs(
             for: key,
@@ -213,35 +203,64 @@ struct SSHKeyStore: @unchecked Sendable {
 
             return targetPrimaryURL.path
         } catch {
-            for copiedURL in copiedURLs.reversed() where fileManager.fileExists(atPath: copiedURL.path) {
-                try? fileManager.removeItem(at: copiedURL)
-            }
+            _ = try? removeKeyFiles(at: copiedURLs.reversed().map(\.path))
 
             throw error
         }
     }
 
-    // The keygen run suspends this call, so a concurrent storage operation
-    // (rename/delete of the same target) can interleave mid-generation
-    // where the old synchronous probe blocked the caller. Targets are
-    // validated up front and failures clean up both files, and the UI
-    // busy-gates the key area during generation, so the interleave is
-    // a deliberate tradeoff for the async probe — not an oversight.
     nonisolated func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) async throws -> String {
         let normalizedName = try normalizedGeneratedKeyName(request.fileName)
-        let directoryURL = try preparedSSHDirectoryURL(for: directoryPath)
-        let privateKeyURL = directoryURL.appendingPathComponent(normalizedName)
-        let publicKeyURL = privateKeyURL.appendingPathExtension("pub")
+        let directory = try preparedSSHDirectoryURL(for: directoryPath)
+        let privateKey = directory.appending(path: normalizedName)
+        let publicKey = privateKey.appendingPathExtension("pub")
+        try validateGeneratedKeyTargets(privateKeyURL: privateKey, publicKeyURL: publicKey)
 
-        try validateGeneratedKeyTargets(privateKeyURL: privateKeyURL, publicKeyURL: publicKeyURL)
+        // Never pass a destination path to ssh-keygen. Both names can become
+        // occupied while the tool is being validated or running.
+        let staging = directory.appending(path: ".keygen-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try fileManager.createDirectory(
+            at: staging, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700]
+        )
+        let stagedPrivate = staging.appending(path: "key")
+        let stagedPublic = stagedPrivate.appendingPathExtension("pub")
+        defer {
+            Darwin.unlink(stagedPrivate.path)
+            Darwin.unlink(stagedPublic.path)
+            Darwin.rmdir(staging.path)
+        }
 
+        try await runSSHKeygen(request: request, privateKeyURL: stagedPrivate)
+        try setGeneratedKeyPermissions(privateKeyURL: stagedPrivate, publicKeyURL: stagedPublic)
+        try Task.checkCancellation()
+
+        // Publish the public half first. If the private name was taken, only
+        // roll back our own public file, never a replacement at that path.
+        var published = stat()
+        guard lstat(stagedPublic.path, &published) == 0 else {
+            throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+        }
+        try publishGeneratedFile(stagedPublic, at: publicKey)
         do {
-            try await runSSHKeygen(request: request, privateKeyURL: privateKeyURL)
-            try setGeneratedKeyPermissions(privateKeyURL: privateKeyURL, publicKeyURL: publicKeyURL)
-            return privateKeyURL.path
+            try publishGeneratedFile(stagedPrivate, at: privateKey)
         } catch {
-            removeGeneratedKeyFiles(privateKeyURL: privateKeyURL, publicKeyURL: publicKeyURL)
+            var current = stat()
+            if lstat(publicKey.path, &current) == 0,
+               current.st_dev == published.st_dev, current.st_ino == published.st_ino {
+                Darwin.unlink(publicKey.path)
+            }
             throw error
+        }
+        return privateKey.path
+    }
+
+    nonisolated private func publishGeneratedFile(_ source: URL, at destination: URL) throws {
+        guard renamex_np(source.path, destination.path, UInt32(RENAME_EXCL)) == 0 else {
+            let code = errno
+            if code == EEXIST {
+                throw SSHKeyStoreError.keyNameAlreadyExists(destination.lastPathComponent)
+            }
+            throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
         }
     }
 
@@ -289,7 +308,7 @@ struct SSHKeyStore: @unchecked Sendable {
     }
 
     nonisolated private func expandedDirectoryURL(for path: String) -> URL {
-        URL(fileURLWithPath: (path as NSString).expandingTildeInPath, isDirectory: true)
+        URL(filePath: (path as NSString).expandingTildeInPath, directoryHint: .isDirectory)
     }
 
     nonisolated private func preparedSSHDirectoryURL(for path: String) throws -> URL {
@@ -318,11 +337,7 @@ struct SSHKeyStore: @unchecked Sendable {
             throw SSHKeyStoreError.emptyKeyName
         }
 
-        guard trimmedName.rangeOfCharacter(from: CharacterSet(charactersIn: "/:")) == nil else {
-            throw SSHKeyStoreError.invalidKeyName
-        }
-
-        guard trimmedName != "." && trimmedName != ".." else {
+        guard SSHKeyItem.isValidFileName(trimmedName) else {
             throw SSHKeyStoreError.invalidKeyName
         }
 
@@ -427,12 +442,12 @@ struct SSHKeyStore: @unchecked Sendable {
 
             guard result.terminationStatus == 0 else {
                 let message = result.standardError.isEmpty ? result.standardOutput : result.standardError
-                throw SSHKeyStoreError.keyGenerationFailed(message)
+                throw SSHKeyStoreError.keyGenerationFailed(.output(message))
             }
         } catch let error as SSHKeyStoreError {
             throw error
         } catch {
-            throw SSHKeyStoreError.keyGenerationFailed(error.localizedDescription)
+            throw SSHKeyStoreError.keyGenerationFailed(.underlying(error))
         }
     }
 
@@ -454,12 +469,12 @@ struct SSHKeyStore: @unchecked Sendable {
 
             guard result.terminationStatus == 0 else {
                 let message = result.standardError.isEmpty ? result.standardOutput : result.standardError
-                throw SSHKeyStoreError.passphraseChangeFailed(message)
+                throw SSHKeyStoreError.passphraseChangeFailed(.output(message))
             }
         } catch let error as SSHKeyStoreError {
             throw error
         } catch {
-            throw SSHKeyStoreError.passphraseChangeFailed(error.localizedDescription)
+            throw SSHKeyStoreError.passphraseChangeFailed(.underlying(error))
         }
     }
 
@@ -473,7 +488,7 @@ struct SSHKeyStore: @unchecked Sendable {
             throw SSHKeyStoreError.sshKeygenUnavailable(status)
         }
 
-        return URL(fileURLWithPath: status.path)
+        return URL(filePath: status.path)
     }
 
     nonisolated private func sshKeygenArguments(
@@ -521,20 +536,32 @@ struct SSHKeyStore: @unchecked Sendable {
     }
 
     nonisolated private func setGeneratedKeyPermissions(privateKeyURL: URL, publicKeyURL: URL) throws {
-        try fileManager.setAttributes(
-            [.posixPermissions: NSNumber(value: 0o600)],
-            ofItemAtPath: privateKeyURL.path
-        )
-        try fileManager.setAttributes(
-            [.posixPermissions: NSNumber(value: 0o644)],
-            ofItemAtPath: publicKeyURL.path
-        )
+        for (file, permissions) in [(privateKeyURL, 0o600), (publicKeyURL, 0o644)] {
+            let attributes = try fileManager.attributesOfItem(atPath: file.path)
+            guard attributes[.type] as? FileAttributeType == .typeRegular,
+                  attributes[.referenceCount] as? Int == 1 else {
+                throw SSHKeyStoreError.keyGenerationFailed(.expectedRegularFile)
+            }
+            try fileManager.setAttributes([.posixPermissions: permissions], ofItemAtPath: file.path)
+        }
     }
 
-    nonisolated private func removeGeneratedKeyFiles(privateKeyURL: URL, publicKeyURL: URL) {
-        for url in [privateKeyURL, publicKeyURL] where fileManager.fileExists(atPath: url.path) {
-            try? fileManager.removeItem(at: url)
+    nonisolated private func removeKeyFiles(at paths: [String]) throws -> Bool {
+        // Validate both halves before deleting either. A directory swapped in
+        // after the check is still safe because unlink never recurses.
+        let existing = try paths.filter { path in
+            var isDirectory: ObjCBool = false
+            let exists = fileManager.fileExists(atPath: path, isDirectory: &isDirectory)
+            guard exists else { return false }
+            guard !isDirectory.boolValue else { throw POSIXError(.EISDIR) }
+            return true
         }
+        for path in existing {
+            guard Darwin.unlink(path) == 0 else {
+                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+            }
+        }
+        return !existing.isEmpty
     }
 
     nonisolated private func isRegularFile(_ url: URL) -> Bool {
@@ -612,7 +639,7 @@ struct SSHKeyStore: @unchecked Sendable {
             var directories: [ScanDirectory] = []
             for relativePath in scanOptions.selectedSubfolders {
                 let folderURL = rootURL
-                    .appendingPathComponent(relativePath, isDirectory: true)
+                    .appending(path: relativePath, directoryHint: .isDirectory)
                     .resolvingSymlinksInPath()
                 guard isDirectory(folderURL), visitedDirectoryPaths.insert(folderURL.path).inserted else {
                     continue
@@ -685,7 +712,7 @@ struct SSHKeyStore: @unchecked Sendable {
             privateKeyPath: privateKeyURL.path,
             filePath: privateKeyURL.path,
             kind: .completePair,
-            type: displayName(for: publicKey.type),
+            type: normalizedType(for: publicKey.type),
             fingerprint: publicKey.fingerprint,
             comment: publicKey.comment,
             createdAt: creationDate(for: privateKeyURL),
@@ -704,7 +731,7 @@ struct SSHKeyStore: @unchecked Sendable {
                 privateKeyPath: nil,
                 filePath: fileURL.path,
                 kind: .publicKey,
-                type: displayName(for: publicKey.type),
+                type: normalizedType(for: publicKey.type),
                 fingerprint: publicKey.fingerprint,
                 comment: publicKey.comment,
                 createdAt: creationDate(for: fileURL),
@@ -726,7 +753,7 @@ struct SSHKeyStore: @unchecked Sendable {
             kind: .privateKey,
             type: privateKey.type,
             fingerprint: nil,
-            comment: "No public key",
+            comment: "",
             createdAt: creationDate(for: fileURL),
             isPassphraseProtected: privateKey.isPassphraseProtected,
             relativeDirectory: relativeDirectory
@@ -741,7 +768,7 @@ struct SSHKeyStore: @unchecked Sendable {
         // A file can be replaced between scanning and copying. Never put
         // unreviewed contents or extra lines from the file on the pasteboard.
         guard let line = key.publicKeyLine,
-              readPublicKey(at: URL(fileURLWithPath: path))?.line == line else {
+              readPublicKey(at: URL(filePath: path))?.line == line else {
             throw SSHKeyStoreError.invalidPublicKey
         }
         return line
@@ -773,7 +800,7 @@ struct SSHKeyStore: @unchecked Sendable {
         return PublicKey(
             type: String(parts[0]),
             line: matchesType && !containsPrivateHeader ? String(line) : nil,
-            comment: comment.isEmpty ? "No comment" : comment,
+            comment: comment,
             fingerprint: fingerprint(forPublicKeyData: keyData)
         )
     }
@@ -788,15 +815,15 @@ struct SSHKeyStore: @unchecked Sendable {
 
         let type: String
         if contents.contains("-----BEGIN OPENSSH PRIVATE KEY-----") {
-            type = "OpenSSH Private Key"
+            type = "OPENSSH PRIVATE KEY"
         } else if contents.contains("-----BEGIN RSA PRIVATE KEY-----") {
-            type = "RSA Private Key"
+            type = "RSA PRIVATE KEY"
         } else if contents.contains("-----BEGIN EC PRIVATE KEY-----") {
-            type = "EC Private Key"
+            type = "EC PRIVATE KEY"
         } else if contents.contains("-----BEGIN DSA PRIVATE KEY-----") {
-            type = "DSA Private Key"
+            type = "DSA PRIVATE KEY"
         } else if contents.contains("-----BEGIN PRIVATE KEY-----") {
-            type = "Private Key"
+            type = "PRIVATE KEY"
         } else {
             return nil
         }
@@ -875,7 +902,7 @@ struct SSHKeyStore: @unchecked Sendable {
             || type.hasPrefix("sk-")
     }
 
-    nonisolated private func displayName(for type: String) -> String {
+    nonisolated private func normalizedType(for type: String) -> String {
         switch type {
         case "ssh-ed25519":
             return "ED25519"
@@ -884,9 +911,9 @@ struct SSHKeyStore: @unchecked Sendable {
         case let value where value.hasPrefix("ecdsa-"):
             return "ECDSA"
         case let value where value.hasPrefix("sk-ssh-ed25519"):
-            return "Security Key ED25519"
+            return "sk-ssh-ed25519"
         case let value where value.hasPrefix("sk-ecdsa"):
-            return "Security Key ECDSA"
+            return "sk-ecdsa"
         default:
             return type
         }

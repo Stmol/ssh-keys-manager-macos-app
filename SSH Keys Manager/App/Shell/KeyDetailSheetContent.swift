@@ -17,7 +17,7 @@ struct KeyDetailSheetContent: View {
         case .editComment:
             EditSSHKeyCommentView(
                 keyName: key.name,
-                initialComment: key.comment == "No comment" ? "" : key.comment,
+                initialComment: key.comment,
                 onSave: { comment in
                     try await model.updateKeyComment(key, comment: comment)
                 }

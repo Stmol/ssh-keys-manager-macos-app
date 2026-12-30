@@ -54,8 +54,12 @@ nonisolated enum ProcessRunner {
 
         outputPipe.fileHandleForReading.readabilityHandler = nil
         errorPipe.fileHandleForReading.readabilityHandler = nil
-        outputBuffer.append(outputPipe.fileHandleForReading.readDataToEndOfFile())
-        errorBuffer.append(errorPipe.fileHandleForReading.readDataToEndOfFile())
+        if let remaining = try outputPipe.fileHandleForReading.readToEnd() {
+            outputBuffer.append(remaining)
+        }
+        if let remaining = try errorPipe.fileHandleForReading.readToEnd() {
+            errorBuffer.append(remaining)
+        }
 
         return Result(
             terminationStatus: process.terminationStatus,
@@ -115,7 +119,9 @@ nonisolated enum ProcessRunner {
         }
 
         masterHandle.readabilityHandler = nil
-        outputBuffer.append(masterHandle.readDataToEndOfFile())
+        if let remaining = try masterHandle.readToEnd() {
+            outputBuffer.append(remaining)
+        }
 
         return Result(
             terminationStatus: process.terminationStatus,
@@ -263,12 +269,16 @@ nonisolated enum ProcessRunnerError: LocalizedError {
     case pseudoTerminalUnavailable(Int32)
 
     var errorDescription: String? {
+        message(using: .shared)
+    }
+
+    func message(using localization: L10n) -> String {
         switch self {
         case .timedOut(let path, let timeout):
-            return "\(path) did not finish within \(Int(timeout)) seconds."
+            return localization.resolve("\(path) did not finish within \(Int(timeout)) seconds.")
         case .pseudoTerminalUnavailable(let code):
             let message = String(cString: strerror(code))
-            return "Unable to allocate a pseudo-terminal: \(message)"
+            return localization.resolve("Unable to allocate a pseudo-terminal: \(message)")
         }
     }
 }

@@ -50,9 +50,27 @@ nonisolated struct SSHKeyItem: Identifiable, Hashable, Sendable {
         self.relativeDirectory = relativeDirectory
     }
 
+    var displayType: String {
+        switch type {
+        case "OPENSSH PRIVATE KEY": L10n.text("OpenSSH Private Key")
+        case "RSA PRIVATE KEY": L10n.text("RSA Private Key")
+        case "EC PRIVATE KEY": L10n.text("EC Private Key")
+        case "DSA PRIVATE KEY": L10n.text("DSA Private Key")
+        case "PRIVATE KEY": L10n.text("Private Key")
+        case "sk-ssh-ed25519": L10n.text("Security Key ED25519")
+        case "sk-ecdsa": L10n.text("Security Key ECDSA")
+        default: type
+        }
+    }
+
+    var displayComment: String {
+        guard comment.isEmpty else { return comment }
+        return publicKeyPath == nil ? L10n.text("No public key") : L10n.text("No comment")
+    }
+
     var passphraseStatus: String? {
         guard privateKeyPath != nil else { return nil }
-        return isPassphraseProtected ? "yes" : "no"
+        return isPassphraseProtected ? L10n.text("yes") : L10n.text("no")
     }
 
     /// File name qualified with its subfolder, e.g. `personal/id_ed25519`, so

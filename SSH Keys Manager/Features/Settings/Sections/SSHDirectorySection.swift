@@ -9,9 +9,9 @@ struct SSHDirectorySection: View {
             SSHDirectoryPathRow(model: model)
 
             SettingsToggleRow(
-                title: "Include Subfolders",
-                description: "Also list SSH keys stored in folders nested inside the SSH keys directory.",
-                help: "List keys from subfolders of the SSH keys directory",
+                title: L10n.text("Include Subfolders"),
+                description: L10n.text("Also list SSH keys stored in folders nested inside the SSH keys directory."),
+                help: L10n.text("List keys from subfolders of the SSH keys directory"),
                 isOn: $model.includeSubfolders
             )
 
@@ -22,7 +22,7 @@ struct SSHDirectorySection: View {
                         items: SSHSubfolderScope.allCases.map {
                             AppFormMenuItem(title: $0.title, value: $0)
                         },
-                        help: "Choose whether to include all subfolders or only selected ones"
+                        help: L10n.text("Choose whether to include all subfolders or only selected ones")
                     )
                 }
 

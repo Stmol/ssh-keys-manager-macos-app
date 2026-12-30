@@ -21,7 +21,7 @@ struct NotificationOverlayModifier: ViewModifier {
                         dismissNow()
                     }
                     .onHover { hovering in
-                        guard self.notification?.id == notification.id else { return }
+                        guard notification.fixedDuration == nil, self.notification?.id == notification.id else { return }
                         hoveredID = hovering ? notification.id : nil
                         scheduleAutoDismiss()
                     }
@@ -65,7 +65,7 @@ struct NotificationOverlayModifier: ViewModifier {
         let notificationID = notification.id
         dismissTask = Task { @MainActor in
             do {
-                try await Task.sleep(for: duration)
+                try await Task.sleep(for: notification.fixedDuration ?? duration)
             } catch {
                 return
             }

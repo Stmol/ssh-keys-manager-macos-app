@@ -3,11 +3,11 @@ import Foundation
 enum ReadOnlyModeRestrictionError: LocalizedError, Equatable {
     case unavailable
 
-    var notificationMessage: String {
+    var notificationMessage: LocalizedStringResource {
         "Operation is unavailable."
     }
 
     var errorDescription: String? {
-        "Operation is unavailable. Exit Read-only mode to perform it."
+        L10n.text("Operation is unavailable. Exit Read-only mode to perform it.")
     }
 }

@@ -28,7 +28,7 @@ final class AppPresenceCoordinator {
         // Request reactivation immediately. Window ordering is handled
         // separately once AppKit has processed the policy change.
         if preserveActivation && wasActive {
-            NSApp.activate(ignoringOtherApps: true)
+            NSApp.activate()
         }
         return true
     }
@@ -124,7 +124,7 @@ final class AppPresenceCoordinator {
         // Only event-driven passes can restore focus, never the final timer.
         if allowActivation {
             if !NSApp.isActive {
-                NSApp.activate(ignoringOtherApps: true)
+                NSApp.activate()
                 return
             }
             if !window.isKeyWindow {

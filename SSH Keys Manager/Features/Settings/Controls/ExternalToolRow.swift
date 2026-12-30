@@ -10,9 +10,9 @@ struct ExternalToolRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             SSHDirectoryPathLabel(path: ExternalToolPath.displayPath(for: path))
-            AppButton("Choose...", systemImage: "folder", action: onChoose)
+            AppButton(L10n.text("Choose..."), systemImage: "folder", action: onChoose)
                 .help("Choose the ssh-keygen binary")
-            AppButton("Reset", systemImage: "arrow.counterclockwise", action: onReset)
+            AppButton(L10n.text("Reset"), systemImage: "arrow.counterclockwise", action: onReset)
                 .disabled(path == tool.defaultPath)
                 .help("Reset to the default system path")
         }

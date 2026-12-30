@@ -10,7 +10,7 @@ struct SSHKeyDetailContent: View {
                 InfoCard {
                     DetailTitle(
                         title: key.name,
-                        subtitle: key.comment,
+                        subtitle: key.displayComment,
                         systemImage: "key.viewfinder"
                     )
                 }

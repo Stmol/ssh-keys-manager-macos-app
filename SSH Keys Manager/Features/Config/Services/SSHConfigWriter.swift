@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 enum SSHConfigWriterError: LocalizedError, Equatable, Sendable {
@@ -11,17 +12,17 @@ enum SSHConfigWriterError: LocalizedError, Equatable, Sendable {
     var errorDescription: String? {
         switch self {
         case .emptyHost:
-            return "Host alias is required."
+            return L10n.text("Host alias is required.")
         case .invalidHost:
-            return "Host alias cannot contain line breaks."
+            return L10n.text("Host alias cannot contain line breaks.")
         case .invalidPropertyName(let name):
-            return "\(name) is not a valid SSH config property name."
+            return L10n.text("\(name) is not a valid SSH config property name.")
         case .invalidPropertyValue(let name):
-            return "\(name) value cannot contain line breaks."
+            return L10n.text("\(name) value cannot contain line breaks.")
         case .duplicateProperty(let name):
-            return "Keep only one \(name) value. Remove or clear the extra rows."
+            return L10n.text("Keep only one \(name) value. Remove or clear the extra rows.")
         case .hostBlockNotFound:
-            return "SSH config changed. Reload it and select the entry again."
+            return L10n.text("SSH config changed. Reload it and select the entry again.")
         }
     }
 }
@@ -43,14 +44,14 @@ enum SSHConfigWriter {
             directoryURL = try preparedConfigDirectoryURL(for: directoryPath)
         case .update, .delete:
             directoryURL = URL(
-                fileURLWithPath: (directoryPath as NSString).expandingTildeInPath,
-                isDirectory: true
+                filePath: (directoryPath as NSString).expandingTildeInPath,
+                directoryHint: .isDirectory
             )
         }
 
         try apply(
             mutation,
-            in: directoryURL.appendingPathComponent("config"),
+            in: directoryURL.appending(path: "config"),
             propertyIndentation: propertyIndentation,
             backupLimit: backupLimit
         )
@@ -62,30 +63,15 @@ enum SSHConfigWriter {
         propertyIndentation: SSHConfigHostPropertyIndentation = .default,
         backupLimit: Int = SSHConfigBackupLimit.default
     ) throws {
-        let existingContents: String
-
-        switch mutation {
-        case .add:
-            existingContents = (try? String(contentsOf: configURL, encoding: .utf8)) ?? ""
-        case .update, .delete:
-            existingContents = try String(contentsOf: configURL, encoding: .utf8)
+        if case .add(let request) = mutation, !FileManager.default.fileExists(atPath: configURL.path) {
+            let entry = try renderedEntry(for: request, propertyIndentation: propertyIndentation)
+            try Data(entry.utf8).write(to: configURL, options: .withoutOverwriting)
+            return
         }
 
-        let lineEnding = preferredLineEnding(for: existingContents)
-        let snapshot = SSHConfigParser.parseDocument(existingContents, configPath: configURL.path)
-        let updatedSnapshot = try snapshot.applying(
-            mutation,
-            configPath: configURL.path,
-            lineEnding: lineEnding,
-            propertyIndentation: propertyIndentation
-        )
-        let updatedContents = updatedSnapshot.renderedContents(
-            normalizingHostIndentation: true,
-            propertyIndent: propertyIndentation.value
-        )
-
-        try createBackupIfNeeded(for: configURL, limit: backupLimit)
-        try updatedContents.write(to: configURL, atomically: true, encoding: .utf8)
+        var document = try SSHConfigDocument.load(from: configURL)
+        try document.applyHostMutation(mutation, propertyIndentation: propertyIndentation)
+        try document.write(propertyIndentation: propertyIndentation, backupLimit: backupLimit)
     }
 
     nonisolated static func appendHost(_ request: SSHConfigHostSaveRequest, toDirectory directoryPath: String) throws {
@@ -94,16 +80,22 @@ enum SSHConfigWriter {
 
     nonisolated static func createEmptyConfig(inDirectory directoryPath: String) throws {
         let directoryURL = URL(
-            fileURLWithPath: SSHWorkspacePath.normalizeDirectoryPath(directoryPath),
-            isDirectory: true
+            filePath: SSHWorkspacePath.normalizeDirectoryPath(directoryPath),
+            directoryHint: .isDirectory
         )
-        let configURL = directoryURL.appendingPathComponent("config")
+        let configURL = directoryURL.appending(path: "config")
 
-        guard !FileManager.default.fileExists(atPath: configURL.path) else {
+        // The create action is available in read-only mode. Never replace a
+        // symlink or an entry that appeared after the workspace was scanned.
+        let descriptor = Darwin.open(configURL.path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0o600)
+        if descriptor >= 0 {
+            Darwin.close(descriptor)
             return
         }
-
-        try "".write(to: configURL, atomically: true, encoding: .utf8)
+        let code = errno
+        guard code == EEXIST else { throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO) }
+        // Add Host also calls this method when the config already exists.
+        _ = try SSHConfigDocument.existingFile(at: configURL)
     }
 
     nonisolated static func appendHost(_ request: SSHConfigHostSaveRequest, to configURL: URL) throws {
@@ -240,7 +232,7 @@ enum SSHConfigWriter {
     }
 
     nonisolated private static func preparedConfigDirectoryURL(for path: String) throws -> URL {
-        let directoryURL = URL(fileURLWithPath: (path as NSString).expandingTildeInPath, isDirectory: true)
+        let directoryURL = URL(filePath: (path as NSString).expandingTildeInPath, directoryHint: .isDirectory)
         var isDirectory: ObjCBool = false
         let fileManager = FileManager.default
 
@@ -271,39 +263,48 @@ enum SSHConfigWriter {
             return
         }
 
-        for index in stride(from: SSHConfigBackupLimit.maximum, to: clampedLimit, by: -1) {
-            let excessBackupURL = backupURL(for: configURL, index: index)
-            if fileManager.fileExists(atPath: excessBackupURL.path) {
-                try fileManager.removeItem(at: excessBackupURL)
+        let source = try SSHConfigDocument.existingFile(at: configURL)
+        // Check the whole chain before discarding even the oldest backup.
+        let existing = try (1...SSHConfigBackupLimit.maximum).filter { index in
+            let url = backupURL(for: configURL, index: index)
+            // Inspect the entry itself. fileExists follows links and hides
+            // dangling ones, so rotation could discard a backup before failing.
+            let attributes: [FileAttributeKey: Any]
+            do {
+                attributes = try fileManager.attributesOfItem(atPath: url.path)
+            } catch CocoaError.fileReadNoSuchFile {
+                return false
             }
+            guard attributes[.type] as? FileAttributeType == .typeRegular,
+                  url.resolvingSymlinksInPath() != source else {
+                throw CocoaError(.fileWriteFileExists)
+            }
+            // Older versions allowed private keys to occupy a backup slot.
+            let contents = try String(contentsOf: url, encoding: .utf8)
+            guard !contents.contains("PRIVATE KEY-----") else {
+                throw CocoaError(.fileWriteFileExists)
+            }
+            return true
         }
 
-        let oldestBackupURL = backupURL(for: configURL, index: clampedLimit)
-        if fileManager.fileExists(atPath: oldestBackupURL.path) {
-            try fileManager.removeItem(at: oldestBackupURL)
-        }
-
-        guard clampedLimit > 1 else {
-            try fileManager.copyItem(at: configURL, to: oldestBackupURL)
-            return
-        }
-
-        for index in stride(from: clampedLimit - 1, through: 1, by: -1) {
+        for index in existing.reversed() {
             let sourceURL = backupURL(for: configURL, index: index)
-            guard fileManager.fileExists(atPath: sourceURL.path) else {
-                continue
+            if index >= clampedLimit {
+                guard Darwin.unlink(sourceURL.path) == 0 else {
+                    throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+                }
+            } else {
+                let destinationURL = backupURL(for: configURL, index: index + 1)
+                try fileManager.moveItem(at: sourceURL, to: destinationURL)
             }
-
-            let destinationURL = backupURL(for: configURL, index: index + 1)
-            try fileManager.moveItem(at: sourceURL, to: destinationURL)
         }
 
-        try fileManager.copyItem(at: configURL, to: backupURL(for: configURL, index: 1))
+        try fileManager.copyItem(at: source, to: backupURL(for: configURL, index: 1))
     }
 
     nonisolated private static func backupURL(for configURL: URL, index: Int) -> URL {
         configURL.deletingLastPathComponent()
-            .appendingPathComponent("\(configURL.lastPathComponent).backup.\(index)")
+            .appending(path: "\(configURL.lastPathComponent).backup.\(index)")
     }
 
     /// The blank-line separation to place before an appended Host block:

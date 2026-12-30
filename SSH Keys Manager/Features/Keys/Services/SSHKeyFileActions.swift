@@ -35,7 +35,7 @@ final class SSHKeyFileActions: SSHKeyActionHandling {
             key.privateKeyPath,
             key.publicKeyPath
         ].compactMap { path in
-            path.map(URL.init(fileURLWithPath:))
+            path.map { URL(filePath: $0) }
         }
 
         workspace.activateFileViewerSelecting(urls)
@@ -43,12 +43,12 @@ final class SSHKeyFileActions: SSHKeyActionHandling {
 
     func reveal(fileAtPath path: String) {
         let resolvedPath = (path as NSString).expandingTildeInPath
-        workspace.activateFileViewerSelecting([URL(fileURLWithPath: resolvedPath)])
+        workspace.activateFileViewerSelecting([URL(filePath: resolvedPath)])
     }
 
     func openDirectory(atPath path: String) {
         let resolvedPath = (path as NSString).expandingTildeInPath
-        workspace.open(URL(fileURLWithPath: resolvedPath, isDirectory: true))
+        workspace.open(URL(filePath: resolvedPath, directoryHint: .isDirectory))
     }
 
     func copyToPasteboard(_ contents: String) -> Bool {
@@ -94,9 +94,9 @@ enum SSHKeyFileActionError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingPrivateKey:
-            return "This key has no private key file."
+            return L10n.text("This key has no private key file.")
         case .missingPublicKey:
-            return "This key has no public key file."
+            return L10n.text("This key has no public key file.")
         }
     }
 }

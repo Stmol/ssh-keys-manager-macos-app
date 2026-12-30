@@ -42,7 +42,7 @@ actor SSHKeyStorage: SSHKeyStorageManaging {
     }
 
     func updateSSHKeygenPath(_ path: String) async {
-        keyStore = keyStore.updatingSSHKeygenURL(URL(fileURLWithPath: path))
+        keyStore = keyStore.updatingSSHKeygenURL(URL(filePath: path))
     }
 
     func loadKeys(from directoryPath: String) async throws -> SSHKeyInventory {
@@ -66,7 +66,7 @@ actor SSHKeyStorage: SSHKeyStorageManaging {
             throw SSHKeyFileActionError.missingPrivateKey
         }
 
-        return try String(contentsOf: URL(fileURLWithPath: privateKeyPath), encoding: .utf8)
+        return try String(contentsOf: URL(filePath: privateKeyPath), encoding: .utf8)
     }
 
     func delete(_ key: SSHKeyItem) async throws {

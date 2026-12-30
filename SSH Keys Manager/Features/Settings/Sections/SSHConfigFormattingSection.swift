@@ -12,7 +12,7 @@ struct SSHConfigFormattingSection: View {
                     items: SSHConfigHostPropertyIndentation.allCases.map {
                         AppFormMenuItem(title: $0.title, value: $0)
                     },
-                    help: "Choose whether Host properties are written with 2 or 4 leading spaces"
+                    help: L10n.text("Choose whether Host properties are written with 2 or 4 leading spaces")
                 )
             }
         } header: {

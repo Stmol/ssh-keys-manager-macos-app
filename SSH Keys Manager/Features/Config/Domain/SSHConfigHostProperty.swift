@@ -7,6 +7,10 @@ struct SSHConfigIdentityFileOption: Identifiable, Hashable, Sendable {
     var id: String {
         value
     }
+
+    var configValue: String {
+        SSHConfigDirective.identityFileArgument(value)
+    }
 }
 
 enum SSHConfigIdentityFileCatalog {
@@ -15,6 +19,7 @@ enum SSHConfigIdentityFileCatalog {
         otherKeys: [SSHKeyItem],
         homeDirectoryPath: String
     ) -> [SSHConfigIdentityFileOption] {
+        let homePaths = SSHWorkspacePath.homePaths(for: homeDirectoryPath)
         let sortedOptions = (keys + otherKeys)
             .compactMap { key -> SSHConfigIdentityFileOption? in
                 guard let privateKeyPath = key.privateKeyPath else {
@@ -23,7 +28,7 @@ enum SSHConfigIdentityFileCatalog {
 
                 return SSHConfigIdentityFileOption(
                     keyName: key.name,
-                    value: sshFriendlyPath(privateKeyPath, homeDirectoryPath: homeDirectoryPath)
+                    value: SSHWorkspacePath.abbreviate(privateKeyPath, homePaths: homePaths)
                 )
             }
             .sorted { lhs, rhs in
@@ -45,28 +50,16 @@ enum SSHConfigIdentityFileCatalog {
             seenPaths.insert(option.value).inserted
         }
     }
-
-    private static func sshFriendlyPath(_ path: String, homeDirectoryPath: String) -> String {
-        guard !homeDirectoryPath.isEmpty else {
-            return path
-        }
-
-        if path == homeDirectoryPath {
-            return "~"
-        }
-
-        let homePrefix = "\(homeDirectoryPath)/"
-        guard path.hasPrefix(homePrefix) else {
-            return path
-        }
-
-        return "~\(path.dropFirst(homeDirectoryPath.count))"
-    }
 }
 
 struct SSHConfigHostPropertyDefinition: Identifiable, Hashable, Sendable {
     let name: String
-    let comment: String
+    let comment: LocalizedStringResource
+
+    // The directive name identifies the menu item, independent of its localized hint.
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(name)
+    }
 
     var id: String {
         name

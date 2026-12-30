@@ -29,6 +29,7 @@ struct SSHKeyFilterMenu: View {
             }
         }
         .menuIndicator(showsIconOnlyLabel ? .hidden : .automatic)
+        .accessibilityLabel("Filter SSH keys")
         .help("Filter SSH keys")
     }
 }

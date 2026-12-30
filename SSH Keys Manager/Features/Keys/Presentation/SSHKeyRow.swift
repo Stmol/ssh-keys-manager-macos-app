@@ -43,7 +43,7 @@ struct SSHKeyRow: View {
             KeyRowText(key: key, isSelected: isSelected)
                 .frame(idealWidth: 60, maxWidth: .infinity, alignment: .leading)
             if showsBadge {
-                KeyTypeBadge(type: key.type)
+                KeyTypeBadge(type: key.displayType)
             }
         }
     }
@@ -86,7 +86,7 @@ private struct KeyRowText: View {
             // The shared sidebar subtitle token (owner revision 2): the
             // header path label renders through this same style, so the
             // row captions and the header caption cannot drift apart.
-            Text(key.comment)
+            Text(key.displayComment)
                 .sidebarSubtitleStyle()
                 .lineLimit(1)
                 .truncationMode(.tail)

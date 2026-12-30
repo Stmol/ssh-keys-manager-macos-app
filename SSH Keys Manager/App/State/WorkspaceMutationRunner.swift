@@ -106,10 +106,6 @@ struct WorkspaceMutationRunner {
         model.selectedConfigEntryID = model.configEntries[nextIndex].id
     }
 
-    func invalidateConfigHostReachability() {
-        model.invalidateConfigHostReachability()
-    }
-
     private func guardWriteAccessIfNeeded(_ requiresWriteAccess: Bool) throws {
         guard requiresWriteAccess, model.isReadOnlyModeEnabled else {
             return

@@ -26,9 +26,9 @@ struct CopyableDetailValue: View {
             .onHover { hovering in
                 isHovered = hovering
             }
-            .help(value.map { "Copy \(title) to clipboard\n\($0)" } ?? "Unavailable")
+            .help(value.map { L10n.text("Copy \(title) to clipboard\n\($0)") } ?? L10n.text("Unavailable"))
             .accessibilityLabel("Copy \(title)")
-            .accessibilityValue(value ?? "Unavailable")
+            .accessibilityValue(value ?? L10n.text("Unavailable"))
     }
 
     @ViewBuilder private var focusableButton: some View {
@@ -64,7 +64,7 @@ struct CopyableDetailValue: View {
                     .opacity(showsCopyAffordance ? 1 : 0)
                     .accessibilityHidden(true)
 
-                Text(value ?? "Unavailable")
+                Text(value ?? L10n.text("Unavailable"))
                     .font(.system(.body, design: .monospaced))
                     .lineLimit(1)
                     .truncationMode(.middle)
