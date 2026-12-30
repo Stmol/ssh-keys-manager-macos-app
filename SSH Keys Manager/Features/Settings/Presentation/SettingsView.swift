@@ -60,4 +60,3 @@ struct SettingsView: View {
         }
     }
 }
-
