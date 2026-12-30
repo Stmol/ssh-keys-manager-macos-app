@@ -12,29 +12,40 @@ nonisolated final class L10n: Observable, Sendable {
     private static let languageKey = "appLanguage"
     private let registrar = ObservationRegistrar()
 
-    private init() {}
+    private let suiteName: String?
+
+    init(suiteName: String? = nil) {
+        self.suiteName = suiteName
+    }
+
+    private var defaults: UserDefaults? {
+        guard let suiteName else { return .standard }
+        return UserDefaults(suiteName: suiteName)
+    }
 
     var language: String? {
         get {
             registrar.access(self, keyPath: \.language)
-            guard let stored = UserDefaults.standard.string(forKey: Self.languageKey),
+            guard let stored = defaults?.string(forKey: Self.languageKey),
                   Self.availableLanguages.contains(stored) else { return nil }
             return stored
         }
         set {
             registrar.withMutation(of: self, keyPath: \.language) {
                 if let newValue, Self.availableLanguages.contains(newValue) {
-                    UserDefaults.standard.set(newValue, forKey: Self.languageKey)
+                    defaults?.set(newValue, forKey: Self.languageKey)
                 } else {
-                    UserDefaults.standard.removeObject(forKey: Self.languageKey)
+                    defaults?.removeObject(forKey: Self.languageKey)
                 }
             }
         }
     }
 
-    static var locale: Locale {
-        let identifier = shared.language
-            ?? Bundle.main.preferredLocalizations.first(where: availableLanguages.contains)
+    static var locale: Locale { shared.resolvedLocale }
+
+    var resolvedLocale: Locale {
+        let identifier = language
+            ?? Bundle.main.preferredLocalizations.first(where: Self.availableLanguages.contains)
             ?? Bundle.main.developmentLocalization
             ?? "en"
         return Locale(identifier: identifier)
@@ -48,8 +59,12 @@ nonisolated final class L10n: Observable, Sendable {
     }
 
     static func text(_ resource: LocalizedStringResource) -> String {
+        shared.resolve(resource)
+    }
+
+    func resolve(_ resource: LocalizedStringResource) -> String {
         var resource = resource
-        resource.locale = locale
+        resource.locale = resolvedLocale
         return String(localized: resource)
     }
 }

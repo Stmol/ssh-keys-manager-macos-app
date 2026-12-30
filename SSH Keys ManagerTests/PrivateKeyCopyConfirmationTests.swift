@@ -35,7 +35,7 @@ final class PrivateKeyCopyConfirmationTests: XCTestCase {
         XCTAssertEqual(model.selectedKeyID, key.id)
         XCTAssertNil(pasteboard.string(forType: .string))
         XCTAssertEqual(model.notification?.kind, .danger)
-        XCTAssertEqual(model.notification?.message, "Couldn’t read the private key. Check the file and its permissions.")
+        XCTAssertEqual(model.notification?.message, L10n.text("Couldn’t read the private key. Check the file and its permissions."))
     }
 
     func testStatusMenuGetsCopyResultWithoutPublishingWindowBanner() async throws {
@@ -61,7 +61,7 @@ final class PrivateKeyCopyConfirmationTests: XCTestCase {
         await model.copyPrivateKey(for: makeKeyItem())
 
         XCTAssertEqual(pasteboard.string(forType: .string), TestSSHKeyStorage.privateKeyContents)
-        XCTAssertEqual(model.notification?.message, "Private key copied - clearing in 60s")
+        XCTAssertEqual(model.notification?.message, L10n.text("Private key copied - clearing in \(60)s"))
         XCTAssertEqual(confirmer.requestedKeyNames, ["id_ed25519"])
     }
 
@@ -72,7 +72,7 @@ final class PrivateKeyCopyConfirmationTests: XCTestCase {
         await model.copyPrivateKey(for: makeKeyItem())
 
         XCTAssertEqual(model.notification?.kind, .danger)
-        XCTAssertEqual(model.notification?.message, "Couldn’t copy the private key to the clipboard. Try again.")
+        XCTAssertEqual(model.notification?.message, L10n.text("Couldn’t copy the private key to the clipboard. Try again."))
     }
 
     func testDisabledPreferenceBypassesConfirmerAndCopiesPrivateKey() async throws {

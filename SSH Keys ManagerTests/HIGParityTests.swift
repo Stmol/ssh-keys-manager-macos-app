@@ -94,8 +94,8 @@ final class HIGParityTests: XCTestCase {
     func testKeysSidebarEmptyStateInvitesGenerationWhenWorkspaceIsEmpty() {
         let content = SSHKeysSidebarEmptyState.content(totalKeyCount: 0, onGenerateKey: {})
 
-        XCTAssertEqual(content.title, "No SSH Keys Yet")
-        XCTAssertEqual(content.primaryAction?.title, "Generate New Key")
+        XCTAssertEqual(content.title, L10n.text("No SSH Keys Yet"))
+        XCTAssertEqual(content.primaryAction?.title, L10n.text("Generate New Key"))
         // Generating creates new files, so the call to action never gates on
         // read-only mode.
         XCTAssertEqual(content.primaryAction?.isEnabled, true)
@@ -104,7 +104,7 @@ final class HIGParityTests: XCTestCase {
     func testKeysSidebarEmptyStateShowsFilterHintWhenKeysExist() {
         let content = SSHKeysSidebarEmptyState.content(totalKeyCount: 3, onGenerateKey: {})
 
-        XCTAssertEqual(content.title, "No Matching Keys")
+        XCTAssertEqual(content.title, L10n.text("No Matching Keys"))
         XCTAssertNil(content.primaryAction)
     }
 
@@ -116,8 +116,8 @@ final class HIGParityTests: XCTestCase {
             onAddHost: {}
         )
 
-        XCTAssertEqual(enabledContent.title, "No Hosts Yet")
-        XCTAssertEqual(enabledContent.primaryAction?.title, "Add Host Entry…")
+        XCTAssertEqual(enabledContent.title, L10n.text("No Hosts Yet"))
+        XCTAssertEqual(enabledContent.primaryAction?.title, L10n.text("Add Host Entry…"))
         XCTAssertEqual(enabledContent.primaryAction?.isEnabled, true)
 
         // Adding a host writes to the existing config file: in read-only
@@ -129,7 +129,7 @@ final class HIGParityTests: XCTestCase {
             onAddHost: {}
         )
 
-        XCTAssertEqual(readOnlyContent.title, "No Hosts Yet")
+        XCTAssertEqual(readOnlyContent.title, L10n.text("No Hosts Yet"))
         XCTAssertEqual(readOnlyContent.primaryAction?.isEnabled, false)
     }
 
@@ -141,7 +141,7 @@ final class HIGParityTests: XCTestCase {
             onAddHost: {}
         )
 
-        XCTAssertEqual(content.title, "No Matching Hosts")
+        XCTAssertEqual(content.title, L10n.text("No Matching Hosts"))
         XCTAssertNil(content.primaryAction)
     }
 
@@ -156,9 +156,9 @@ final class HIGParityTests: XCTestCase {
             onAddHost: {}
         )
 
-        XCTAssertEqual(content.title, "Config File Missing")
+        XCTAssertEqual(content.title, L10n.text("Config File Missing"))
         XCTAssertNil(content.primaryAction)
-        XCTAssertTrue(content.message.contains("Create Config"))
+        XCTAssertTrue(content.message.contains(L10n.text("Create Config")))
     }
 
     // MARK: R2 (PR #17 review) — the All list filter
@@ -311,7 +311,7 @@ final class HIGParityTests: XCTestCase {
 
         let deletedIDs = await storage.deletedKeyIDs
         XCTAssertEqual(deletedIDs, [pair.id])
-        XCTAssertEqual(model.notification?.message, "Deleted id_ed25519")
+        XCTAssertEqual(model.notification?.message, L10n.text("Deleted \(pair.name)"))
         // deletedIDs == [pair.id] already proves the other file survived:
         // the pre-fix live-selection resolution would have deleted it (or,
         // with the pair hidden by the filter, deleted nothing at all).
