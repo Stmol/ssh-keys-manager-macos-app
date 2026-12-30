@@ -337,8 +337,7 @@ struct SSHKeyStore: @unchecked Sendable {
             throw SSHKeyStoreError.emptyKeyName
         }
 
-        guard trimmedName.rangeOfCharacter(from: CharacterSet(charactersIn: "/:\0")) == nil,
-              trimmedName != ".", trimmedName != "..", !SSHKeyItem.isReservedFileName(trimmedName) else {
+        guard SSHKeyItem.isValidFileName(trimmedName) else {
             throw SSHKeyStoreError.invalidKeyName
         }
 

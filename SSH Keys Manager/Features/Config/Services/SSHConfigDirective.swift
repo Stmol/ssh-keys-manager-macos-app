@@ -6,6 +6,17 @@ struct SSHConfigDirective {
     let name: String
     let value: String
 
+    // Only encode paths supplied by the app. A manually edited directive
+    // may already contain quoting and an inline comment.
+    nonisolated static func identityFileArgument(_ path: String, preserving quote: Character? = nil) -> String {
+        guard quote != nil || path.contains(where: { $0.isWhitespace || "#\"'\\".contains($0) }) else {
+            return path
+        }
+        let delimiter = quote == "'" && !path.contains("'") ? "'" : "\""
+        let escaped = path.replacing("\\", with: "\\\\").replacing(delimiter, with: "\\" + delimiter)
+        return delimiter + escaped + delimiter
+    }
+
     nonisolated init?(_ rawLine: String) {
         let trimmedLine = rawLine.trimmingCharacters(in: .whitespaces)
 

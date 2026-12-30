@@ -7,6 +7,10 @@ struct SSHConfigIdentityFileOption: Identifiable, Hashable, Sendable {
     var id: String {
         value
     }
+
+    var configValue: String {
+        SSHConfigDirective.identityFileArgument(value)
+    }
 }
 
 enum SSHConfigIdentityFileCatalog {

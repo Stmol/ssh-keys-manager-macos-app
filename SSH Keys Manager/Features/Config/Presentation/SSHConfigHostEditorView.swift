@@ -216,7 +216,7 @@ struct SSHConfigHostEditorView: View {
                             items: identityFileMenuItems,
                             help: identityFileMenuHelp,
                             onSelect: { option in
-                                propertyBinding.wrappedValue.value = option.value
+                                propertyBinding.wrappedValue.value = option.configValue
                             }
                         )
                         .frame(width: identityButtonWidth)

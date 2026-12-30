@@ -1866,10 +1866,13 @@ final class SSHKeyStoreTests: XCTestCase {
         try writePublicKey(to: publicURL)
         let key = try completePair(named: "id_ed25519", in: directory)
 
-        XCTAssertThrowsError(try SSHKeyStore().rename(key, to: "../prod")) { error in
-            guard case SSHKeyStoreError.invalidKeyName = error else {
-                XCTFail("Expected invalidKeyName, got \(error)")
-                return
+        for invalidName in ["../prod", "prod\nkey"] {
+            XCTAssertFalse(key.canUseReplacementName(invalidName))
+            XCTAssertThrowsError(try SSHKeyStore().rename(key, to: invalidName)) { error in
+                guard case SSHKeyStoreError.invalidKeyName = error else {
+                    XCTFail("Expected invalidKeyName, got \(error)")
+                    return
+                }
             }
         }
 
@@ -2522,6 +2525,40 @@ final class SSHKeyStoreTests: XCTestCase {
                 SSHConfigIdentityFileOption(keyName: "shared_pair", value: "~/.ssh/id_shared")
             ]
         )
+    }
+
+    func testIdentityFilePickerQuotesSubfoldersAndPreservesManualArguments() throws {
+        let option = try XCTUnwrap(SSHConfigIdentityFileCatalog.options(
+            keys: [makeKeyItem(name: "team", privateKeyPath: "/Users/tester/.ssh/Team Keys/team")],
+            otherKeys: [], homeDirectoryPath: "/Users/tester"
+        ).first)
+        let entry = try SSHConfigWriter.renderedEntry(for: .init(host: "work", properties: [
+            .init(name: "IdentityFile", value: option.configValue),
+            .init(name: "IdentityFile", value: #""~/Other Keys/key" # fallback"#)
+        ]))
+        XCTAssertEqual(entry, """
+        Host work
+            IdentityFile "~/.ssh/Team Keys/team"
+            IdentityFile "~/Other Keys/key" # fallback
+
+        """)
+    }
+
+    func testIdentityFileRenameQuotesNewPathAndCanRenameItAgain() throws {
+        let directory = try makeTemporaryDirectory()
+        let config = directory.appendingPathComponent("config")
+        try Data("Host dev\n    IdentityFile=~/old # keep\n".utf8).write(to: config)
+        let old = directory.appendingPathComponent("old").path
+        let new = directory.appendingPathComponent("prod \"key\"").path
+        var document = try SSHConfigDocument.load(fromDirectory: directory.path)
+        XCTAssertTrue(document.renameIdentityFileReferences([old: new], homeDirectoryPath: directory.path))
+        try document.write(propertyIndentation: .default, backupLimit: 0)
+        XCTAssertEqual(try String(contentsOf: config, encoding: .utf8),
+                       "Host dev\n    IdentityFile=\"~/prod \\\"key\\\"\" # keep\n")
+        document = try SSHConfigDocument.load(fromDirectory: directory.path)
+        XCTAssertTrue(document.renameIdentityFileReferences([new: old], homeDirectoryPath: directory.path))
+        try document.write(propertyIndentation: .default, backupLimit: 0)
+        XCTAssertEqual(try String(contentsOf: config, encoding: .utf8), "Host dev\n    IdentityFile=\"~/old\" # keep\n")
     }
 
     func testIdentityFileMenuAndRenameAgreeWhenHomeIsASymlink() throws {

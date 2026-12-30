@@ -196,12 +196,7 @@ struct GenerateSSHKeyView: View {
     }
 
     private var isFileNameValid: Bool {
-        !trimmedFileName.isEmpty
-            && trimmedFileName.rangeOfCharacter(from: CharacterSet(charactersIn: "/:")) == nil
-            && !SSHKeyItem.isReservedFileName(trimmedFileName)
-            && trimmedFileName != "."
-            && trimmedFileName != ".."
-            && !trimmedFileName.hasSuffix(".pub")
+        SSHKeyItem.isValidFileName(trimmedFileName) && !trimmedFileName.hasSuffix(".pub")
     }
 
     private var passphrasesMatch: Bool {

@@ -182,12 +182,7 @@ struct SSHConfigDocument: Equatable {
             return line
         }
 
-        let updatedValue: String
-        if let quote = parsedValue.quote {
-            updatedValue = "\(quote)\(replacement)\(quote)"
-        } else {
-            updatedValue = replacement
-        }
+        let updatedValue = SSHConfigDirective.identityFileArgument(replacement, preserving: parsedValue.quote)
 
         return "\(contentLine[..<valueAndSuffix.startIndex])\(updatedValue)\(parsedValue.suffix)\(lineEnding)"
     }
@@ -199,16 +194,20 @@ struct SSHConfigDocument: Equatable {
 
         if firstCharacter == "\"" || firstCharacter == "'" {
             let quote = firstCharacter
-            let afterOpeningQuote = valueAndSuffix.dropFirst()
-            guard let closingQuoteIndex = afterOpeningQuote.firstIndex(of: quote) else {
-                return nil
+            var value = ""
+            var rest = valueAndSuffix.dropFirst()
+            while let character = rest.popFirst() {
+                if character == quote {
+                    return SSHConfigValue(value: value, quote: quote, suffix: String(rest))
+                }
+                if character == "\\", let next = rest.first, next == quote || next == "\\" {
+                    value.append(next)
+                    rest.removeFirst()
+                } else {
+                    value.append(character)
+                }
             }
-
-            return SSHConfigValue(
-                value: String(afterOpeningQuote[..<closingQuoteIndex]),
-                quote: quote,
-                suffix: String(afterOpeningQuote[afterOpeningQuote.index(after: closingQuoteIndex)...])
-            )
+            return nil
         }
 
         let value = valueAndSuffix.prefix { !$0.isWhitespace && $0 != "#" }
