@@ -1,12 +1,45 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    " and AI. Free & Open Source." : {},
-    " by " : {},
-    "%@\nDismiss" : {},
+    " and AI. Free & Open Source." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " и ИИ. Бесплатно, с открытым кодом."
+          }
+        }
+      }
+    },
+    " by " : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " от "
+          }
+        }
+      }
+    },
+    "%@\nDismiss" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@\nЗакрыть"
+          }
+        }
+      }
+    },
     "%@ (%lld)" : {
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$lld)"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ (%2$lld)"
@@ -21,16 +54,64 @@
             "state" : "translated",
             "value" : "%1$@ did not finish within %2$lld seconds."
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ не завершил работу за отведённое время (%2$lld с)."
+          }
         }
       }
     },
-    "%@ is not a valid SSH config property name." : {},
-    "%@ value cannot contain line breaks." : {},
-    "%@ will be placed in the system clipboard. Any app with clipboard access can read it." : {},
-    "%@, but the list couldn’t reload. Choose Refresh Config to try again." : {},
+    "%@ is not a valid SSH config property name." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — недопустимое имя параметра конфигурации SSH."
+          }
+        }
+      }
+    },
+    "%@ value cannot contain line breaks." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значение %@ не может содержать переносы строк."
+          }
+        }
+      }
+    },
+    "%@ will be placed in the system clipboard. Any app with clipboard access can read it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ «%@» будет скопирован в системный буфер обмена. Любое приложение с доступом к буферу обмена сможет его прочитать."
+          }
+        }
+      }
+    },
+    "%@, but the list couldn’t reload. Choose Refresh Config to try again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, но не удалось обновить список. Выберите «Обновить конфигурацию», чтобы повторить попытку."
+          }
+        }
+      }
+    },
     "%@: %@" : {
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@"
@@ -41,6 +122,12 @@
     "%@. %@" : {
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@. %2$@"
@@ -67,6 +154,36 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld хост"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld хоста"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld хостов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld хоста"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -85,6 +202,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld keys"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ключ"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ключа"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ключей"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ключа"
                 }
               }
             }
@@ -111,6 +258,36 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минута"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минуты"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минут"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минуты"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -120,6 +297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld of %2$lld selected"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрано %1$lld из %2$lld"
           }
         }
       }
@@ -143,97 +326,919 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld секунда"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld секунды"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld секунд"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld секунды"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "2 spaces" : {},
-    "4 spaces" : {},
-    "A key file named %@ already exists." : {},
-    "A key with this name already exists." : {},
-    "A private key is required to change the passphrase." : {},
-    "A public key is required to edit the comment." : {},
-    "Accepted public key types" : {},
-    "Actions for the selected entry" : {},
-    "Actions for the selected key" : {},
-    "Add" : {},
-    "Add a host entry to get started." : {},
-    "Add a passphrase to the private key." : {},
-    "Add Host" : {},
-    "Add Host Entry" : {},
-    "Add Host Entry…" : {},
-    "Add Passphrase" : {},
-    "Add Passphrase…" : {},
-    "Add Property" : {},
-    "Add SSH config property" : {},
-    "Added passphrase for %@" : {},
-    "Added passphrase, but could not refresh SSH keys: %@" : {},
-    "Added SSH config host %@" : {},
-    "Agent socket path or none" : {},
-    "All" : {},
-    "All (%lld)" : {},
-    "All subfolders" : {},
-    "Allow password authentication" : {},
-    "Allow public key authentication" : {},
-    "Allow viewing, copying, and creating new key files while blocking destructive file changes." : {},
-    "Allowed ciphers" : {},
-    "Allowed host key algorithms" : {},
-    "Allowed MAC algorithms" : {},
-    "Also list SSH keys stored in folders nested inside the SSH keys directory." : {},
-    "Append a Host block to SSH config" : {},
-    "Apply" : {},
-    "Authentication certificate" : {},
-    "Authentication method order" : {},
-    "Auto-add keys to agent" : {},
-    "Backups kept" : {},
-    "Cancel" : {},
-    "Change" : {},
-    "Change Passphrase" : {},
-    "Change Passphrase…" : {},
-    "Change the private key passphrase." : {},
-    "Changed passphrase for %@" : {},
-    "Changed passphrase, but could not refresh SSH keys: %@" : {},
-    "Changes will replace the selected Host block in the config file." : {},
-    "Check Host Reachability" : {},
-    "Check IP in known_hosts" : {},
-    "Check SSH host reachability" : {},
-    "Checking host reachability" : {},
-    "Checking SSH host reachability" : {},
-    "Choose a host entry to inspect its SSH config fields." : {},
-    "Choose a key in the sidebar to display its details." : {},
-    "Choose a valid ssh-keygen executable." : {},
-    "Choose Folder..." : {},
-    "Choose how many config backups to keep" : {},
-    "Choose SSH Directory" : {},
-    "Choose ssh-keygen Binary" : {},
-    "Choose the binaries used for SSH operations when they are not available at the default system path." : {},
-    "Choose the indentation used for properties inside Host blocks." : {},
-    "Choose the SSH workspace directory" : {},
-    "Choose the ssh-keygen binary" : {},
-    "Choose when private key clipboard copies are cleared" : {},
-    "Choose where the app icon appears. In Menu bar only, minimizing the main window hides it." : {},
-    "Choose whether Host properties are written with 2 or 4 leading spaces" : {},
-    "Choose whether to include all subfolders or only selected ones" : {},
-    "Choose which subfolders to include" : {},
-    "Choose..." : {},
-    "Clear delay" : {},
-    "Clear search" : {},
-    "Clipboard Safety" : {},
-    "Command used as proxy" : {},
-    "Comment" : {},
-    "Complete Pair" : {},
-    "Complete Pairs" : {},
-    "Complete Pairs (%lld)" : {},
-    "Config" : {},
-    "Config Entry Actions" : {},
-    "Config File Is Empty" : {},
-    "Config File Missing" : {},
-    "Confirm before copying private keys" : {},
-    "Confirm new passphrase" : {},
-    "Confirm passphrase" : {},
-    "Connection timeout in seconds" : {},
-    "Copied to clipboard" : {},
-    "Copy" : {},
-    "Copy %@" : {},
+    "2 spaces" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 пробела"
+          }
+        }
+      }
+    },
+    "4 spaces" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 пробела"
+          }
+        }
+      }
+    },
+    "A key file named %@ already exists." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл ключа с именем «%@» уже существует."
+          }
+        }
+      }
+    },
+    "A key with this name already exists." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ с таким именем уже существует."
+          }
+        }
+      }
+    },
+    "A private key is required to change the passphrase." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для смены парольной фразы нужен закрытый ключ."
+          }
+        }
+      }
+    },
+    "A public key is required to edit the comment." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для изменения комментария нужен открытый ключ."
+          }
+        }
+      }
+    },
+    "Accepted public key types" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Допустимые типы открытых ключей"
+          }
+        }
+      }
+    },
+    "Actions for the selected entry" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действия с выбранной записью"
+          }
+        }
+      }
+    },
+    "Actions for the selected key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действия с выбранным ключом"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить"
+          }
+        }
+      }
+    },
+    "Add a host entry to get started." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для начала добавьте запись о хосте."
+          }
+        }
+      }
+    },
+    "Add a passphrase to the private key." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте парольную фразу к закрытому ключу."
+          }
+        }
+      }
+    },
+    "Add Host" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить хост"
+          }
+        }
+      }
+    },
+    "Add Host Entry" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить запись о хосте"
+          }
+        }
+      }
+    },
+    "Add Host Entry…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить запись о хосте…"
+          }
+        }
+      }
+    },
+    "Add Passphrase" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить парольную фразу"
+          }
+        }
+      }
+    },
+    "Add Passphrase…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить парольную фразу…"
+          }
+        }
+      }
+    },
+    "Add Property" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить параметр"
+          }
+        }
+      }
+    },
+    "Add SSH config property" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить параметр конфигурации SSH"
+          }
+        }
+      }
+    },
+    "Added passphrase for %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для «%@» добавлена парольная фраза"
+          }
+        }
+      }
+    },
+    "Added passphrase, but could not refresh SSH keys: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Парольная фраза добавлена, но не удалось обновить ключи SSH: %@"
+          }
+        }
+      }
+    },
+    "Added SSH config host %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В конфигурацию SSH добавлен хост «%@»"
+          }
+        }
+      }
+    },
+    "Agent socket path or none" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь к сокету агента или none"
+          }
+        }
+      }
+    },
+    "All" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все"
+          }
+        }
+      }
+    },
+    "All (%lld)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все (%lld)"
+          }
+        }
+      }
+    },
+    "All subfolders" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все подпапки"
+          }
+        }
+      }
+    },
+    "Allow password authentication" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить вход по паролю"
+          }
+        }
+      }
+    },
+    "Allow public key authentication" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить вход по открытому ключу"
+          }
+        }
+      }
+    },
+    "Allow viewing, copying, and creating new key files while blocking destructive file changes." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно просматривать и копировать ключи, а также создавать новые файлы ключей. Изменять и удалять существующие файлы нельзя."
+          }
+        }
+      }
+    },
+    "Allowed ciphers" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешённые шифры"
+          }
+        }
+      }
+    },
+    "Allowed host key algorithms" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешённые алгоритмы ключей хоста"
+          }
+        }
+      }
+    },
+    "Allowed MAC algorithms" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешённые алгоритмы MAC"
+          }
+        }
+      }
+    },
+    "Also list SSH keys stored in folders nested inside the SSH keys directory." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Искать ключи SSH также во вложенных папках."
+          }
+        }
+      }
+    },
+    "Append a Host block to SSH config" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить блок Host в конец конфигурации SSH"
+          }
+        }
+      }
+    },
+    "Apply" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить"
+          }
+        }
+      }
+    },
+    "Authentication certificate" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сертификат для аутентификации"
+          }
+        }
+      }
+    },
+    "Authentication method order" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порядок методов аутентификации"
+          }
+        }
+      }
+    },
+    "Auto-add keys to agent" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматически добавлять ключи в агент"
+          }
+        }
+      }
+    },
+    "Backups kept" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Число резервных копий"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить"
+          }
+        }
+      }
+    },
+    "Change" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить"
+          }
+        }
+      }
+    },
+    "Change Passphrase" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить парольную фразу"
+          }
+        }
+      }
+    },
+    "Change Passphrase…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить парольную фразу…"
+          }
+        }
+      }
+    },
+    "Change the private key passphrase." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Измените парольную фразу закрытого ключа."
+          }
+        }
+      }
+    },
+    "Changed passphrase for %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для «%@» изменена парольная фраза"
+          }
+        }
+      }
+    },
+    "Changed passphrase, but could not refresh SSH keys: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Парольная фраза изменена, но не удалось обновить ключи SSH: %@"
+          }
+        }
+      }
+    },
+    "Changes will replace the selected Host block in the config file." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменения заменят выбранный блок Host в файле конфигурации."
+          }
+        }
+      }
+    },
+    "Check Host Reachability" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить доступность хостов"
+          }
+        }
+      }
+    },
+    "Check IP in known_hosts" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверять IP-адрес в known_hosts"
+          }
+        }
+      }
+    },
+    "Check SSH host reachability" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить доступность хостов SSH"
+          }
+        }
+      }
+    },
+    "Checking host reachability" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка доступности хостов"
+          }
+        }
+      }
+    },
+    "Checking SSH host reachability" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка доступности хостов SSH"
+          }
+        }
+      }
+    },
+    "Choose a host entry to inspect its SSH config fields." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите хост, чтобы посмотреть его параметры SSH."
+          }
+        }
+      }
+    },
+    "Choose a key in the sidebar to display its details." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите ключ в боковой панели, чтобы посмотреть сведения о нём."
+          }
+        }
+      }
+    },
+    "Choose a valid ssh-keygen executable." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите действительный исполняемый файл ssh-keygen."
+          }
+        }
+      }
+    },
+    "Choose Folder..." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать папку…"
+          }
+        }
+      }
+    },
+    "Choose how many config backups to keep" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите, сколько резервных копий конфигурации хранить"
+          }
+        }
+      }
+    },
+    "Choose SSH Directory" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите папку SSH"
+          }
+        }
+      }
+    },
+    "Choose ssh-keygen Binary" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите исполняемый файл ssh-keygen"
+          }
+        }
+      }
+    },
+    "Choose the binaries used for SSH operations when they are not available at the default system path." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если утилиты SSH недоступны по стандартным системным путям, укажите их исполняемые файлы."
+          }
+        }
+      }
+    },
+    "Choose the indentation used for properties inside Host blocks." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите отступ для параметров в блоках Host."
+          }
+        }
+      }
+    },
+    "Choose the SSH workspace directory" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите рабочую папку SSH"
+          }
+        }
+      }
+    },
+    "Choose the ssh-keygen binary" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите исполняемый файл ssh-keygen"
+          }
+        }
+      }
+    },
+    "Choose when private key clipboard copies are cleared" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите, когда удалять закрытые ключи из буфера обмена"
+          }
+        }
+      }
+    },
+    "Choose where the app icon appears. In Menu bar only, minimizing the main window hides it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите, где показывать значок приложения. В режиме «Только строка меню» главное окно скрывается при сворачивании."
+          }
+        }
+      }
+    },
+    "Choose whether Host properties are written with 2 or 4 leading spaces" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите отступ для параметров в блоках Host — 2 или 4 пробела"
+          }
+        }
+      }
+    },
+    "Choose whether to include all subfolders or only selected ones" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите, учитывать все подпапки или только выбранные"
+          }
+        }
+      }
+    },
+    "Choose which subfolders to include" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите подпапки для поиска ключей"
+          }
+        }
+      }
+    },
+    "Choose..." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать…"
+          }
+        }
+      }
+    },
+    "Clear delay" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задержка очистки"
+          }
+        }
+      }
+    },
+    "Clear search" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить поиск"
+          }
+        }
+      }
+    },
+    "Clipboard Safety" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Защита буфера обмена"
+          }
+        }
+      }
+    },
+    "Command used as proxy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Команда для подключения через прокси"
+          }
+        }
+      }
+    },
+    "Comment" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комментарий"
+          }
+        }
+      }
+    },
+    "Complete Pair" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полная пара"
+          }
+        }
+      }
+    },
+    "Complete Pairs" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полные пары"
+          }
+        }
+      }
+    },
+    "Complete Pairs (%lld)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полные пары (%lld)"
+          }
+        }
+      }
+    },
+    "Config" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конфигурация"
+          }
+        }
+      }
+    },
+    "Config Entry Actions" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действия с записью конфигурации"
+          }
+        }
+      }
+    },
+    "Config File Is Empty" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл конфигурации пуст"
+          }
+        }
+      }
+    },
+    "Config File Missing" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл конфигурации не найден"
+          }
+        }
+      }
+    },
+    "Confirm before copying private keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрашивать подтверждение перед копированием закрытых ключей"
+          }
+        }
+      }
+    },
+    "Confirm new passphrase" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторите новую парольную фразу"
+          }
+        }
+      }
+    },
+    "Confirm passphrase" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторите парольную фразу"
+          }
+        }
+      }
+    },
+    "Connection timeout in seconds" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время ожидания подключения в секундах"
+          }
+        }
+      }
+    },
+    "Copied to clipboard" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано в буфер обмена"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать"
+          }
+        }
+      }
+    },
+    "Copy %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать значение поля «%@»"
+          }
+        }
+      }
+    },
     "Copy %@ to clipboard\n%@" : {
       "localizations" : {
         "en" : {
@@ -241,18 +1246,105 @@
             "state" : "translated",
             "value" : "Copy %1$@ to clipboard\n%2$@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать значение поля «%1$@» в буфер обмена\n%2$@"
+          }
         }
       }
     },
-    "Copy Field" : {},
-    "Copy Fingerprint" : {},
-    "Copy Private Key" : {},
-    "Copy Private Key Path" : {},
-    "Copy private key to clipboard" : {},
-    "Copy private key to clipboard?" : {},
-    "Copy Public Key" : {},
-    "Copy Public Key Path" : {},
-    "Copy public key to clipboard" : {},
+    "Copy Field" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать поле"
+          }
+        }
+      }
+    },
+    "Copy Fingerprint" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать отпечаток"
+          }
+        }
+      }
+    },
+    "Copy Private Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать закрытый ключ"
+          }
+        }
+      }
+    },
+    "Copy Private Key Path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать путь к закрытому ключу"
+          }
+        }
+      }
+    },
+    "Copy private key to clipboard" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать закрытый ключ в буфер обмена"
+          }
+        }
+      }
+    },
+    "Copy private key to clipboard?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать закрытый ключ в буфер обмена?"
+          }
+        }
+      }
+    },
+    "Copy Public Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать открытый ключ"
+          }
+        }
+      }
+    },
+    "Copy Public Key Path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать путь к открытому ключу"
+          }
+        }
+      }
+    },
+    "Copy public key to clipboard" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать открытый ключ в буфер обмена"
+          }
+        }
+      }
+    },
     "Could not fully check %lld hosts" : {
       "localizations" : {
         "en" : {
@@ -272,62 +1364,569 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не удалось полностью проверить %lld хост"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не удалось полностью проверить %lld хоста"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не удалось полностью проверить %lld хостов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не удалось полностью проверить %lld хоста"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "Couldn’t change the app icon setting." : {},
-    "Couldn’t copy the private key to the clipboard. Try again." : {},
-    "Couldn’t copy the public key. Refresh Keys and try again." : {},
-    "Couldn’t copy to the clipboard. Try again." : {},
-    "Couldn’t open the SSH directory. Choose a readable folder." : {},
-    "Couldn’t read the private key. Check the file and its permissions." : {},
-    "Create Config" : {},
-    "Created" : {},
-    "Created Newest First" : {},
-    "Created Oldest First" : {},
-    "Created SSH config file" : {},
-    "Current passphrase" : {},
-    "Custom SSH config field" : {},
-    "Default" : {},
-    "Delete" : {},
-    "Delete Both" : {},
-    "Delete Entry" : {},
-    "Delete Entry…" : {},
-    "Delete Host Entry" : {},
-    "Delete Host…" : {},
-    "Delete Key" : {},
-    "Delete Keys" : {},
-    "Delete this key's files." : {},
-    "Delete…" : {},
-    "Deleted %@" : {},
-    "Deleted SSH config host %@" : {},
-    "Deselect all folders shown in the list" : {},
-    "Disable interactive prompts" : {},
-    "Disabled" : {},
-    "Dismisses the notification" : {},
-    "Dock and menu bar" : {},
-    "Dock only" : {},
-    "Don't ask again until app restarts" : {},
-    "DSA Private Key" : {},
-    "Duplicate" : {},
-    "Duplicate Key" : {},
-    "Duplicate key file name" : {},
-    "Duplicate…" : {},
-    "Duplicated key, but could not refresh SSH keys" : {},
-    "EC Private Key" : {},
-    "Edit Comment" : {},
-    "Edit Comment…" : {},
-    "Edit Entry…" : {},
-    "Edit Host Entry" : {},
-    "Edit Host…" : {},
-    "Edit the public key comment." : {},
-    "Edit…" : {},
-    "Enable compression" : {},
-    "Enter a host alias to continue." : {},
-    "Error" : {},
-    "Exit if forwarding fails" : {},
-    "Expected a new regular key file." : {},
-    "External Tools" : {},
+    "Couldn’t change the app icon setting." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось изменить настройку значка приложения."
+          }
+        }
+      }
+    },
+    "Couldn’t copy the private key to the clipboard. Try again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось скопировать закрытый ключ в буфер обмена. Повторите попытку."
+          }
+        }
+      }
+    },
+    "Couldn’t copy the public key. Refresh Keys and try again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось скопировать открытый ключ. Обновите список ключей и повторите попытку."
+          }
+        }
+      }
+    },
+    "Couldn’t copy to the clipboard. Try again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось скопировать в буфер обмена. Повторите попытку."
+          }
+        }
+      }
+    },
+    "Couldn’t open the SSH directory. Choose a readable folder." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть папку SSH. Выберите папку, доступную для чтения."
+          }
+        }
+      }
+    },
+    "Couldn’t read the private key. Check the file and its permissions." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать закрытый ключ. Проверьте файл и права доступа к нему."
+          }
+        }
+      }
+    },
+    "Create Config" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать конфигурацию"
+          }
+        }
+      }
+    },
+    "Created" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата создания"
+          }
+        }
+      }
+    },
+    "Created Newest First" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала новые"
+          }
+        }
+      }
+    },
+    "Created Oldest First" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала старые"
+          }
+        }
+      }
+    },
+    "Created SSH config file" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создан файл конфигурации SSH"
+          }
+        }
+      }
+    },
+    "Current passphrase" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущая парольная фраза"
+          }
+        }
+      }
+    },
+    "Custom SSH config field" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пользовательское поле конфигурации SSH"
+          }
+        }
+      }
+    },
+    "Default" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По умолчанию"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить"
+          }
+        }
+      }
+    },
+    "Delete Both" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить оба"
+          }
+        }
+      }
+    },
+    "Delete Entry" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить запись"
+          }
+        }
+      }
+    },
+    "Delete Entry…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить запись…"
+          }
+        }
+      }
+    },
+    "Delete Host Entry" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить запись о хосте"
+          }
+        }
+      }
+    },
+    "Delete Host…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить хост…"
+          }
+        }
+      }
+    },
+    "Delete Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить ключ"
+          }
+        }
+      }
+    },
+    "Delete Keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить ключи"
+          }
+        }
+      }
+    },
+    "Delete this key's files." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить файлы этого ключа."
+          }
+        }
+      }
+    },
+    "Delete…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить…"
+          }
+        }
+      }
+    },
+    "Deleted %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалено: %@"
+          }
+        }
+      }
+    },
+    "Deleted SSH config host %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из конфигурации SSH удалён хост «%@»"
+          }
+        }
+      }
+    },
+    "Deselect all folders shown in the list" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снять выделение со всех папок в списке"
+          }
+        }
+      }
+    },
+    "Disable interactive prompts" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить интерактивные запросы"
+          }
+        }
+      }
+    },
+    "Disabled" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключено"
+          }
+        }
+      }
+    },
+    "Dismisses the notification" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрывает уведомление"
+          }
+        }
+      }
+    },
+    "Dock and menu bar" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock и строка меню"
+          }
+        }
+      }
+    },
+    "Dock only" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только Dock"
+          }
+        }
+      }
+    },
+    "Don't ask again until app restarts" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше не спрашивать до перезапуска приложения"
+          }
+        }
+      }
+    },
+    "DSA Private Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрытый ключ DSA"
+          }
+        }
+      }
+    },
+    "Duplicate" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дублировать"
+          }
+        }
+      }
+    },
+    "Duplicate Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дублировать ключ"
+          }
+        }
+      }
+    },
+    "Duplicate key file name" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя файла копии ключа"
+          }
+        }
+      }
+    },
+    "Duplicate…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дублировать…"
+          }
+        }
+      }
+    },
+    "Duplicated key, but could not refresh SSH keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ скопирован, но не удалось обновить ключи SSH"
+          }
+        }
+      }
+    },
+    "EC Private Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрытый ключ EC"
+          }
+        }
+      }
+    },
+    "Edit Comment" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить комментарий"
+          }
+        }
+      }
+    },
+    "Edit Comment…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить комментарий…"
+          }
+        }
+      }
+    },
+    "Edit Entry…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить запись…"
+          }
+        }
+      }
+    },
+    "Edit Host Entry" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить запись о хосте"
+          }
+        }
+      }
+    },
+    "Edit Host…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить хост…"
+          }
+        }
+      }
+    },
+    "Edit the public key comment." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Измените комментарий к открытому ключу."
+          }
+        }
+      }
+    },
+    "Edit…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить…"
+          }
+        }
+      }
+    },
+    "Enable compression" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить сжатие"
+          }
+        }
+      }
+    },
+    "Enter a host alias to continue." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для продолжения введите псевдоним хоста."
+          }
+        }
+      }
+    },
+    "Error" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка"
+          }
+        }
+      }
+    },
+    "Exit if forwarding fails" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершать работу при ошибке перенаправления"
+          }
+        }
+      }
+    },
+    "Expected a new regular key file." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидался новый обычный файл ключа."
+          }
+        }
+      }
+    },
+    "External Tools" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Внешние утилиты"
+          }
+        }
+      }
+    },
     "Failed to update SSH config after renaming the key, and rollback failed: %@. Rollback error: %@" : {
       "localizations" : {
         "en" : {
@@ -335,176 +1934,1685 @@
             "state" : "translated",
             "value" : "Failed to update SSH config after renaming the key, and rollback failed: %1$@. Rollback error: %2$@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После переименования ключа не удалось обновить конфигурацию SSH: %1$@. Не удалось отменить переименование: %2$@"
+          }
         }
       }
     },
-    "File Protection" : {},
-    "Filter" : {},
-    "Filter hosts" : {},
-    "Filter keys" : {},
-    "Filter SSH keys" : {},
-    "Fingerprint" : {},
-    "Forward ssh-agent" : {},
-    "Forward X11" : {},
-    "Found" : {},
-    "Generate" : {},
-    "Generate a key pair to get started." : {},
-    "Generate a new private and public SSH key pair" : {},
-    "Generate New Key" : {},
-    "Generate New Key…" : {},
-    "Generated %@" : {},
-    "Hide Main Window" : {},
-    "Host A-Z" : {},
-    "Host alias" : {},
-    "Host alias cannot contain line breaks." : {},
-    "Host alias is required." : {},
-    "Host check failed" : {},
-    "Host is reachable" : {},
-    "Host is unreachable" : {},
-    "Host key checking mode" : {},
-    "Host Z-A" : {},
-    "Host-based auth key types" : {},
-    "HostName A-Z" : {},
-    "HostName is empty for %@" : {},
-    "HostName Z-A" : {},
-    "Include another config file" : {},
-    "Include Subfolders" : {},
-    "Indentation" : {},
-    "inet, inet6, or any" : {},
-    "Invalid binary" : {},
-    "Invalid public key format." : {},
-    "Jump host chain" : {},
-    "Keep incremental copies next to the config file before each overwrite." : {},
-    "Keep master connection open" : {},
-    "Keep only one %@ value. Remove or clear the extra rows." : {},
-    "Keepalive interval in seconds" : {},
-    "Kerberos/GSSAPI auth" : {},
-    "Key Actions" : {},
-    "Key exchange algorithms" : {},
-    "Key file name" : {},
-    "Key type" : {},
-    "Keyboard-interactive auth" : {},
-    "Keys" : {},
-    "Known hosts command" : {},
-    "known_hosts alias" : {},
-    "List keys from subfolders of the SSH keys directory" : {},
-    "Loading SSH Config" : {},
-    "Loading SSH config..." : {},
-    "Loading SSH Keys" : {},
-    "Loading SSH keys..." : {},
-    "Loading SSH keys…" : {},
-    "Local bind address" : {},
-    "Local bind interface" : {},
-    "Local port forwarding" : {},
-    "Local SOCKS proxy" : {},
-    "Menu Bar" : {},
-    "Menu bar only" : {},
-    "Missed keepalive limit" : {},
-    "Missing" : {},
-    "More Actions" : {},
-    "Move property down" : {},
-    "Move property up" : {},
-    "Multiplexing master mode" : {},
-    "Multiplexing socket path" : {},
-    "Name A-Z" : {},
-    "Name Z-A" : {},
-    "New passphrase" : {},
-    "no" : {},
-    "No comment" : {},
-    "No folders match your search." : {},
-    "No Host blocks were found in %@. Press Add Host Entry to add the first host." : {},
-    "No hosts match the current search." : {},
-    "No Hosts Yet" : {},
-    "No keys match the current search or filter." : {},
-    "No loaded private keys available" : {},
-    "No Matching Hosts" : {},
-    "No Matching Keys" : {},
-    "No public key" : {},
-    "No SSH config file was found at %@." : {},
-    "No SSH config file was found in the selected directory." : {},
-    "No SSH config file was found in the selected directory. Use Create Config in the detail area to create it." : {},
-    "No SSH keys found" : {},
-    "No SSH Keys Yet" : {},
-    "No subfolders found in the SSH keys directory." : {},
-    "Not executable" : {},
-    "Off" : {},
-    "Off until the app restarts. Turn this on to resume confirmations now." : {},
-    "Only the Host block starting on line %lld will be removed from the SSH config file." : {},
-    "Open SSH folder in Finder (config file missing)" : {},
-    "OpenSSH Private Key" : {},
-    "Operation is unavailable." : {},
-    "Operation is unavailable. Exit Read-only mode to perform it." : {},
-    "Other Files" : {},
-    "Other Files (%lld)" : {},
-    "Passphrase" : {},
-    "Passphrase Status" : {},
-    "Passphrases do not match." : {},
-    "Password prompt attempts" : {},
-    "Path unchanged. %@" : {},
-    "Please wait while the app reads %@." : {},
-    "Please wait while the app reads the selected SSH workspace." : {},
-    "Port is invalid for %@" : {},
-    "Prevents editing, overwriting, renaming, or deleting existing SSH files." : {},
-    "Private Key" : {},
-    "Private key copied - clearing in %llds" : {},
-    "Private key copies are cleared from the clipboard after this delay, unless you've already copied something else. If you quit the app before the timer fires, the clipboard will not be cleared." : {},
-    "Private key path" : {},
-    "Private Key Path" : {},
-    "Private key was copied to the clipboard" : {},
-    "Properties" : {},
-    "Public Key" : {},
-    "Public Key Path" : {},
-    "Public key was copied to the clipboard" : {},
-    "Quit SSH Keys Manager" : {},
-    "Read-only" : {},
-    "Read-only mode blocks changes to existing files. Creating new files stays allowed." : {},
-    "Read-only mode is off" : {},
-    "Real IP address or DNS name" : {},
-    "Refresh Config" : {},
-    "Refresh Keys" : {},
-    "Refresh SSH config from disk" : {},
-    "Refresh SSH keys from the selected directory" : {},
-    "Refresh, sort, and check SSH host reachability" : {},
-    "Refresh, sort, and filter SSH keys" : {},
-    "Remote command instead of shell" : {},
-    "Remote port forwarding" : {},
-    "Remote user name" : {},
-    "Remove %@" : {},
-    "Remove property" : {},
-    "Rename" : {},
-    "Rename Key" : {},
-    "Rename key files and update matching SSH config references." : {},
-    "Rename…" : {},
-    "Renamed key, but could not refresh SSH keys" : {},
-    "Renamed SSH key" : {},
-    "Request a TTY" : {},
-    "Reset" : {},
-    "Reset to the default system path" : {},
-    "Reveal in Finder" : {},
-    "Reveal Key in Finder" : {},
-    "Reveal SSH config in Finder" : {},
-    "Reveal SSH Directory" : {},
-    "Reveal SSH directory in Finder" : {},
-    "RSA Private Key" : {},
-    "Save" : {},
-    "Save Changes" : {},
-    "Search folders" : {},
-    "Security Key ECDSA" : {},
-    "Security Key ED25519" : {},
-    "Select a Host" : {},
-    "Select a Key" : {},
-    "Select All" : {},
-    "Select all folders shown in the list" : {},
-    "Select loaded private key path" : {},
-    "Select None" : {},
-    "Select SSH config property" : {},
-    "Select the directory that contains SSH keys and the SSH config file." : {},
-    "Select the ssh-keygen executable used to generate keys and change passphrases." : {},
-    "Selected folders" : {},
-    "Selected Folders" : {},
-    "Send local environment variables" : {},
-    "Server-side accepted variables" : {},
-    "Set remote environment variable" : {},
+    "File Protection" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Защита файлов"
+          }
+        }
+      }
+    },
+    "Filter" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фильтр"
+          }
+        }
+      }
+    },
+    "Filter hosts" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фильтр хостов"
+          }
+        }
+      }
+    },
+    "Filter keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фильтр ключей"
+          }
+        }
+      }
+    },
+    "Filter SSH keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фильтр ключей SSH"
+          }
+        }
+      }
+    },
+    "Fingerprint" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отпечаток"
+          }
+        }
+      }
+    },
+    "Forward ssh-agent" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенаправлять ssh-agent"
+          }
+        }
+      }
+    },
+    "Forward X11" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенаправлять X11"
+          }
+        }
+      }
+    },
+    "Found" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найден"
+          }
+        }
+      }
+    },
+    "Generate" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сгенерировать"
+          }
+        }
+      }
+    },
+    "Generate a key pair to get started." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для начала сгенерируйте пару ключей."
+          }
+        }
+      }
+    },
+    "Generate a new private and public SSH key pair" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сгенерировать новую пару ключей SSH — закрытый и открытый"
+          }
+        }
+      }
+    },
+    "Generate New Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сгенерировать новый ключ"
+          }
+        }
+      }
+    },
+    "Generate New Key…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сгенерировать новый ключ…"
+          }
+        }
+      }
+    },
+    "Generated %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создан ключ «%@»"
+          }
+        }
+      }
+    },
+    "Hide Main Window" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть главное окно"
+          }
+        }
+      }
+    },
+    "Host A-Z" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хост по возрастанию"
+          }
+        }
+      }
+    },
+    "Host alias" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Псевдоним хоста"
+          }
+        }
+      }
+    },
+    "Host alias cannot contain line breaks." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Псевдоним хоста не может содержать переносы строк."
+          }
+        }
+      }
+    },
+    "Host alias is required." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите псевдоним хоста."
+          }
+        }
+      }
+    },
+    "Host check failed" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить хост"
+          }
+        }
+      }
+    },
+    "Host is reachable" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хост доступен"
+          }
+        }
+      }
+    },
+    "Host is unreachable" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хост недоступен"
+          }
+        }
+      }
+    },
+    "Host key checking mode" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим проверки ключа хоста"
+          }
+        }
+      }
+    },
+    "Host Z-A" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хост по убыванию"
+          }
+        }
+      }
+    },
+    "Host-based auth key types" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Типы ключей для аутентификации по хосту"
+          }
+        }
+      }
+    },
+    "HostName A-Z" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HostName по возрастанию"
+          }
+        }
+      }
+    },
+    "HostName is empty for %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для «%@» не задано значение HostName"
+          }
+        }
+      }
+    },
+    "HostName Z-A" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HostName по убыванию"
+          }
+        }
+      }
+    },
+    "Include another config file" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить другой файл конфигурации"
+          }
+        }
+      }
+    },
+    "Include Subfolders" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учитывать подпапки"
+          }
+        }
+      }
+    },
+    "Indentation" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отступ"
+          }
+        }
+      }
+    },
+    "inet, inet6, or any" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inet, inet6 или any"
+          }
+        }
+      }
+    },
+    "Invalid binary" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неверный исполняемый файл"
+          }
+        }
+      }
+    },
+    "Invalid public key format." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неверный формат открытого ключа."
+          }
+        }
+      }
+    },
+    "Jump host chain" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цепочка промежуточных хостов"
+          }
+        }
+      }
+    },
+    "Keep incremental copies next to the config file before each overwrite." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перед каждой перезаписью сохранять очередную резервную копию рядом с файлом конфигурации."
+          }
+        }
+      }
+    },
+    "Keep master connection open" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставлять основное соединение открытым"
+          }
+        }
+      }
+    },
+    "Keep only one %@ value. Remove or clear the extra rows." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставьте только одно значение %@. Удалите или очистите лишние строки."
+          }
+        }
+      }
+    },
+    "Keepalive interval in seconds" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Интервал проверки соединения в секундах"
+          }
+        }
+      }
+    },
+    "Kerberos/GSSAPI auth" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аутентификация Kerberos/GSSAPI"
+          }
+        }
+      }
+    },
+    "Key Actions" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действия с ключом"
+          }
+        }
+      }
+    },
+    "Key exchange algorithms" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Алгоритмы обмена ключами"
+          }
+        }
+      }
+    },
+    "Key file name" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя файла ключа"
+          }
+        }
+      }
+    },
+    "Key type" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тип ключа"
+          }
+        }
+      }
+    },
+    "Keyboard-interactive auth" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аутентификация с интерактивным вводом"
+          }
+        }
+      }
+    },
+    "Keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключи"
+          }
+        }
+      }
+    },
+    "Known hosts command" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Команда для получения известных хостов"
+          }
+        }
+      }
+    },
+    "known_hosts alias" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Псевдоним в known_hosts"
+          }
+        }
+      }
+    },
+    "List keys from subfolders of the SSH keys directory" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать ключи SSH из вложенных папок"
+          }
+        }
+      }
+    },
+    "Loading SSH Config" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка конфигурации SSH"
+          }
+        }
+      }
+    },
+    "Loading SSH config..." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка конфигурации SSH…"
+          }
+        }
+      }
+    },
+    "Loading SSH Keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка ключей SSH"
+          }
+        }
+      }
+    },
+    "Loading SSH keys..." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка ключей SSH…"
+          }
+        }
+      }
+    },
+    "Loading SSH keys…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка ключей SSH…"
+          }
+        }
+      }
+    },
+    "Local bind address" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локальный адрес привязки"
+          }
+        }
+      }
+    },
+    "Local bind interface" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локальный интерфейс привязки"
+          }
+        }
+      }
+    },
+    "Local port forwarding" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенаправление локального порта"
+          }
+        }
+      }
+    },
+    "Local SOCKS proxy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локальный SOCKS-прокси"
+          }
+        }
+      }
+    },
+    "Menu Bar" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строка меню"
+          }
+        }
+      }
+    },
+    "Menu bar only" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только строка меню"
+          }
+        }
+      }
+    },
+    "Missed keepalive limit" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит запросов keepalive без ответа"
+          }
+        }
+      }
+    },
+    "Missing" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отсутствует"
+          }
+        }
+      }
+    },
+    "More Actions" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие действия"
+          }
+        }
+      }
+    },
+    "Move property down" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить параметр вниз"
+          }
+        }
+      }
+    },
+    "Move property up" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить параметр вверх"
+          }
+        }
+      }
+    },
+    "Multiplexing master mode" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим основного соединения"
+          }
+        }
+      }
+    },
+    "Multiplexing socket path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь к сокету мультиплексирования"
+          }
+        }
+      }
+    },
+    "Name A-Z" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По имени от А до Я"
+          }
+        }
+      }
+    },
+    "Name Z-A" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По имени от Я до А"
+          }
+        }
+      }
+    },
+    "New passphrase" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новая парольная фраза"
+          }
+        }
+      }
+    },
+    "no" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нет"
+          }
+        }
+      }
+    },
+    "No comment" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет комментария"
+          }
+        }
+      }
+    },
+    "No folders match your search." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По вашему запросу папок не найдено."
+          }
+        }
+      }
+    },
+    "No Host blocks were found in %@. Press Add Host Entry to add the first host." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В файле %@ нет блоков Host. Чтобы добавить первый хост, нажмите «Добавить запись о хосте»."
+          }
+        }
+      }
+    },
+    "No hosts match the current search." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По вашему запросу хостов не найдено."
+          }
+        }
+      }
+    },
+    "No Hosts Yet" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хостов пока нет"
+          }
+        }
+      }
+    },
+    "No keys match the current search or filter." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет ключей, соответствующих запросу или фильтру."
+          }
+        }
+      }
+    },
+    "No loaded private keys available" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет загруженных закрытых ключей"
+          }
+        }
+      }
+    },
+    "No Matching Hosts" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подходящих хостов нет"
+          }
+        }
+      }
+    },
+    "No Matching Keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подходящих ключей нет"
+          }
+        }
+      }
+    },
+    "No public key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет открытого ключа"
+          }
+        }
+      }
+    },
+    "No SSH config file was found at %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По пути %@ не найден файл конфигурации SSH."
+          }
+        }
+      }
+    },
+    "No SSH config file was found in the selected directory." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В выбранной папке нет файла конфигурации SSH."
+          }
+        }
+      }
+    },
+    "No SSH config file was found in the selected directory. Use Create Config in the detail area to create it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В выбранной папке нет файла конфигурации SSH. Чтобы создать его, нажмите «Создать конфигурацию» на панели сведений."
+          }
+        }
+      }
+    },
+    "No SSH keys found" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключи SSH не найдены"
+          }
+        }
+      }
+    },
+    "No SSH Keys Yet" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключей SSH пока нет"
+          }
+        }
+      }
+    },
+    "No subfolders found in the SSH keys directory." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В папке ключей SSH нет вложенных папок."
+          }
+        }
+      }
+    },
+    "Not executable" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет прав на выполнение"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выкл."
+          }
+        }
+      }
+    },
+    "Off until the app restarts. Turn this on to resume confirmations now." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключено до перезапуска приложения. Включите этот параметр, чтобы снова запрашивать подтверждение."
+          }
+        }
+      }
+    },
+    "Only the Host block starting on line %lld will be removed from the SSH config file." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из файла конфигурации SSH будет удалён только блок Host, который начинается со строки %lld."
+          }
+        }
+      }
+    },
+    "Open SSH folder in Finder (config file missing)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть папку SSH в Finder (нет файла конфигурации)"
+          }
+        }
+      }
+    },
+    "OpenSSH Private Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрытый ключ OpenSSH"
+          }
+        }
+      }
+    },
+    "Operation is unavailable." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Операция недоступна."
+          }
+        }
+      }
+    },
+    "Operation is unavailable. Exit Read-only mode to perform it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Операция недоступна. Чтобы выполнить её, отключите режим «Только чтение»."
+          }
+        }
+      }
+    },
+    "Other Files" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие файлы"
+          }
+        }
+      }
+    },
+    "Other Files (%lld)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие файлы (%lld)"
+          }
+        }
+      }
+    },
+    "Passphrase" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Парольная фраза"
+          }
+        }
+      }
+    },
+    "Passphrase Status" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Защита парольной фразой"
+          }
+        }
+      }
+    },
+    "Passphrases do not match." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Парольные фразы не совпадают."
+          }
+        }
+      }
+    },
+    "Password prompt attempts" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Число попыток ввода пароля"
+          }
+        }
+      }
+    },
+    "Path unchanged. %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь не изменён. %@"
+          }
+        }
+      }
+    },
+    "Please wait while the app reads %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подождите, пока приложение читает %@."
+          }
+        }
+      }
+    },
+    "Please wait while the app reads the selected SSH workspace." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подождите, пока приложение загружает данные из выбранной папки SSH."
+          }
+        }
+      }
+    },
+    "Port is invalid for %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для хоста %@ указан неверный порт"
+          }
+        }
+      }
+    },
+    "Prevents editing, overwriting, renaming, or deleting existing SSH files." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрещает редактировать, перезаписывать, переименовывать и удалять существующие файлы SSH."
+          }
+        }
+      }
+    },
+    "Private Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрытый ключ"
+          }
+        }
+      }
+    },
+    "Private key copied - clearing in %llds" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрытый ключ скопирован. Очистка через %lld с"
+          }
+        }
+      }
+    },
+    "Private key copies are cleared from the clipboard after this delay, unless you've already copied something else. If you quit the app before the timer fires, the clipboard will not be cleared." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По истечении этого времени приложение удалит закрытый ключ из буфера обмена, если вы не скопируете что-то ещё. Если выйти из приложения раньше, ключ останется в буфере обмена."
+          }
+        }
+      }
+    },
+    "Private key path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь к закрытому ключу"
+          }
+        }
+      }
+    },
+    "Private Key Path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь к закрытому ключу"
+          }
+        }
+      }
+    },
+    "Private key was copied to the clipboard" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрытый ключ скопирован в буфер обмена"
+          }
+        }
+      }
+    },
+    "Properties" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Параметры"
+          }
+        }
+      }
+    },
+    "Public Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открытый ключ"
+          }
+        }
+      }
+    },
+    "Public Key Path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь к открытому ключу"
+          }
+        }
+      }
+    },
+    "Public key was copied to the clipboard" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открытый ключ скопирован в буфер обмена"
+          }
+        }
+      }
+    },
+    "Quit SSH Keys Manager" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить SSH Keys Manager"
+          }
+        }
+      }
+    },
+    "Read-only" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только чтение"
+          }
+        }
+      }
+    },
+    "Read-only mode blocks changes to existing files. Creating new files stays allowed." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В режиме «Только чтение» нельзя изменять существующие файлы, но можно создавать новые."
+          }
+        }
+      }
+    },
+    "Read-only mode is off" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим «Только чтение» отключён"
+          }
+        }
+      }
+    },
+    "Real IP address or DNS name" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фактический IP-адрес или DNS-имя"
+          }
+        }
+      }
+    },
+    "Refresh Config" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить конфигурацию"
+          }
+        }
+      }
+    },
+    "Refresh Keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить ключи"
+          }
+        }
+      }
+    },
+    "Refresh SSH config from disk" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заново загрузить конфигурацию SSH с диска"
+          }
+        }
+      }
+    },
+    "Refresh SSH keys from the selected directory" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заново загрузить ключи SSH из выбранной папки"
+          }
+        }
+      }
+    },
+    "Refresh, sort, and check SSH host reachability" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить список хостов SSH, отсортировать его и проверить доступность хостов"
+          }
+        }
+      }
+    },
+    "Refresh, sort, and filter SSH keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить, отсортировать и отфильтровать ключи SSH"
+          }
+        }
+      }
+    },
+    "Remote command instead of shell" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалённая команда вместо оболочки"
+          }
+        }
+      }
+    },
+    "Remote port forwarding" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенаправление удалённого порта"
+          }
+        }
+      }
+    },
+    "Remote user name" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя пользователя на сервере"
+          }
+        }
+      }
+    },
+    "Remove %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить %@"
+          }
+        }
+      }
+    },
+    "Remove property" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить параметр"
+          }
+        }
+      }
+    },
+    "Rename" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переименовать"
+          }
+        }
+      }
+    },
+    "Rename Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переименовать ключ"
+          }
+        }
+      }
+    },
+    "Rename key files and update matching SSH config references." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переименовать файлы ключа и обновить ссылки на них в конфигурации SSH."
+          }
+        }
+      }
+    },
+    "Rename…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переименовать…"
+          }
+        }
+      }
+    },
+    "Renamed key, but could not refresh SSH keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ переименован, но не удалось обновить список ключей SSH"
+          }
+        }
+      }
+    },
+    "Renamed SSH key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ SSH переименован"
+          }
+        }
+      }
+    },
+    "Request a TTY" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрашивать TTY"
+          }
+        }
+      }
+    },
+    "Reset" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить"
+          }
+        }
+      }
+    },
+    "Reset to the default system path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить стандартный системный путь"
+          }
+        }
+      }
+    },
+    "Reveal in Finder" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать в Finder"
+          }
+        }
+      }
+    },
+    "Reveal Key in Finder" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать ключ в Finder"
+          }
+        }
+      }
+    },
+    "Reveal SSH config in Finder" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать конфигурацию SSH в Finder"
+          }
+        }
+      }
+    },
+    "Reveal SSH Directory" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать папку SSH"
+          }
+        }
+      }
+    },
+    "Reveal SSH directory in Finder" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать папку SSH в Finder"
+          }
+        }
+      }
+    },
+    "RSA Private Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрытый ключ RSA"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить"
+          }
+        }
+      }
+    },
+    "Save Changes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить изменения"
+          }
+        }
+      }
+    },
+    "Search folders" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск папок"
+          }
+        }
+      }
+    },
+    "Security Key ECDSA" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аппаратный ключ ECDSA"
+          }
+        }
+      }
+    },
+    "Security Key ED25519" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аппаратный ключ ED25519"
+          }
+        }
+      }
+    },
+    "Select a Host" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите хост"
+          }
+        }
+      }
+    },
+    "Select a Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите ключ"
+          }
+        }
+      }
+    },
+    "Select All" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать всё"
+          }
+        }
+      }
+    },
+    "Select all folders shown in the list" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать все папки в списке"
+          }
+        }
+      }
+    },
+    "Select loaded private key path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать путь к загруженному закрытому ключу"
+          }
+        }
+      }
+    },
+    "Select None" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снять выделение"
+          }
+        }
+      }
+    },
+    "Select SSH config property" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать параметр конфигурации SSH"
+          }
+        }
+      }
+    },
+    "Select the directory that contains SSH keys and the SSH config file." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите папку с ключами SSH и файлом конфигурации SSH."
+          }
+        }
+      }
+    },
+    "Select the ssh-keygen executable used to generate keys and change passphrases." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите исполняемый файл ssh-keygen для создания ключей и изменения парольных фраз."
+          }
+        }
+      }
+    },
+    "Selected folders" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранные папки"
+          }
+        }
+      }
+    },
+    "Selected Folders" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранные папки"
+          }
+        }
+      }
+    },
+    "Send local environment variables" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передавать локальные переменные окружения"
+          }
+        }
+      }
+    },
+    "Server-side accepted variables" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переменные, принимаемые сервером"
+          }
+        }
+      }
+    },
+    "Set remote environment variable" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задать переменную окружения на сервере"
+          }
+        }
+      }
+    },
     "Settings…" : {
       "localizations" : {
         "en" : {
@@ -527,26 +3635,206 @@
         }
       }
     },
-    "Show %@" : {},
-    "Show a confirmation dialog before copying a private key to the clipboard." : {},
-    "Show app icon" : {},
-    "Show Main Window" : {},
-    "Smart card provider" : {},
-    "Sort Order" : {},
-    "Sort SSH config hosts" : {},
-    "Sort SSH keys" : {},
-    "SSH Config" : {},
-    "SSH Config Backups" : {},
-    "SSH config changed. Reload it and select the entry again." : {},
-    "SSH config file does not exist at %@." : {},
-    "SSH Config Formatting" : {},
-    "SSH Config Unavailable" : {},
-    "SSH escape character" : {},
-    "SSH Keygen Binary" : {},
-    "SSH Keys" : {},
-    "SSH Keys Directory" : {},
-    "SSH Keys Manager" : {},
-    "SSH Keys Manager Settings" : {},
+    "Show %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать вкладку «%@»"
+          }
+        }
+      }
+    },
+    "Show a confirmation dialog before copying a private key to the clipboard." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрашивать подтверждение перед копированием закрытого ключа в буфер обмена."
+          }
+        }
+      }
+    },
+    "Show app icon" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать значок приложения"
+          }
+        }
+      }
+    },
+    "Show Main Window" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать главное окно"
+          }
+        }
+      }
+    },
+    "Smart card provider" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поставщик смарт-карт"
+          }
+        }
+      }
+    },
+    "Sort Order" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порядок сортировки"
+          }
+        }
+      }
+    },
+    "Sort SSH config hosts" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сортировать хосты в конфигурации SSH"
+          }
+        }
+      }
+    },
+    "Sort SSH keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сортировать ключи SSH"
+          }
+        }
+      }
+    },
+    "SSH Config" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конфигурация SSH"
+          }
+        }
+      }
+    },
+    "SSH Config Backups" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервные копии конфигурации SSH"
+          }
+        }
+      }
+    },
+    "SSH config changed. Reload it and select the entry again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конфигурация SSH изменилась. Загрузите её заново и снова выберите запись."
+          }
+        }
+      }
+    },
+    "SSH config file does not exist at %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По пути %@ нет файла конфигурации SSH."
+          }
+        }
+      }
+    },
+    "SSH Config Formatting" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Форматирование конфигурации SSH"
+          }
+        }
+      }
+    },
+    "SSH Config Unavailable" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конфигурация SSH недоступна"
+          }
+        }
+      }
+    },
+    "SSH escape character" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управляющий символ SSH"
+          }
+        }
+      }
+    },
+    "SSH Keygen Binary" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исполняемый файл ssh-keygen"
+          }
+        }
+      }
+    },
+    "SSH Keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключи SSH"
+          }
+        }
+      }
+    },
+    "SSH Keys Directory" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Папка ключей SSH"
+          }
+        }
+      }
+    },
+    "SSH Keys Manager" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH Keys Manager"
+          }
+        }
+      }
+    },
+    "SSH Keys Manager Settings" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки SSH Keys Manager"
+          }
+        }
+      }
+    },
     "SSH Keys Manager. %@. %@" : {
       "localizations" : {
         "en" : {
@@ -554,63 +3842,507 @@
             "state" : "translated",
             "value" : "SSH Keys Manager. %1$@. %2$@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH Keys Manager. %1$@. %2$@"
+          }
         }
       }
     },
-    "SSH Keys Unavailable" : {},
-    "SSH log level" : {},
-    "SSH port, defaults to 22" : {},
-    "SSH tunnel mode" : {},
-    "ssh-keygen at %@ is not executable. Choose a valid binary in Settings." : {},
-    "ssh-keygen is unavailable. Choose a valid binary in Settings." : {},
-    "ssh-keygen status: %@" : {},
-    "ssh-keygen was not found at %@. Choose the binary in Settings to enable key generation and passphrase changes." : {},
-    "Subfolders to include" : {},
-    "Success" : {},
-    "The app lists and manages SSH keys from this directory." : {},
-    "The app lives in the menu bar without a Dock icon. Closing or minimizing the main window hides it. The app keeps running." : {},
-    "The app shows its icon in the Dock and the menu bar. Minimizing sends the window to the Dock. Closing it keeps the app running." : {},
-    "The app shows its icon in the Dock. Minimizing sends the window to the Dock. Closing it keeps the app running." : {},
-    "The file at %@ does not behave like ssh-keygen. Choose the real ssh-keygen binary in Settings." : {},
-    "The key file does not exist: %@" : {},
-    "The key name cannot be empty." : {},
-    "The new Host block will be appended to the end of the config file with a blank line before it." : {},
-    "The private and public key files will be copied. The public copy will use the same name with .pub." : {},
-    "The private key file will be copied with the new name." : {},
-    "The private key file will be renamed." : {},
-    "The private key will use this name. The public key will be renamed to the same name with .pub." : {},
-    "The public key file is invalid or unreadable." : {},
-    "The public key file will be copied. If .pub is omitted, it will be added." : {},
-    "The public key file will be renamed. If .pub is omitted, it will be added." : {},
-    "The SSH directory path is not a directory: %@" : {},
-    "The SSH workspace directory does not exist: %@" : {},
-    "The SSH workspace directory is not readable: %@" : {},
-    "The SSH workspace path is not a directory: %@" : {},
-    "There are no key files to delete. They may have been removed outside the app." : {},
-    "There are no key files to rename." : {},
-    "This action permanently removes both key files from disk." : {},
-    "This action permanently removes the private key file from disk." : {},
-    "This action permanently removes the public key file from disk." : {},
-    "This key has no private key file." : {},
-    "This key has no public key file." : {},
-    "This name is reserved for SSH configuration." : {},
-    "Trusted X11 forwarding" : {},
-    "Tunnel devices" : {},
-    "Turn off read-only mode" : {},
-    "Type" : {},
-    "Unable to add passphrase for %@" : {},
-    "Unable to add SSH config host: %@" : {},
-    "Unable to allocate a pseudo-terminal: %@" : {},
-    "Unable to change passphrase for %@" : {},
-    "Unable to change the key passphrase: %@" : {},
-    "Unable to change the key passphrase." : {},
-    "Unable to create SSH config: %@" : {},
+    "SSH Keys Unavailable" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключи SSH недоступны"
+          }
+        }
+      }
+    },
+    "SSH log level" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уровень журналирования SSH"
+          }
+        }
+      }
+    },
+    "SSH port, defaults to 22" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порт SSH, по умолчанию 22"
+          }
+        }
+      }
+    },
+    "SSH tunnel mode" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим туннеля SSH"
+          }
+        }
+      }
+    },
+    "ssh-keygen at %@ is not executable. Choose a valid binary in Settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл ssh-keygen по пути %@ нельзя выполнить. Выберите подходящий исполняемый файл в настройках."
+          }
+        }
+      }
+    },
+    "ssh-keygen is unavailable. Choose a valid binary in Settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Программа ssh-keygen недоступна. Выберите подходящий исполняемый файл в настройках."
+          }
+        }
+      }
+    },
+    "ssh-keygen status: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Состояние ssh-keygen: %@"
+          }
+        }
+      }
+    },
+    "ssh-keygen was not found at %@. Choose the binary in Settings to enable key generation and passphrase changes." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По пути %@ не найден ssh-keygen. Чтобы создавать ключи и менять парольные фразы, выберите исполняемый файл в настройках."
+          }
+        }
+      }
+    },
+    "Subfolders to include" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какие подпапки учитывать"
+          }
+        }
+      }
+    },
+    "Success" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        }
+      }
+    },
+    "The app lists and manages SSH keys from this directory." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение показывает ключи SSH из этой папки и позволяет управлять ими."
+          }
+        }
+      }
+    },
+    "The app lives in the menu bar without a Dock icon. Closing or minimizing the main window hides it. The app keeps running." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значок приложения виден только в строке меню. При закрытии или сворачивании главное окно скрывается. Приложение продолжает работать."
+          }
+        }
+      }
+    },
+    "The app shows its icon in the Dock and the menu bar. Minimizing sends the window to the Dock. Closing it keeps the app running." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значок приложения виден в Dock и строке меню. Окно сворачивается в Dock. После закрытия окна приложение продолжает работать."
+          }
+        }
+      }
+    },
+    "The app shows its icon in the Dock. Minimizing sends the window to the Dock. Closing it keeps the app running." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значок приложения виден в Dock. Окно сворачивается в Dock. После закрытия окна приложение продолжает работать."
+          }
+        }
+      }
+    },
+    "The file at %@ does not behave like ssh-keygen. Choose the real ssh-keygen binary in Settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл по пути %@ не прошёл проверку ssh-keygen. Выберите в настройках подлинный исполняемый файл ssh-keygen."
+          }
+        }
+      }
+    },
+    "The key file does not exist: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл ключа не существует: %@"
+          }
+        }
+      }
+    },
+    "The key name cannot be empty." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя ключа не может быть пустым."
+          }
+        }
+      }
+    },
+    "The new Host block will be appended to the end of the config file with a blank line before it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый блок Host будет добавлен в конец файла конфигурации после пустой строки."
+          }
+        }
+      }
+    },
+    "The private and public key files will be copied. The public copy will use the same name with .pub." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы закрытого и открытого ключей будут скопированы. У копии открытого ключа будет то же имя с расширением .pub."
+          }
+        }
+      }
+    },
+    "The private key file will be copied with the new name." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл закрытого ключа будет скопирован с новым именем."
+          }
+        }
+      }
+    },
+    "The private key file will be renamed." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл закрытого ключа будет переименован."
+          }
+        }
+      }
+    },
+    "The private key will use this name. The public key will be renamed to the same name with .pub." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрытый ключ получит это имя, а открытый — то же имя с расширением .pub."
+          }
+        }
+      }
+    },
+    "The public key file is invalid or unreadable." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл открытого ключа имеет неверный формат или недоступен для чтения."
+          }
+        }
+      }
+    },
+    "The public key file will be copied. If .pub is omitted, it will be added." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл открытого ключа будет скопирован. Если расширение .pub не указано, оно добавится автоматически."
+          }
+        }
+      }
+    },
+    "The public key file will be renamed. If .pub is omitted, it will be added." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл открытого ключа будет переименован. Если расширение .pub не указано, оно добавится автоматически."
+          }
+        }
+      }
+    },
+    "The SSH directory path is not a directory: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь SSH не указывает на папку: %@"
+          }
+        }
+      }
+    },
+    "The SSH workspace directory does not exist: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочая папка SSH не существует: %@"
+          }
+        }
+      }
+    },
+    "The SSH workspace directory is not readable: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочая папка SSH недоступна для чтения: %@"
+          }
+        }
+      }
+    },
+    "The SSH workspace path is not a directory: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь к рабочей папке SSH не указывает на папку: %@"
+          }
+        }
+      }
+    },
+    "There are no key files to delete. They may have been removed outside the app." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет файлов ключей для удаления. Возможно, их удалили вне приложения."
+          }
+        }
+      }
+    },
+    "There are no key files to rename." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет файлов ключей для переименования."
+          }
+        }
+      }
+    },
+    "This action permanently removes both key files from disk." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оба файла ключей будут безвозвратно удалены с диска."
+          }
+        }
+      }
+    },
+    "This action permanently removes the private key file from disk." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл закрытого ключа будет безвозвратно удалён с диска."
+          }
+        }
+      }
+    },
+    "This action permanently removes the public key file from disk." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл открытого ключа будет безвозвратно удалён с диска."
+          }
+        }
+      }
+    },
+    "This key has no private key file." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет файла закрытого ключа."
+          }
+        }
+      }
+    },
+    "This key has no public key file." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет файла открытого ключа."
+          }
+        }
+      }
+    },
+    "This name is reserved for SSH configuration." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это имя зарезервировано для конфигурации SSH."
+          }
+        }
+      }
+    },
+    "Trusted X11 forwarding" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доверенное перенаправление X11"
+          }
+        }
+      }
+    },
+    "Tunnel devices" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройства туннеля"
+          }
+        }
+      }
+    },
+    "Turn off read-only mode" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить режим «Только чтение»"
+          }
+        }
+      }
+    },
+    "Type" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тип"
+          }
+        }
+      }
+    },
+    "Unable to add passphrase for %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось добавить парольную фразу для %@"
+          }
+        }
+      }
+    },
+    "Unable to add SSH config host: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось добавить хост в конфигурацию SSH: %@"
+          }
+        }
+      }
+    },
+    "Unable to allocate a pseudo-terminal: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось выделить псевдотерминал: %@"
+          }
+        }
+      }
+    },
+    "Unable to change passphrase for %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось изменить парольную фразу для %@"
+          }
+        }
+      }
+    },
+    "Unable to change the key passphrase: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось изменить парольную фразу ключа: %@"
+          }
+        }
+      }
+    },
+    "Unable to change the key passphrase." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось изменить парольную фразу ключа."
+          }
+        }
+      }
+    },
+    "Unable to create SSH config: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось создать конфигурацию SSH: %@"
+          }
+        }
+      }
+    },
     "Unable to delete %@: %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unable to delete %1$@: %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить %1$@: %2$@"
           }
         }
       }
@@ -622,22 +4354,97 @@
             "state" : "translated",
             "value" : "Unable to duplicate %1$@: %2$@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось создать копию %1$@: %2$@"
+          }
         }
       }
     },
-    "Unable to generate the SSH key: %@" : {},
-    "Unable to generate the SSH key." : {},
-    "Unable to Load Config" : {},
-    "Unable to load SSH config: %@" : {},
-    "Unable to load SSH keys" : {},
-    "Unable to Load SSH Keys" : {},
-    "Unable to load SSH keys: %@" : {},
+    "Unable to generate the SSH key: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось создать ключ SSH: %@"
+          }
+        }
+      }
+    },
+    "Unable to generate the SSH key." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось создать ключ SSH."
+          }
+        }
+      }
+    },
+    "Unable to Load Config" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить конфигурацию"
+          }
+        }
+      }
+    },
+    "Unable to load SSH config: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить конфигурацию SSH: %@"
+          }
+        }
+      }
+    },
+    "Unable to load SSH keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить ключи SSH"
+          }
+        }
+      }
+    },
+    "Unable to Load SSH Keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить ключи SSH"
+          }
+        }
+      }
+    },
+    "Unable to load SSH keys: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить ключи SSH: %@"
+          }
+        }
+      }
+    },
     "Unable to rename %@: %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unable to rename %1$@: %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось переименовать %1$@: %2$@"
           }
         }
       }
@@ -649,29 +4456,215 @@
             "state" : "translated",
             "value" : "Unable to update comment for %1$@: %2$@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось обновить комментарий для %1$@: %2$@"
+          }
         }
       }
     },
-    "Unable to update SSH config host: %@" : {},
-    "Unavailable" : {},
-    "Unavailable in read-only mode" : {},
-    "Unix socket permissions mask" : {},
-    "Unlink socket before bind" : {},
-    "Update host keys" : {},
-    "Updated comment, but could not refresh SSH keys" : {},
-    "Updated SSH config host %@" : {},
-    "Use %@" : {},
-    "Use a file name without path separators or .pub extension." : {},
-    "Use a file name without path separators." : {},
-    "Use Binary" : {},
-    "Use Directory" : {},
-    "Use only configured identities" : {},
-    "Value" : {},
-    "Verify keys via DNS SSHFP" : {},
-    "Vibecoded with " : {},
-    "Warning" : {},
-    "xauth path" : {},
-    "yes" : {}
+    "Unable to update SSH config host: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось обновить хост в конфигурации SSH: %@"
+          }
+        }
+      }
+    },
+    "Unavailable" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно"
+          }
+        }
+      }
+    },
+    "Unavailable in read-only mode" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно в режиме «Только чтение»"
+          }
+        }
+      }
+    },
+    "Unix socket permissions mask" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маска прав доступа к Unix-сокету"
+          }
+        }
+      }
+    },
+    "Unlink socket before bind" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалять файл сокета перед привязкой"
+          }
+        }
+      }
+    },
+    "Update host keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновлять ключи хоста"
+          }
+        }
+      }
+    },
+    "Updated comment, but could not refresh SSH keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комментарий обновлён, но не удалось обновить список ключей SSH"
+          }
+        }
+      }
+    },
+    "Updated SSH config host %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В конфигурации SSH обновлён хост %@"
+          }
+        }
+      }
+    },
+    "Use %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать %@"
+          }
+        }
+      }
+    },
+    "Use a file name without path separators or .pub extension." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите имя файла без разделителей пути и расширения .pub."
+          }
+        }
+      }
+    },
+    "Use a file name without path separators." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите имя файла без разделителей пути."
+          }
+        }
+      }
+    },
+    "Use Binary" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать файл"
+          }
+        }
+      }
+    },
+    "Use Directory" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать папку"
+          }
+        }
+      }
+    },
+    "Use only configured identities" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать только указанные ключи"
+          }
+        }
+      }
+    },
+    "Value" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значение"
+          }
+        }
+      }
+    },
+    "Verify keys via DNS SSHFP" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверять ключи по записям SSHFP в DNS"
+          }
+        }
+      }
+    },
+    "Vibecoded with " : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сделано с "
+          }
+        }
+      }
+    },
+    "Warning" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предупреждение"
+          }
+        }
+      }
+    },
+    "xauth path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь к xauth"
+          }
+        }
+      }
+    },
+    "yes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "да"
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }
