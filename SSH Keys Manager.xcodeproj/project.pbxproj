@@ -1358,6 +1358,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				LM_SKIP_METADATA_EXTRACTION = YES;
 				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "org.smidovich-yury.SSH-Keys-Manager";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1392,6 +1393,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				LM_SKIP_METADATA_EXTRACTION = YES;
 				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "org.smidovich-yury.SSH-Keys-Manager";
 				PRODUCT_NAME = "$(TARGET_NAME)";
