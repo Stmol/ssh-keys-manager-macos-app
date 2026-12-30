@@ -1,79 +1,40 @@
-# 03 — Verification protocol (per phase, then release)
+# Verification
 
-Every phase PR must pass **V1–V4**. Phase 6 additionally passes **V5**. Agents copy the checklist into the PR description and tick items there.
+Run the checks selected in [AGENTS.md](../../AGENTS.md). Record the commit, OS and Xcode versions, warnings, failures and any unverified manual checks.
 
-## V1 — Build
+## V1 — Debug build
 
-```bash
-cd "/Users/stmol/Projects/apps/ios_ssh-keys-manager"
-xcodebuild -project "SSH Keys Manager.xcodeproj" \
-  -scheme "SSH Keys Manager" -configuration Debug \
-  -destination 'platform=macOS' build 2>&1 | tail -5
-```
-
-Pass: `BUILD SUCCEEDED`, zero warnings introduced by the phase (pre-existing warnings must not grow). Local toolchain: Xcode 27.2 / macOS 27.2 SDK — deployment target stays 26.0.
-
-## V2 — Unit tests
+From the repository root, build the shared scheme for macOS. Require a successful build and investigate new warnings.
 
 ```bash
-xcodebuild test -project "SSH Keys Manager.xcodeproj" \
-  -scheme "SSH Keys Manager" -destination 'platform=macOS' 2>&1 | tail -5
+xcodebuild -project "SSH Keys Manager.xcodeproj" -scheme "SSH Keys Manager" \
+  -configuration Debug -destination 'platform=macOS' build
 ```
 
-Pass: all existing tests green (`SSHKeyStoreTests`, `SSHKeyFileActionsTests`, `PrivateKeyCopyConfirmationTests`). No behavioral store/service changes are in scope of any phase; a test failure means the phase touched logic it must not touch.
+## V2 — XCTest
 
-## V3 — Runtime HIG checklist (manual, in the running app)
+Use a temporary home for the test host and a temporary SSH directory. For an app-hosted test run, set `HOME` and `CFFIXED_USER_HOME` in the test target’s environment and set `sshDirectoryPath` in the temporary host preferences. Do not pass global preference overrides to every test suite. Each store test creates its own fixtures.
 
-Environment: run the Debug build straight from Xcode (⌘R) — the local toolchain is macOS 27.2 with the Xcode 27 SDK, so rows 1–7 exercise the refreshed glass; when a macOS 26 machine is available, repeat rows 1–7 there (glass rendering differs between 26 and 27). Phase PRs contain only phase changes: the plan docs land on `master` once, before phase 1, and are not part of any phase PR.
+Build for testing, then run XCTest against that isolated environment. Check the executed count and test names, including new cases. All tests must pass. Repeat localization changes in English, Russian and Simplified Chinese.
 
-Run once per phase, on the surfaces the phase touched. Each row is pass/fail + one-line note.
+## V3 — Runtime checks
 
-| # | Check | Expected |
-| --- | --- | --- |
-| 1 | Appearance light / dark / Auto | no hand-tuned colors; surfaces adapt; no glowing whites in dark |
-| 2 | System accent: multicolor + graphite + one custom accent | selection/prominent buttons follow it everywhere; no leftover hard accent |
-| 3 | Reduce Transparency ON | glass surfaces go opaque, text stays legible, layout holds |
-| 4 | Increase Contrast ON | separators/fills strengthen; no thin gray-on-gray |
-| 5 | Reduce Motion ON | no pulsing, no slide/morph animations; busy states still communicate (static indicator) |
-| 6 | Liquid Glass preference slider (26.1+ clear↔tinted) | banner and bars stay legible across the range |
-| 7 | Window sizes: 960×660 (min), 1400×900, narrow-tall drag | toolbar overflows into the system overflow menu (never clipped), lists reflow, no fixed-width traps |
-| 8 | Keyboard-only pass: Tab/⇧-Tab, arrows in lists, Space/Return, Esc closes sheets, ⌘1/2 tabs, ⌘, settings (phase 5+) | every control focusable and operable; visible focus |
-| 9 | VoiceOver spot check on changed controls | labels read sensibly (no "button", no empty toggles) |
-| 10 | Hover/press on every changed control | system-provided states only; no dead or double-painted states |
-| 11 | Full Keyboard Access (if available) | reachable and operable |
+Use a temporary workspace with sample keys and a config. Check affected surfaces in Debug and repeat the release pass on the packaged app. Record which checks used simulated input.
 
-## V4 — Static regression guards
+1. Check Adaptive, Light and Dark with system accent changes. Verify English, Russian and Simplified Chinese labels, including open sheets.
+2. Check Reduce Transparency, Increase Contrast, Reduce Motion, Differentiate Without Color and available Liquid Glass appearance settings. Verify legible controls, distinct statuses and static feedback when motion is reduced.
+3. Resize the main content from 960 × 660 to 1400 × 900. Drag the sidebar through the toolbar overflow threshold. Verify Settings at 480 and 720 points wide.
+4. Exercise [commands](command-parity.md) from their menus, toolbar, row menus, keyboard and menu bar icon. Test read-only mode, missing config, cancel and selection changes.
+5. Check hover, focus, Tab, Shift-Tab, arrows, Space, Return, Esc and shortcuts. Check spoken VoiceOver labels and Full Keyboard Access. Confirm every action remains reachable.
 
-Run all; every line must print nothing, except files a phase explicitly allow-lists (each phase file states its own allow-list; the end state after phase 6 is all-empty). `grep` exit code 1 (no match) is the passing state — wrap accordingly when scripting.
+## V4 — Static checks
 
-```bash
-cd "/Users/stmol/Projects/apps/ios_ssh-keys-manager/SSH Keys Manager"
-echo "== fixed-size fonts (whole tree) ==" && grep -rn '\.system(size:' . ; \
-echo "== hand-mixed colors ==" && grep -rn 'calibratedRed\|Color(red:' . ; \
-echo "== ungated repeatForever ==" && grep -rn 'repeatForever' . ; \
-echo "== tap-gesture interactivity ==" && grep -rn 'onTapGesture' Features Shared App ; \
-echo "== empty toggle labels ==" && grep -rn 'Toggle(""' Features ; \
-echo "== compatibility key ==" && grep -rn 'UIDesignRequiresCompatibility' ../"SSH Keys Manager.xcodeproj" ; \
-echo "== solid divider under bars ==" && grep -n 'Divider()' App/Shell/AppShellView.swift
-```
+Check app sources for fixed point-size fonts, hardcoded RGB colors, unbounded repeating animations, tap gestures replacing controls, empty toggle labels and a divider under the shell toolbar. Check the project for `UIDesignRequiresCompatibility`. Investigate any matches. Run `git diff --check`.
 
-## V5 — Release readiness (phase 6 only)
+## V5 — Release checks
 
-1. All of V1–V4 clean.
-2. `make release-app` builds the Release .app; launch it once from `build/release`.
-3. Re-run V3 in the Release build (Release can differ from Debug in materials edge cases).
-4. Accessibility Inspector audit on the main window + settings window: run "Run Audit" on each, fix Criticals.
-5. README screenshots (`assets/screenshots/`) refreshed from the new UI; README copy matches new navigation (no Settings tab, ⌘,).
-6. Versioned smoke: DMG from `make release-dmg` mounts and launches on macOS 26 and macOS 27 if both are available; on 27 confirm the refreshed glass appearance renders (SDK-built).
-
-## Agent report format (PR description)
-
-```
-Phase: <n> — <title>
-Build: BUILD SUCCEEDED (<warnings delta>)
-Tests: <n> passed, 0 failed
-V4: <each grep: clean | allow-list with reason>
-V3: <rows 1–11 with pass/fail + notes; N/A rows marked>
-Audit findings addressed: <C1..L4 ids from 01-audit.md>
-Screenshots: <paths in PR>
-```
+- Complete V1–V4 and record limitations. Audit the main window and Settings with Accessibility Inspector and investigate critical findings.
+- Run `make release-app VERSION=v2.0` and `make release-assets VERSION=v2.0` with the intended version. Verify the app name, version, build, minimum OS, arm64 and x86_64 slices, matching dSYM UUIDs and identical DMG copies.
+- Mount the versioned DMG read-only. Check its Applications link and launch the app with temporary preferences and SSH files. Test macOS 26 and 27 where available.
+- Verify README screenshots, names and shortcuts. Generate the notes from a clean checkout with `bash scripts/generate-release-notes.sh --current-tag v2.0 --output "$TMPDIR/ssh-release-notes.md"` and check the previous tag and comparison link.
+- A manual workflow run previews artifacts and notes. Publishing requires a separate, explicitly authorized tag push.

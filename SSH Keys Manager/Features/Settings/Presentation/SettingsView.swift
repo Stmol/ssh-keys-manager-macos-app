@@ -2,13 +2,32 @@ import AppKit
 import SwiftUI
 
 struct SettingsView: View {
-    /// Title of the settings window; the app delegate matches it to apply window sizing.
-    static let windowTitle = "SSH Keys Manager Settings"
+    static let windowID = "settings"
+    static var windowTitle: String { L10n.text("SSH Keys Manager Settings") }
 
     @Bindable var model: AppModel
 
     var body: some View {
+        @Bindable var localization = L10n.shared
+
         Form {
+            Section("General") {
+                Picker("Language", selection: $localization.language) {
+                    Text("System Default").tag(nil as String?)
+                    ForEach(L10n.availableLanguages, id: \.self) { identifier in
+                        Text(verbatim: L10n.nativeName(for: identifier)).tag(identifier)
+                    }
+                }
+                .pickerStyle(.menu)
+
+                Picker("Theme", selection: $model.appAppearance) {
+                    Text("Adaptive").tag(AppAppearance.system)
+                    Text("Light").tag(AppAppearance.light)
+                    Text("Dark").tag(AppAppearance.dark)
+                }
+                .pickerStyle(.menu)
+            }
+
             ReadOnlyModeSection(model: model)
             ClipboardSafetySection(model: model)
             MenuBarSection(model: model)
@@ -41,4 +60,3 @@ struct SettingsView: View {
         }
     }
 }
-

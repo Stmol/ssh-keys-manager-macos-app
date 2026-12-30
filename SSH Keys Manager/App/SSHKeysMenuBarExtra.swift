@@ -1,4 +1,5 @@
 import AppKit
+import Observation
 
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
@@ -23,7 +24,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         super.init()
 
-        configureButton()
+        observeLanguage()
         menu.delegate = self
         statusItem.menu = menu
 
@@ -60,12 +61,23 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         configureButton()
     }
 
+    private func observeLanguage() {
+        withObservationTracking {
+            _ = L10n.locale
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.observeLanguage()
+            }
+        }
+        configureButton()
+    }
+
     private func configureButton() {
         guard let button = statusItem.button else {
             return
         }
 
-        let label = copyResult.map { "SSH Keys Manager. \($0.kind.accessibilityName). \($0.message)" } ?? "SSH Keys Manager"
+        let label = copyResult.map { L10n.text("SSH Keys Manager. \($0.kind.accessibilityName). \($0.message)") } ?? "SSH Keys Manager"
         let image = NSImage(systemSymbolName: "key.horizontal.fill", accessibilityDescription: label)
             ?? NSImage(systemSymbolName: "key.fill", accessibilityDescription: "SSH Keys Manager")
         image?.size = NSSize(width: 18, height: 18)
@@ -98,11 +110,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         if model.recentKeys.isEmpty {
             let title: String
             if model.loadedKeysDirectoryPath == model.sshDirectoryPath {
-                title = "No SSH keys found"
+                title = L10n.text("No SSH keys found")
             } else if model.isLoadingKeys || model.keyErrorMessage == nil {
-                title = "Loading SSH keys…"
+                title = L10n.text("Loading SSH keys…")
             } else {
-                title = "Unable to load SSH keys"
+                title = L10n.text("Unable to load SSH keys")
             }
             let emptyItem = NSMenuItem(title: title, action: nil, keyEquivalent: "")
             emptyItem.isEnabled = false
@@ -119,7 +131,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         // using a changeable label that describes an item's current
         // state."
         let windowItem = NSMenuItem(
-            title: isMainWindowVisible() ? "Hide Main Window" : "Show Main Window",
+            title: isMainWindowVisible() ? L10n.text("Hide Main Window") : L10n.text("Show Main Window"),
             action: #selector(toggleMainWindow),
             keyEquivalent: ""
         )
@@ -127,7 +139,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.addItem(windowItem)
 
         let settingsItem = NSMenuItem(
-            title: "Settings…",
+            title: L10n.text("Settings…"),
             action: #selector(openSettings),
             keyEquivalent: ""
         )
@@ -140,7 +152,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         // while the menu is open, so a "⌘Q" glyph would advertise a
         // global shortcut that does not exist.
         let quitItem = NSMenuItem(
-            title: "Quit SSH Keys Manager",
+            title: L10n.text("Quit SSH Keys Manager"),
             action: #selector(quitApp),
             keyEquivalent: ""
         )
@@ -154,7 +166,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         submenu.autoenablesItems = false
 
         let publicKeyItem = NSMenuItem(
-            title: "Copy Public Key",
+            title: L10n.text("Copy Public Key"),
             action: #selector(copyPublicKey(_:)),
             keyEquivalent: ""
         )
@@ -164,7 +176,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         submenu.addItem(publicKeyItem)
 
         let privateKeyItem = NSMenuItem(
-            title: "Copy Private Key",
+            title: L10n.text("Copy Private Key"),
             action: #selector(copyPrivateKey(_:)),
             keyEquivalent: ""
         )

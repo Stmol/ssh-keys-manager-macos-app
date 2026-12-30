@@ -28,7 +28,7 @@ struct SSHConfigEntryList: View {
             } else if let errorMessage {
                 AppEmptyStateView(
                     content: AppEmptyStateContent(
-                        title: "Unable to Load Config",
+                        title: L10n.text("Unable to Load Config"),
                         message: errorMessage,
                         systemImage: "exclamationmark.triangle"
                     )

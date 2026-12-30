@@ -273,12 +273,16 @@ nonisolated enum ProcessRunnerError: LocalizedError {
     case pseudoTerminalUnavailable(Int32)
 
     var errorDescription: String? {
+        message(using: .shared)
+    }
+
+    func message(using localization: L10n) -> String {
         switch self {
         case .timedOut(let path, let timeout):
-            return "\(path) did not finish within \(Int(timeout)) seconds."
+            return localization.resolve("\(path) did not finish within \(Int(timeout)) seconds.")
         case .pseudoTerminalUnavailable(let code):
             let message = String(cString: strerror(code))
-            return "Unable to allocate a pseudo-terminal: \(message)"
+            return localization.resolve("Unable to allocate a pseudo-terminal: \(message)")
         }
     }
 }

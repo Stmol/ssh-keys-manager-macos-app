@@ -12,17 +12,17 @@ enum SSHConfigWriterError: LocalizedError, Equatable, Sendable {
     var errorDescription: String? {
         switch self {
         case .emptyHost:
-            return "Host alias is required."
+            return L10n.text("Host alias is required.")
         case .invalidHost:
-            return "Host alias cannot contain line breaks."
+            return L10n.text("Host alias cannot contain line breaks.")
         case .invalidPropertyName(let name):
-            return "\(name) is not a valid SSH config property name."
+            return L10n.text("\(name) is not a valid SSH config property name.")
         case .invalidPropertyValue(let name):
-            return "\(name) value cannot contain line breaks."
+            return L10n.text("\(name) value cannot contain line breaks.")
         case .duplicateProperty(let name):
-            return "Keep only one \(name) value. Remove or clear the extra rows."
+            return L10n.text("Keep only one \(name) value. Remove or clear the extra rows.")
         case .hostBlockNotFound:
-            return "SSH config changed. Reload it and select the entry again."
+            return L10n.text("SSH config changed. Reload it and select the entry again.")
         }
     }
 }

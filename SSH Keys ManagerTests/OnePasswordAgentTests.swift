@@ -60,12 +60,14 @@ final class OnePasswordAgentTests: XCTestCase {
         XCTAssertTrue(unnamed.fileName.hasPrefix("key-"))
     }
 
-    func testIdentityFileValueIsQuotedOnlyWhenPathHasSpaces() {
-        let plain = OnePasswordAgent.identityFileValue(for: serverKey, inDirectory: "~/.ssh")
-        let spaced = OnePasswordAgent.identityFileValue(for: serverKey, inDirectory: "/tmp/my keys")
-
-        XCTAssertEqual(plain, "~/.ssh/agent-keys/\(serverKey.fileName)")
-        XCTAssertEqual(spaced, "\"/tmp/my keys/agent-keys/\(serverKey.fileName)\"")
+    func testIdentityFileValueIsEscapedForTheConfig() {
+        for (directory, expected) in [
+            ("~/.ssh", "~/.ssh/agent-keys/\(serverKey.fileName)"),
+            ("/tmp/my \"keys\"", "\"/tmp/my \\\"keys\\\"/agent-keys/\(serverKey.fileName)\"")
+        ] {
+            let path = OnePasswordAgent.identityFilePath(for: serverKey, inDirectory: directory)
+            XCTAssertEqual(SSHConfigIdentityFileOption(keyName: "", value: path).configValue, expected)
+        }
     }
 
     func testSavePublicKeysCanRepeatButNeverReplacesAnotherKey() async throws {
@@ -149,11 +151,6 @@ final class OnePasswordAgentTests: XCTestCase {
         }
     }
 
-    func testConfigValueQuotesPathsWithSpaces() {
-        XCTAssertEqual(SSHWorkspacePath.configValue(for: "~/.ssh/id"), "~/.ssh/id")
-        XCTAssertEqual(SSHWorkspacePath.configValue(for: "~/.ssh/my key"), "\"~/.ssh/my key\"")
-    }
-
     func testKeyMenuShowsOnePasswordSectionOnlyWhenAgentHasKeys() {
         let file = SSHConfigIdentityFileOption(keyName: "id", value: "~/.ssh/id")
         let agent = SSHConfigIdentityFileOption(keyName: "My Server", value: "~/a.pub", agentKey: serverKey)
@@ -168,7 +165,7 @@ final class OnePasswordAgentTests: XCTestCase {
 
     func testSavingHostWritesPublicKeyBesideConfig() async throws {
         let model = try makeModel(readOnly: false)
-        let value = OnePasswordAgent.identityFileValue(for: serverKey, inDirectory: directory.path)
+        let value = OnePasswordAgent.identityFilePath(for: serverKey, inDirectory: directory.path)
 
         try await model.addConfigHost(.init(
             host: "web",

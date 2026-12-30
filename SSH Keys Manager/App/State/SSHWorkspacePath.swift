@@ -38,11 +38,6 @@ enum SSHWorkspacePath {
         return "~" + path.dropFirst(home.count)
     }
 
-    /// OpenSSH rejects the whole config when a path with spaces is not quoted.
-    nonisolated static func configValue(for path: String) -> String {
-        path.contains(where: \.isWhitespace) ? "\"\(path)\"" : path
-    }
-
     nonisolated static func displayPath(for directoryPath: String) -> String {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         return abbreviate(normalizeDirectoryPath(directoryPath), homePaths: [home])

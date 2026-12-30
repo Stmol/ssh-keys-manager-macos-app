@@ -30,11 +30,11 @@ enum AppNotificationKind {
     var accessibilityName: String {
         switch self {
         case .success:
-            return "Success"
+            return L10n.text("Success")
         case .warning:
-            return "Warning"
+            return L10n.text("Warning")
         case .danger:
-            return "Error"
+            return L10n.text("Error")
         }
     }
 }

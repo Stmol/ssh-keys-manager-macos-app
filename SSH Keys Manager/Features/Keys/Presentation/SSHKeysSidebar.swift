@@ -28,7 +28,7 @@ struct SSHKeysSidebar: View {
                 RevealPathButton(
                     path: SSHWorkspacePath.displayPath(for: sshDirectoryPath),
                     canRevealPath: canRevealSSHDirectory,
-                    helpText: "Reveal SSH directory in Finder",
+                    helpText: L10n.text("Reveal SSH directory in Finder"),
                     action: onRevealDirectory
                 )
             }
@@ -42,7 +42,7 @@ struct SSHKeysSidebar: View {
             // the header block, filtering the list below it live.
             SidebarListInitialFocus(
                 searchText: $searchText,
-                placeholder: "Filter keys",
+                placeholder: L10n.text("Filter keys"),
                 listIsVisible: !isLoading && errorMessage == nil && !keys.isEmpty
             ) { listFocus in
                 SSHKeyList(
@@ -60,7 +60,6 @@ struct SSHKeysSidebar: View {
 
     private var keyCountTitle: String {
         let count = keys.count
-        let noun = count == 1 ? "key" : "keys"
-        return "\(count) \(noun)"
+        return L10n.text("\(count) keys")
     }
 }

@@ -7,8 +7,8 @@ struct MenuBarSection: View {
         Section {
             HStack {
                 SettingsRowLabel(
-                    title: "Show app icon",
-                    description: "Choose where the app icon appears. In Menu bar only, minimizing the main window hides it."
+                    title: L10n.text("Show app icon"),
+                    description: L10n.text("Choose where the app icon appears. In Menu bar only, minimizing the main window hides it.")
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
 

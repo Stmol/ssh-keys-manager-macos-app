@@ -10,8 +10,12 @@ import SwiftUI
 enum MainWindowPredicate {
     nonisolated static func isMainWindow(_ window: NSWindow) -> Bool {
         MainActor.assumeIsolated {
-            window.title != SettingsView.windowTitle && canControlTrafficLights(window)
+            !isSettingsWindow(window) && canControlTrafficLights(window)
         }
+    }
+
+    static func isSettingsWindow(_ window: NSWindow) -> Bool {
+        window.identifier?.rawValue == SettingsView.windowID
     }
 
     private static func canControlTrafficLights(_ window: NSWindow) -> Bool {

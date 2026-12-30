@@ -95,7 +95,7 @@ extension AppModel {
             let contents = try await keyStorage.publicKeyContents(for: key)
             return copyToClipboard(contents, successMessage: "Public key was copied to the clipboard")
         } catch {
-            return AppNotification(message: "Couldn’t copy the public key. Refresh Keys and try again.", kind: .danger)
+            return AppNotification(localizedMessage: "Couldn’t copy the public key. Refresh Keys and try again.", kind: .danger)
         }
     }
 
@@ -111,15 +111,15 @@ extension AppModel {
                 contents,
                 clearAfter: TimeInterval(clearSeconds)
             ) else {
-                return AppNotification(message: "Couldn’t copy the private key to the clipboard. Try again.", kind: .danger)
+                return AppNotification(localizedMessage: "Couldn’t copy the private key to the clipboard. Try again.", kind: .danger)
             }
             // The status menu may reopen long after the clipboard has cleared.
-            let message = includeClearDelay
+            let message: LocalizedStringResource = includeClearDelay
                 ? privateKeyCopyNotification(clearSeconds: clearSeconds)
                 : "Private key was copied to the clipboard"
-            return AppNotification(message: message, kind: .success)
+            return AppNotification(localizedMessage: message, kind: .success)
         } catch {
-            return AppNotification(message: "Couldn’t read the private key. Check the file and its permissions.", kind: .danger)
+            return AppNotification(localizedMessage: "Couldn’t read the private key. Check the file and its permissions.", kind: .danger)
         }
     }
 
@@ -128,11 +128,11 @@ extension AppModel {
         notification = copyToClipboard(value, successMessage: "Copied to clipboard")
     }
 
-    private func copyToClipboard(_ contents: String, successMessage: String) -> AppNotification {
+    private func copyToClipboard(_ contents: String, successMessage: LocalizedStringResource) -> AppNotification {
         if keyActions.copyToPasteboard(contents) {
-            return AppNotification(message: successMessage, kind: .success)
+            return AppNotification(localizedMessage: successMessage, kind: .success)
         } else {
-            return AppNotification(message: "Couldn’t copy to the clipboard. Try again.", kind: .danger)
+            return AppNotification(localizedMessage: "Couldn’t copy to the clipboard. Try again.", kind: .danger)
         }
     }
 
@@ -167,7 +167,9 @@ extension AppModel {
 
                 runner.selectNextVisibleKey(afterDeletingAt: previousIndex)
             } catch {
-                keyErrorMessage = "Unable to delete \(key.name): \(error.localizedDescription)"
+                keyErrorDescription = { [name = key.name] in
+                    L10n.text("Unable to delete \(name): \(error.localizedDescription)")
+                }
                 throw error
             }
         }
@@ -194,7 +196,9 @@ extension AppModel {
                     failurePrefix: "Updated comment, but could not refresh SSH keys"
                 )
             } catch {
-                keyErrorMessage = "Unable to update comment for \(key.name): \(error.localizedDescription)"
+                keyErrorDescription = { [name = key.name] in
+                    L10n.text("Unable to update comment for \(name): \(error.localizedDescription)")
+                }
                 throw error
             }
         }
@@ -219,8 +223,6 @@ extension AppModel {
         newPassphrase: String
     ) async throws {
         let isChangingExistingPassphrase = key.isPassphraseProtected
-        let actionVerb = isChangingExistingPassphrase ? "change" : "add"
-        let successVerb = isChangingExistingPassphrase ? "Changed" : "Added"
         let runner = WorkspaceMutationRunner(model: self)
 
         try await runner.runKeyMutation { directoryPath in
@@ -234,7 +236,10 @@ extension AppModel {
                     return
                 }
             } catch {
-                showNotification("Unable to \(actionVerb) passphrase for \(key.name)", kind: .danger)
+                let message: LocalizedStringResource = isChangingExistingPassphrase
+                    ? "Unable to change passphrase for \(key.name)"
+                    : "Unable to add passphrase for \(key.name)"
+                showNotification(message, kind: .danger)
                 throw error
             }
 
@@ -245,9 +250,16 @@ extension AppModel {
                 }
 
                 runner.restoreSelectedKey(key.id)
-                showNotification("\(successVerb) passphrase for \(key.name)", kind: .success)
+                let message: LocalizedStringResource = isChangingExistingPassphrase
+                    ? "Changed passphrase for \(key.name)"
+                    : "Added passphrase for \(key.name)"
+                showNotification(message, kind: .success)
             } catch {
-                keyErrorMessage = "\(successVerb) passphrase, but could not refresh SSH keys: \(error.localizedDescription)"
+                keyErrorDescription = {
+                    isChangingExistingPassphrase
+                        ? L10n.text("Changed passphrase, but could not refresh SSH keys: \(error.localizedDescription)")
+                        : L10n.text("Added passphrase, but could not refresh SSH keys: \(error.localizedDescription)")
+                }
                 throw error
             }
         }
@@ -271,7 +283,9 @@ extension AppModel {
             do {
                 renameResult = try await keyStorage.rename(key, to: newName)
             } catch {
-                keyErrorMessage = "Unable to rename \(key.name): \(error.localizedDescription)"
+                keyErrorDescription = { [name = key.name] in
+                    L10n.text("Unable to rename \(name): \(error.localizedDescription)")
+                }
                 throw error
             }
 
@@ -290,11 +304,15 @@ extension AppModel {
                         renameError: renameConfigError,
                         rollbackError: rollbackFailure
                     )
-                    keyErrorMessage = "Unable to rename \(key.name): \(rollbackError.localizedDescription)"
+                    keyErrorDescription = { [name = key.name] in
+                        L10n.text("Unable to rename \(name): \(rollbackError.localizedDescription)")
+                    }
                     throw rollbackError
                 }
 
-                keyErrorMessage = "Unable to rename \(key.name): \(renameConfigError.localizedDescription)"
+                keyErrorDescription = { [name = key.name] in
+                    L10n.text("Unable to rename \(name): \(renameConfigError.localizedDescription)")
+                }
                 throw renameConfigError
             }
 
@@ -326,7 +344,9 @@ extension AppModel {
                     failurePrefix: "Duplicated key, but could not refresh SSH keys"
                 )
             } catch {
-                keyErrorMessage = "Unable to duplicate \(key.name): \(error.localizedDescription)"
+                keyErrorDescription = { [name = key.name] in
+                    L10n.text("Unable to duplicate \(name): \(error.localizedDescription)")
+                }
                 throw error
             }
         }
@@ -354,7 +374,7 @@ extension AppModel {
                 runner.restoreSelectedKey(generatedKeyID)
                 showNotification("Generated \(request.fileName)", kind: .success)
             } catch {
-                keyErrorMessage = error.localizedDescription
+                keyErrorDescription = { error.localizedDescription }
                 throw error
             }
         }
@@ -391,7 +411,7 @@ private extension AppModel {
                 keys = []
                 otherKeys = []
                 selectedKeyID = nil
-                keyErrorMessage = "Unable to load SSH keys: \(error.localizedDescription)"
+                keyErrorDescription = { L10n.text("Unable to load SSH keys: \(error.localizedDescription)") }
             }
 
             if directoryPath == sshDirectoryPath {
@@ -420,7 +440,7 @@ private extension AppModel {
         return true
     }
 
-    func privateKeyCopyNotification(clearSeconds: Int) -> String {
+    func privateKeyCopyNotification(clearSeconds: Int) -> LocalizedStringResource {
         guard clearSeconds > 0 else {
             return "Private key was copied to the clipboard"
         }
@@ -462,6 +482,6 @@ private struct KeyRenameRecoveryError: LocalizedError {
     let rollbackError: Error
 
     var errorDescription: String? {
-        "Failed to update SSH config after renaming the key, and rollback failed: \(renameError.localizedDescription). Rollback error: \(rollbackError.localizedDescription)"
+        L10n.text("Failed to update SSH config after renaming the key, and rollback failed: \(renameError.localizedDescription). Rollback error: \(rollbackError.localizedDescription)")
     }
 }

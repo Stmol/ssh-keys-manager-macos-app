@@ -4,7 +4,7 @@ struct SSHKeyActionsView: View {
     let key: SSHKeyItem
     let actions: SSHKeyActions
     @Environment(\.colorScheme) private var colorScheme
-    @ScaledMetric(relativeTo: .body) private var copyLabelWidth: CGFloat = 150
+    @ScaledMetric(relativeTo: .body) private var copyLabelMinWidth: CGFloat = 150
     @ScaledMetric(relativeTo: .body) private var copyLabelMinHeight: CGFloat = 20
 
     var body: some View {
@@ -35,7 +35,7 @@ struct SSHKeyActionsView: View {
                     actions.copyPrivateKey(key)
                 }
                 .disabled(key.privateKeyPath == nil)
-                .help(key.privateKeyPath == nil ? "This key has no private key file." : "Copy private key to clipboard")
+                .help(key.privateKeyPath == nil ? L10n.text("This key has no private key file.") : L10n.text("Copy private key to clipboard"))
             }
         }
     }
@@ -66,16 +66,15 @@ struct SSHKeyActionsView: View {
 
     private var publicKeyHelp: String {
         guard key.publicKeyPath != nil else {
-            return "This key has no public key file."
+            return L10n.text("This key has no public key file.")
         }
-        return key.publicKeyLine == nil ? "Invalid public key format." : "Copy public key to clipboard"
+        return key.publicKeyLine == nil ? L10n.text("Invalid public key format.") : L10n.text("Copy public key to clipboard")
     }
 
     private func copyButton(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
-                .frame(width: copyLabelWidth)
-                .frame(minHeight: copyLabelMinHeight)
+                .frame(minWidth: copyLabelMinWidth, minHeight: copyLabelMinHeight)
         }
         .buttonStyle(.bordered)
         .buttonBorderShape(.capsule)

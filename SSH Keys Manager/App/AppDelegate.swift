@@ -37,7 +37,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Try the launch policy before the first window appears. The coordinator
     /// checks it again once the model and status item are available.
     func applicationWillFinishLaunching(_ notification: Notification) {
-        let mode = AppPreferences().appPresenceMode
+        let preferences = AppPreferences()
+        preferences.appAppearance.apply()
+        let mode = preferences.appPresenceMode
         if !AppPresenceCoordinator.applyActivationPolicy(for: mode, preserveActivation: false) {
             NSLog("Could not apply the launch activation policy. Will retry during configuration.")
         }
@@ -55,7 +57,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         presenceCoordinator?.applyMode()
         installWindowDelegates()
-        ReadOnlyMenuValidation.installIfNeeded(model: model)
         KeysShortcutRouter.installIfNeeded(model: model)
         SidebarCollapseGuard.install(sharedSidebarWidthProvider: { [weak model] in
             model?.sidebarWidth ?? AppModel.sidebarIdealColumnWidth
@@ -171,7 +172,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        for window in NSApp.windows where window.title == SettingsView.windowTitle {
+        for window in NSApp.windows where MainWindowPredicate.isSettingsWindow(window) {
             // The window server resurrects this window BELOW SwiftUI's scene
             // bookkeeping, so the scene-native dismissWindow and NSWindow
             // .close() both no-op on it (measured live: both leave the
@@ -219,7 +220,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func windowDidResize(_ notification: Notification) {
         guard let window = notification.object as? NSWindow,
-              window.title == SettingsView.windowTitle else {
+              MainWindowPredicate.isSettingsWindow(window) else {
             return
         }
 
@@ -264,7 +265,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             configureMainWindow(window)
         }
 
-        for window in NSApp.windows where window.title == SettingsView.windowTitle {
+        for window in NSApp.windows where MainWindowPredicate.isSettingsWindow(window) {
             configureSettingsWindow(window)
         }
     }

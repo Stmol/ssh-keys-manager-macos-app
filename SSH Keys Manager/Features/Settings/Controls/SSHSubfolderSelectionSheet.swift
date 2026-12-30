@@ -21,7 +21,7 @@ struct SSHSubfolderSelectionSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             DetailTitle(
-                title: "Selected Folders",
+                title: L10n.text("Selected Folders"),
                 subtitle: selectionSummary,
                 systemImage: "folder.badge.gearshape"
             )
@@ -29,18 +29,16 @@ struct SSHSubfolderSelectionSheet: View {
             HStack(spacing: 8) {
                 AppFormCapsule {
                     GridRow {
-                        AppFormFieldLabel(title: "Search folders")
-                        TextField("Search folders", text: $searchText)
+                        AppFormFieldLabel(title: L10n.text("Search folders"))
+                        TextField(L10n.text("Search folders"), text: $searchText)
+                            .frame(minWidth: 100)
                     }
                 }
 
-                AppButton("Select All", action: selectAllFiltered)
-                    .disabled(filteredFolders.allSatisfy(selection.contains))
-                    .help("Select all folders shown in the list")
-
-                AppButton("Select None", action: deselectAllFiltered)
-                    .disabled(!filteredFolders.contains(where: selection.contains))
-                    .help("Deselect all folders shown in the list")
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { selectionButtons }
+                    VStack(alignment: .trailing, spacing: 8) { selectionButtons }
+                }
             }
 
             SSHSubfolderSelectionList(
@@ -51,15 +49,25 @@ struct SSHSubfolderSelectionSheet: View {
             HStack {
                 Spacer()
 
-                AppButton("Cancel", action: dismiss.callAsFunction)
+                AppButton(L10n.text("Cancel"), action: dismiss.callAsFunction)
                     .keyboardShortcut(.cancelAction)
 
-                AppButton("Apply", tone: .primary, action: apply)
+                AppButton(L10n.text("Apply"), tone: .primary, action: apply)
                     .keyboardShortcut(.defaultAction)
             }
         }
         .padding(24)
         .frame(width: 480)
+    }
+
+    @ViewBuilder private var selectionButtons: some View {
+        AppButton(L10n.text("Select All"), action: selectAllFiltered)
+            .disabled(filteredFolders.allSatisfy(selection.contains))
+            .help("Select all folders shown in the list")
+
+        AppButton(L10n.text("Select None"), action: deselectAllFiltered)
+            .disabled(!filteredFolders.contains(where: selection.contains))
+            .help("Deselect all folders shown in the list")
     }
 
     private var filteredFolders: [String] {
@@ -74,7 +82,7 @@ struct SSHSubfolderSelectionSheet: View {
 
     private var selectionSummary: String {
         let selectedCount = availableFolders.filter(selection.contains).count
-        return "\(selectedCount) of \(availableFolders.count) selected"
+        return L10n.text("\(selectedCount) of \(availableFolders.count) selected")
     }
 
     private func selectAllFiltered() {

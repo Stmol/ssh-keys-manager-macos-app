@@ -5,10 +5,10 @@ struct SSHSubfolderSelectionRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 16) {
-            SettingsRowLabel(title: "Selected Folders", description: summary)
+            SettingsRowLabel(title: L10n.text("Selected Folders"), description: summary)
             Spacer(minLength: 0)
 
-            AppButton("Choose...", systemImage: "checklist") {
+            AppButton(L10n.text("Choose..."), systemImage: "checklist") {
                 isSelectionSheetPresented = true
             }
             .disabled(model.availableSubfolders.isEmpty)
@@ -20,6 +20,7 @@ struct SSHSubfolderSelectionRow: View {
                 selectedFolders: model.selectedSubfolders,
                 onApply: model.setSelectedSubfolders
             )
+            .environment(\.locale, L10n.locale)
         }
     }
 
@@ -27,11 +28,10 @@ struct SSHSubfolderSelectionRow: View {
         let availableCount = model.availableSubfolders.count
 
         guard availableCount > 0 else {
-            return "No subfolders found in the SSH keys directory."
+            return L10n.text("No subfolders found in the SSH keys directory.")
         }
 
         let selectedCount = model.availableSubfolders.filter(model.selectedSubfolders.contains).count
-        let noun = selectedCount == 1 ? "folder" : "folders"
-        return "\(selectedCount) of \(availableCount) \(noun) selected."
+        return L10n.text("\(selectedCount) of \(availableCount) selected")
     }
 }

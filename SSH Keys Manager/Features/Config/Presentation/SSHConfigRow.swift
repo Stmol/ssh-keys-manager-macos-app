@@ -98,13 +98,13 @@ private struct ConfigHostReachabilityIndicator: View {
     private var helpText: String {
         switch status {
         case .checking:
-            return "Checking host reachability"
+            return L10n.text("Checking host reachability")
         case .reachable:
-            return "Host is reachable"
+            return L10n.text("Host is reachable")
         case .unreachable:
-            return "Host is unreachable"
+            return L10n.text("Host is unreachable")
         case .error:
-            return "Host check failed"
+            return L10n.text("Host check failed")
         }
     }
 }

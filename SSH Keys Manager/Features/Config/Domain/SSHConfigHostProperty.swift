@@ -9,6 +9,10 @@ struct SSHConfigIdentityFileOption: Identifiable, Hashable, Sendable {
     var id: String {
         value
     }
+
+    var configValue: String {
+        SSHConfigDirective.identityFileArgument(value)
+    }
 }
 
 enum SSHConfigIdentityFileCatalog {
@@ -26,9 +30,7 @@ enum SSHConfigIdentityFileCatalog {
 
                 return SSHConfigIdentityFileOption(
                     keyName: key.name,
-                    value: SSHWorkspacePath.configValue(
-                        for: SSHWorkspacePath.abbreviate(privateKeyPath, homePaths: homePaths)
-                    )
+                    value: SSHWorkspacePath.abbreviate(privateKeyPath, homePaths: homePaths)
                 )
             }
             .sorted { lhs, rhs in
@@ -54,7 +56,12 @@ enum SSHConfigIdentityFileCatalog {
 
 struct SSHConfigHostPropertyDefinition: Identifiable, Hashable, Sendable {
     let name: String
-    let comment: String
+    let comment: LocalizedStringResource
+
+    // The directive name identifies the menu item, independent of its localized hint.
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(name)
+    }
 
     var id: String {
         name
@@ -164,7 +171,7 @@ extension [SSHConfigHostPropertyValue] {
         }
 
         let previousValue = self[index].value
-        self[index].value = option.value
+        self[index].value = option.configValue
         let usesOnePassword = property(named: "IdentityAgent").map { OnePasswordAgent.isSocketValue($0.value) } ?? false
 
         if option.agentKey != nil {

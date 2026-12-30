@@ -19,12 +19,10 @@ nonisolated struct OnePasswordAgent: SSHAgentKeyProviding {
         self.sshAddURL = sshAddURL
     }
 
-    /// `IdentityFile` value for a key saved in the given SSH directory.
-    static func identityFileValue(for key: SSHAgentKey, inDirectory directoryPath: String) -> String {
+    /// `IdentityFile` path for a key saved in the given SSH directory.
+    static func identityFilePath(for key: SSHAgentKey, inDirectory directoryPath: String) -> String {
         let directory = SSHWorkspacePath.displayPath(for: directoryPath)
-        return SSHWorkspacePath.configValue(
-            for: "\(directory == "/" ? "" : directory)/\(publicKeyFolderName)/\(key.fileName)"
-        )
+        return "\(directory == "/" ? "" : directory)/\(publicKeyFolderName)/\(key.fileName)"
     }
 
     static func isSocketValue(_ value: String) -> Bool {

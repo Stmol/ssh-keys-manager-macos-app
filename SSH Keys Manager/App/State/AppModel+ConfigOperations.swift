@@ -42,7 +42,7 @@ extension AppModel {
         return await agentKeyProvider.loadKeys().map { key in
             SSHConfigIdentityFileOption(
                 keyName: key.name,
-                value: OnePasswordAgent.identityFileValue(for: key, inDirectory: directoryPath),
+                value: OnePasswordAgent.identityFilePath(for: key, inDirectory: directoryPath),
                 agentKey: key
             )
         }
@@ -51,8 +51,9 @@ extension AppModel {
     private func saveConfigHost(_ request: SSHConfigHostSaveRequest, replacing entry: SSHConfigEntry?) async throws {
         let runner = WorkspaceMutationRunner(model: self)
         let mutation = entry.map { SSHConfigMutation.update(entry: $0, request: request) } ?? .add(request)
-        let operation = entry == nil ? "Added" : "Updated"
-        let message = "\(operation) SSH config host \(request.trimmedHost)"
+        let message: LocalizedStringResource = entry == nil
+            ? "Added SSH config host \(request.trimmedHost)"
+            : "Updated SSH config host \(request.trimmedHost)"
 
         try await runner.runConfigMutation { directoryPath in
             do {
@@ -67,8 +68,11 @@ extension AppModel {
                 throw SSHConfigWriterError.hostBlockNotFound
             } catch {
                 if runner.isCurrentWorkspace(directoryPath) {
-                    let action = entry == nil ? "add" : "update"
-                    configErrorMessage = "Unable to \(action) SSH config host: \(error.localizedDescription)"
+                    configErrorDescription = { [isNew = entry == nil] in
+                        isNew
+                            ? L10n.text("Unable to add SSH config host: \(error.localizedDescription)")
+                            : L10n.text("Unable to update SSH config host: \(error.localizedDescription)")
+                    }
                 }
                 throw error
             }
@@ -97,7 +101,7 @@ extension AppModel {
                 propertyIndentation: hostPropertyIndentation,
                 backupLimit: configBackupLimit
             )
-            let message = "Deleted SSH config host \(entry.host)"
+            let message: LocalizedStringResource = "Deleted SSH config host \(entry.host)"
             guard await reloadCommittedConfig(in: directoryPath, operation: message) else { return }
             runner.selectNextConfigEntry(afterDeletingAt: previousIndex)
             showNotification(message, kind: .success)
@@ -117,7 +121,7 @@ extension AppModel {
         }
     }
 
-    private func reloadCommittedConfig(in directoryPath: String, operation: String) async -> Bool {
+    private func reloadCommittedConfig(in directoryPath: String, operation: LocalizedStringResource) async -> Bool {
         guard directoryPath == sshDirectoryPath else { return false }
         do {
             try await reloadConfigEntries(from: directoryPath)
@@ -132,15 +136,15 @@ extension AppModel {
     }
 
     // The change is committed. Do not let the sheet retry it against stale entries.
-    private func clearConfigAfterFailedReload(_ operation: String) {
+    private func clearConfigAfterFailedReload(_ operation: LocalizedStringResource) {
         invalidateConfigHostReachability()
         configEntries = []
         originalConfigEntries = []
         selectedConfigEntryID = nil
         loadedConfigDirectoryPath = nil
-        let message = "\(operation), but the list couldn’t reload. Choose Refresh Config to try again."
-        configErrorMessage = message
-        showNotification(message, kind: .warning)
+        let warning = AppNotification(configReloadFailureAfter: operation)
+        configErrorDescription = { warning.message }
+        notification = warning
     }
 
     func checkConfigHostReachability() {
@@ -234,7 +238,7 @@ private extension AppModel {
                 configEntries = []
                 originalConfigEntries = []
                 selectedConfigEntryID = nil
-                configErrorMessage = "Unable to load SSH config: \(error.localizedDescription)"
+                configErrorDescription = { L10n.text("Unable to load SSH config: \(error.localizedDescription)") }
             }
 
             if directoryPath == sshDirectoryPath {

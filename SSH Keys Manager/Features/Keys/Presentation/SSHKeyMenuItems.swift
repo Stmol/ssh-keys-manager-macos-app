@@ -10,22 +10,27 @@ struct SSHKeyMenuItems: View {
             actions.presentSheet(.rename(key))
         }
         .disabled(!actions.canMutateExistingFiles)
-        .help(editHelp("Rename key files and update matching SSH config references."))
+        .help(editHelp(L10n.text("Rename key files and update matching SSH config references.")))
 
         if key.publicKeyPath != nil {
             Button("Edit Comment…", systemImage: "text.cursor") {
                 actions.presentSheet(.editComment(key))
             }
             .disabled(!actions.canMutateExistingFiles)
-            .help(editHelp("Edit the public key comment."))
+            .help(editHelp(L10n.text("Edit the public key comment.")))
         }
 
         if key.privateKeyPath != nil {
-            Button(key.isPassphraseProtected ? "Change Passphrase…" : "Add Passphrase…", systemImage: "key.horizontal") {
+            Button(
+                key.isPassphraseProtected ? L10n.text("Change Passphrase…") : L10n.text("Add Passphrase…"),
+                systemImage: "key.horizontal"
+            ) {
                 actions.editPassphrase(key)
             }
             .disabled(!actions.canMutateExistingFiles)
-            .help(editHelp(key.isPassphraseProtected ? "Change the private key passphrase." : "Add a passphrase to the private key."))
+            .help(editHelp(key.isPassphraseProtected
+                ? L10n.text("Change the private key passphrase.")
+                : L10n.text("Add a passphrase to the private key.")))
         }
 
         Divider()
@@ -44,10 +49,10 @@ struct SSHKeyMenuItems: View {
             actions.presentSheet(.delete(key))
         }
         .disabled(!actions.canMutateExistingFiles)
-        .help(editHelp("Delete this key's files."))
+        .help(editHelp(L10n.text("Delete this key's files.")))
     }
 
     private func editHelp(_ description: String) -> String {
-        actions.canMutateExistingFiles ? description : "Unavailable in read-only mode"
+        actions.canMutateExistingFiles ? description : L10n.text("Unavailable in read-only mode")
     }
 }

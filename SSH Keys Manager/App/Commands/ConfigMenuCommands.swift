@@ -10,8 +10,8 @@ struct ConfigMenuCommands: Commands {
     @Bindable var model: AppModel
 
     var body: some Commands {
-        CommandMenu("Config") {
-            Button("Add Host Entry…") {
+        CommandMenu(L10n.text("Config")) {
+            Button(L10n.text("Add Host Entry…")) {
                 model.activeConfigSheet = .add
             }
             .keyboardShortcut("n", modifiers: .command)
@@ -20,14 +20,14 @@ struct ConfigMenuCommands: Commands {
             // missing config file too, so the menu item does as well.
             .disabled(model.isConfigFileMissing || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
-            Button("Edit Host…") {
+            Button(L10n.text("Edit Host…")) {
                 if let entry = model.selectedConfigEntry {
                     model.activeConfigSheet = .edit(entry)
                 }
             }
             .disabled(!model.hasSelectedConfigEntry || model.isReadOnlyModeEnabled || model.hasActiveSheet)
 
-            Button("Delete Host…", role: .destructive) {
+            Button(L10n.text("Delete Host…"), role: .destructive) {
                 if let entry = model.selectedConfigEntry {
                     model.activeConfigSheet = .delete(entry)
                 }
@@ -36,18 +36,18 @@ struct ConfigMenuCommands: Commands {
 
             Divider()
 
-            Button("Refresh Config") {
+            Button(L10n.text("Refresh Config")) {
                 model.loadConfig()
             }
             .keyboardShortcut("r", modifiers: .command)
 
-            Button("Check Host Reachability") {
+            Button(L10n.text("Check Host Reachability")) {
                 model.checkConfigHostReachability()
             }
 
             Divider()
 
-            Picker("Sort Order", selection: $model.configSortOrder) {
+            Picker(L10n.text("Sort Order"), selection: $model.configSortOrder) {
                 ForEach(SSHConfigSortOrder.allCases) { order in
                     Text(order.title).tag(order)
                 }

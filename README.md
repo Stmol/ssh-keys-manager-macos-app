@@ -1,95 +1,98 @@
 <a id="readme-top"></a>
 
 <div align="center">
-
-<img src="assets/ssh_keys_manager_app_icon_mini.png" alt="SSH Keys Manager logo" width="112" />
-
+  <img src="assets/ssh_keys_manager_app_icon_mini.png" alt="SSH Keys Manager app icon" width="112" />
+  <h1>SSH Keys Manager</h1>
+  <p>Browse SSH keys, copy public keys and edit SSH config files on your Mac.</p>
+  <p><a href="https://github.com/Stmol/ssh-keys-manager-macos-app/releases">Download</a> · <a href="docs/releases/v2.0.md">What’s new in 2.0</a> · <a href="#keyboard-shortcuts">Keyboard shortcuts</a> · <a href="#build-from-source">Build from source</a></p>
 </div>
 
-<h1 align="center">SSH Keys Manager</h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/keys_tab_dark.png" />
+  <img src="assets/screenshots/keys_tab.png" alt="Keys showing the aws_prod fingerprint, file paths, public key preview and separate copy buttons" />
+</picture>
 
-<div align="center">
-
-Native macOS app for browsing, copying, generating, and organizing SSH keys and SSH config entries.
-
-</div>
-
-![Keys tab showing the aws_prod key, its fingerprint and public key, and separate buttons to copy each key](assets/screenshots/keys_tab.png)
-
-## Table of Contents
-
-<ol>
-  <li><a href="#about-the-project">About The Project</a></li>
-  <li><a href="#download">Download</a></li>
-  <li><a href="#features">Features</a></li>
-  <li><a href="#ai-assisted-development">AI-Assisted Development</a></li>
-  <li><a href="#build-from-source">Build From Source</a></li>
-  <li><a href="#license">License</a></li>
-</ol>
-
-## About The Project
-
-**SSH Keys Manager** is a native macOS application focused on one job: making local SSH key management easier and safer.
-
-It gives you a clean interface for working with private and public key files, reviewing SSH config entries, assigning `IdentityFile` values, and maintaining a local SSH workspace without dropping into a terminal for every routine change.
-
-The app works with the default `~/.ssh` directory, but it can also point to a custom SSH workspace if you keep your keys somewhere else.
-
-<p align="right"><a href="#readme-top">Back to top</a></p>
+**Version 2.0 brings a complete redesign for macOS 26.** Native SwiftUI tabs, a resizable sidebar and Liquid Glass controls put keys and hosts in one window. Settings opens separately, so you can change the language, appearance or file protection without leaving the item you’re working on.
 
 ## Download
 
-You can download a ready-to-run build from the project's [GitHub Releases](../../releases) page.
-
-> [!NOTE]
-> SSH Keys Manager requires **macOS 26 or later** and uses the system’s Liquid Glass controls.
+Download the DMG from [GitHub Releases](https://github.com/Stmol/ssh-keys-manager-macos-app/releases), open it and drag **SSH Keys Manager** to Applications. Version 2.0 requires **macOS 26 or later** and runs on Apple silicon and Intel Macs. For macOS 14 or 15, use [version 1.6](https://github.com/Stmol/ssh-keys-manager-macos-app/releases/tag/v1.6).
 
 > [!IMPORTANT]
-> The GitHub release build is currently unsigned and not notarized.
+> The release build has no Developer ID signature or notarization. If macOS blocks first launch, verify that you downloaded the DMG from this repository. You can also [build from source](#build-from-source).
 >
-> If macOS shows `"SSH Keys Manager.app" is damaged and can't be opened` after you copy the app from the downloaded DMG into `/Applications`, remove the quarantine attribute and launch it again:
+> If you trust the download and macOS reports that the app is damaged, the following commands remove quarantine from this copy and launch it.
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/SSH Keys Manager.app"
-```
-
-```bash
 open "/Applications/SSH Keys Manager.app"
 ```
 
-<p align="right"><a href="#readme-top">Back to top</a></p>
-
 ## Features
 
-### SSH Key Workspace
+### Keys and folders
 
-Browse `~/.ssh` or a custom directory. Select a key to preview its public key and copy either key without displaying private key contents. In **Keys** and **Config**, hover over a field value and click to copy it, or focus it with the keyboard and press Space.
+Start with `~/.ssh` or choose a workspace under **Settings → SSH Keys Directory**. Turn on **Include Subfolders** to scan all subfolders or search for specific folders. Keys with matching filenames show their folder names.
 
-### Generate, Rename, Duplicate, and Remove Keys
+- Search at the top of the sidebar. Sort the list or filter by **All**, **Complete Pairs** and **Other Files**.
+- Preview a public key and copy either key without displaying private key contents. Click a detail value to copy its full text, including a fingerprint or path.
+- Press **⌘N** to generate a pair with a filename, key type, comment and optional passphrase. Use **…** or right-click a row to rename, edit a comment, add or change a passphrase, duplicate, reveal in Finder or delete.
 
-Create a key pair with a filename, key type, comment, and optional passphrase. Open the **…** menu in the toolbar or right-click a key in the sidebar to rename it, edit its comment, change its passphrase, duplicate it, reveal it in Finder, or delete it.
+### SSH config
 
-### SSH Config Editing
+Open **Config** to inspect `Host` blocks and check reachability. Press **⌘N** to add a host. Use **…** or right-click a row to edit or delete one. If the workspace has no `config`, choose **Create Config** first.
 
-Create, edit, and delete `Host` blocks. Reorder properties within a block and choose private keys for its `IdentityFile` entries. The sidebar shows host reachability. Use the **…** menu or right-click a host to edit or delete it.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/config_tab_dark.png" />
+  <img src="assets/screenshots/config_tab.png" alt="Config with aws-prod selected and host reachability indicators in the sidebar" />
+</picture>
 
-![Config tab showing the aws-prod SSH settings and host reachability indicators](assets/screenshots/config_tab.png)
+Use the arrows to reorder properties and the key menu to select an `IdentityFile`. Repeated identity files keep their order. The app quotes selected paths that contain spaces and updates matching references when you rename a key. If another editor changes the config, refresh before editing or deleting a host.
 
-![Editing aws-staging with aws-prod as the jump host and a separate identity file](assets/screenshots/config_edit_host.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/config_edit_host_dark.png" />
+  <img src="assets/screenshots/config_edit_host.png" alt="Editing aws-staging with aws-prod as its jump host and a separate identity file" />
+</picture>
 
-### Menu Bar Access
+In Settings, choose two or four spaces for indentation and keep up to five backups alongside the config. Backups are off by default. You can also select a different `ssh-keygen` executable under **External Tools**.
 
-In **Settings → Menu Bar**, choose **Dock only**, **Menu bar only**, or **Dock and menu bar**. The menu bar icon lets you copy recent keys without opening the main window. In **Menu bar only** mode, closing or minimizing the window hides it and keeps the app running.
+### Language, theme and menu bar
 
-### Read-Only Safety Mode
+- **Settings → General → Language** follows macOS by default. Choose English, Русский or 简体中文 to change the app language immediately.
+- **Theme** offers **Adaptive**, **Light** and **Dark**. Adaptive follows macOS. Light and Dark apply only to SSH Keys Manager.
+- **Settings → Menu Bar → Show app icon** offers **Dock only**, **Menu bar only** and **Dock and menu bar**. The menu bar icon lets you copy from the ten newest keys, see the result and reopen the main window. Closing the window keeps the app running. In menu-bar-only mode, minimizing also hides it.
 
-**Read-only** protects existing SSH files from edits, overwrites, renames, and deletion. You can still inspect and copy keys, generate or duplicate keys into new files, and create an empty `config` if it’s missing.
+### Read-only safety mode
 
-![Settings with read-only mode enabled, private key copy confirmation, a one-minute clipboard timer and three config backups](assets/screenshots/settings_screen.png)
+Enable **Settings → File Protection → Read-only** to block edits, overwrites, renames and deletion of existing SSH files. You can still inspect and copy keys, generate or duplicate keys into new files and create a missing empty `config`. Click the **Read-only** toolbar badge to turn protection off.
 
-### Native macOS Experience
+**Clipboard Safety** controls private key copy confirmation and timed clearing. If you pause confirmation until restart, you can re-enable it immediately in Settings. The timer leaves newer clipboard contents alone. Keep the app running until the timer expires.
 
-Use the **Keys** and **Config** menus or press **⌘N** to create a key or host entry in the active tab. Press **⌘R** to refresh that tab. Open **Settings** with **⌘,** to choose your SSH directory, configure backups and clipboard safety, or change the `ssh-keygen` path.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/settings_screen_dark.png" />
+    <img width="640" src="assets/screenshots/settings_screen.png" alt="Settings showing Language, Theme, Read-only, clipboard controls, subfolder scanning and three config backups" />
+  </picture>
+</p>
+
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| ⌘1 / ⌘2 | Switch to Keys / Config |
+| ⌘N | Generate a key or add a host in the active tab |
+| ⌘R | Refresh the active tab |
+| ⇧⌘R | Reveal the SSH directory in Finder |
+| ⌘, | Open Settings |
+| ↑ / ↓ | Move through the focused sidebar list |
+| Space | Copy a focused detail value, also available via **Edit → Copy Field** |
+| Esc | Cancel a sheet or private key copy prompt |
+| Return | Confirm a standard form |
+| ⌘Return | Submit Generate New Key or Edit Comment |
+
+## Accessibility
+
+Keyboard focus reveals the same copy controls as hovering. Toolbar buttons, form controls and status indicators include VoiceOver labels. Host indicators adapt to increased contrast and use distinct symbols with **Differentiate Without Color**. **Reduce Motion** stops the checking pulse and reduces animations. Click a notification to dismiss it or hover over a standard notification to pause its timer.
 
 <p align="right"><a href="#readme-top">Back to top</a></p>
 
@@ -106,7 +109,7 @@ Use the **Keys** and **Config** menus or press **⌘N** to create a key or host 
 
 ## Build From Source
 
-You can build the app yourself from source by cloning the repository.
+Use Xcode with the macOS 26 SDK or later. Run the command-line builds from the repository root.
 
 ### Option 1: Open in Xcode
 

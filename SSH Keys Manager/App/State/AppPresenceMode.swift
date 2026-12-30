@@ -19,11 +19,11 @@ enum AppPresenceMode: String, CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .dockOnly:
-            "Dock only"
+            L10n.text("Dock only")
         case .menuBarOnly:
-            "Menu bar only"
+            L10n.text("Menu bar only")
         case .dockAndMenuBar:
-            "Dock and menu bar"
+            L10n.text("Dock and menu bar")
         }
     }
 
@@ -42,11 +42,11 @@ enum AppPresenceMode: String, CaseIterable, Identifiable, Sendable {
     var settingsDescription: String {
         switch self {
         case .dockOnly:
-            "The app shows its icon in the Dock. Minimizing sends the window to the Dock. Closing it keeps the app running."
+            L10n.text("The app shows its icon in the Dock. Minimizing sends the window to the Dock. Closing it keeps the app running.")
         case .menuBarOnly:
-            "The app lives in the menu bar without a Dock icon. Closing or minimizing the main window hides it. The app keeps running."
+            L10n.text("The app lives in the menu bar without a Dock icon. Closing or minimizing the main window hides it. The app keeps running.")
         case .dockAndMenuBar:
-            "The app shows its icon in the Dock and the menu bar. Minimizing sends the window to the Dock. Closing it keeps the app running."
+            L10n.text("The app shows its icon in the Dock and the menu bar. Minimizing sends the window to the Dock. Closing it keeps the app running.")
         }
     }
 }
