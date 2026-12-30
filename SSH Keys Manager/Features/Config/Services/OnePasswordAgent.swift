@@ -86,9 +86,10 @@ nonisolated struct OnePasswordAgent: SSHAgentKeyProviding {
             let folderPath = "\(workspacePath)/\(Self.publicKeyFolderName)"
             let folder = try Self.openPublicKeyFolder(in: workspace, path: folderPath)
             defer { Darwin.close(folder) }
+            savedKeys.folderID = try Self.fileID(of: folder)
             for key in keys {
-                if let fileID = try Self.createPublicKeyFile(for: key, in: folder, folderPath: folderPath) {
-                    savedKeys.files[key.fileName] = fileID
+                if let file = try Self.createPublicKeyFile(for: key, in: folder, folderPath: folderPath) {
+                    savedKeys.files[key.fileName] = file
                 }
             }
             return savedKeys
@@ -101,24 +102,24 @@ nonisolated struct OnePasswordAgent: SSHAgentKeyProviding {
     @concurrent
     func removePublicKeys(_ savedKeys: SSHSavedAgentKeys) async {
         guard savedKeys.didCreateFolder || !savedKeys.files.isEmpty,
+              let folderID = savedKeys.folderID,
               let workspace = try? Self.openWorkspace(at: savedKeys.directoryPath) else {
             return
         }
         defer { Darwin.close(workspace) }
 
-        if let folder = try? Self.openPublicKeyFolder(in: workspace, path: savedKeys.directoryPath) {
-            defer { Darwin.close(folder) }
-            for (name, fileID) in savedKeys.files {
-                var status = stat()
-                guard fstatat(folder, name, &status, AT_SYMLINK_NOFOLLOW) == 0,
-                      fileID == .init(device: status.st_dev, inode: status.st_ino) else {
-                    continue
-                }
-                unlinkat(folder, name, 0)
-            }
+        guard let folder = try? Self.openPublicKeyFolder(in: workspace, path: savedKeys.directoryPath) else {
+            return
+        }
+        defer { Darwin.close(folder) }
+        guard (try? Self.fileID(of: folder)) == folderID else {
+            return
+        }
+        for (name, file) in savedKeys.files {
+            Self.removeUnchangedFile(file, named: name, in: folder)
         }
 
-        if savedKeys.didCreateFolder {
+        if savedKeys.didCreateFolder, Self.matches(folderID, named: Self.publicKeyFolderName, in: workspace) {
             // Fails, as it should, when the folder holds anything else.
             unlinkat(workspace, Self.publicKeyFolderName, AT_REMOVEDIR)
         }
@@ -128,6 +129,28 @@ nonisolated struct OnePasswordAgent: SSHAgentKeyProviding {
 // Every step below works on an open folder instead of a path. A link swapped
 // in between two steps cannot send a write outside the SSH directory.
 private extension OnePasswordAgent {
+    static func fileID(of descriptor: Int32) throws -> SSHSavedAgentKeys.FileID {
+        var status = stat()
+        guard fstat(descriptor, &status) == 0 else {
+            throw lastError()
+        }
+        return .init(status)
+    }
+
+    static func matches(_ id: SSHSavedAgentKeys.FileID, named name: String, in folder: Int32) -> Bool {
+        var status = stat()
+        return fstatat(folder, name, &status, AT_SYMLINK_NOFOLLOW) == 0 && id == .init(status)
+    }
+
+    static func removeUnchangedFile(_ file: SSHSavedAgentKeys.File, named name: String, in folder: Int32) {
+        // An in-place edit keeps the inode. Compare every byte, including comments.
+        guard readFile(named: name, in: folder, limit: file.contents.count) == file,
+              matches(file.id, named: name, in: folder) else {
+            return
+        }
+        unlinkat(folder, name, 0)
+    }
+
     static func openWorkspace(at path: String) throws -> Int32 {
         // The SSH directory itself may be a link, for example to a dotfiles folder.
         let descriptor = Darwin.open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC)
@@ -150,34 +173,36 @@ private extension OnePasswordAgent {
         for key: SSHAgentKey,
         in folder: Int32,
         folderPath: String
-    ) throws -> SSHSavedAgentKeys.FileID? {
+    ) throws -> SSHSavedAgentKeys.File? {
         let descriptor = openat(folder, key.fileName, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
         guard descriptor >= 0 else {
             guard errno == EEXIST else {
                 throw lastError()
             }
-            guard let existingKey = publicKey(named: key.fileName, in: folder), existingKey.hasSameKey(as: key) else {
+            guard let existing = readFile(named: key.fileName, in: folder, limit: 64 * 1024),
+                  let existingKey = SSHAgentKey(publicKeyLine: String(decoding: existing.contents, as: UTF8.self)),
+                  existingKey.hasSameKey(as: key) else {
                 throw SSHAgentKeyError.publicKeyFileConflict("\(folderPath)/\(key.fileName)")
             }
             return nil
         }
 
         let file = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+        let id = try fileID(of: descriptor)
+        let contents = Data("\(key.publicKeyLine)\n".utf8)
         do {
-            var status = stat()
-            guard fstat(descriptor, &status) == 0 else {
-                throw lastError()
-            }
-            try file.write(contentsOf: Data("\(key.publicKeyLine)\n".utf8))
+            try file.write(contentsOf: contents)
             try file.close()
-            return .init(device: status.st_dev, inode: status.st_ino)
+            return .init(id: id, contents: contents)
         } catch {
-            unlinkat(folder, key.fileName, 0)
+            // A failed write may have produced only a prefix.
+            let count = (try? file.offset()).map { Int(clamping: $0) } ?? contents.count
+            removeUnchangedFile(.init(id: id, contents: contents.prefix(count)), named: key.fileName, in: folder)
             throw error
         }
     }
 
-    static func publicKey(named name: String, in folder: Int32) -> SSHAgentKey? {
+    static func readFile(named name: String, in folder: Int32, limit: Int) -> SSHSavedAgentKeys.File? {
         let descriptor = openat(folder, name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
         guard descriptor >= 0 else {
             return nil
@@ -186,10 +211,12 @@ private extension OnePasswordAgent {
         let file = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
         var status = stat()
         guard fstat(descriptor, &status) == 0, status.st_mode & S_IFMT == S_IFREG,
-              let contents = try? file.read(upToCount: 64 * 1024) else {
+              status.st_size <= limit,
+              let contents = try? (file.read(upToCount: limit + 1) ?? Data()),
+              contents.count == status.st_size else {
             return nil
         }
-        return SSHAgentKey(publicKeyLine: String(decoding: contents, as: UTF8.self))
+        return .init(id: .init(status), contents: contents)
     }
 
     static func lastError() -> POSIXError {

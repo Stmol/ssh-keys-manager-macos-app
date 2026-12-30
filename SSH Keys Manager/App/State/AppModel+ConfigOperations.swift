@@ -94,9 +94,10 @@ extension AppModel {
             )
             showNotification(message, kind: .success)
 
-            // Show the new files if the key list covers their folder.
-            if !savedKeys.files.isEmpty, keyScanOptions.includesSubfolders, loadedKeysDirectoryPath == directoryPath {
-                try? await reloadKeyInventory(from: directoryPath)
+            // Use the normal refresh path for selection and load errors.
+            if !savedKeys.files.isEmpty, includeSubfolders, loadedKeysDirectoryPath == directoryPath {
+                loadedKeysDirectoryPath = nil
+                await loadKeysIfNeeded()
             }
         }
     }

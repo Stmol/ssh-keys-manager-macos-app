@@ -13,13 +13,13 @@ struct SSHConfigAgentSettings {
     }
 
     private var edits: [Edit] = []
-    private var chosenPaths = Set<String>()
-    private let initialPaths: Set<String>
-    private var didUseAgentKey: Bool
+    private var selections: [SSHConfigHostPropertyValue.ID: SSHConfigIdentityFileOption] = [:]
+    private let savedAgentPaths: Set<String>
 
     init(properties: [SSHConfigHostPropertyValue]) {
-        initialPaths = Set(properties.compactMap(\.identityFilePath))
-        didUseAgentKey = properties.usesOnePasswordAgent && properties.contains(where: \.isPublicKeyIdentity)
+        savedAgentPaths = properties.usesOnePasswordAgent
+            ? Set(properties.compactMap(\.identityFilePath).filter { $0.hasSuffix(".pub") })
+            : []
     }
 
     /// SSH asks one agent per host, so the 1Password agent can cut off keys
@@ -56,12 +56,12 @@ struct SSHConfigAgentSettings {
 
         properties[index].value = option.configValue
         guard option.agentKey != nil else {
+            selections[propertyID] = nil
             undoUnusedEdits(in: &properties)
             return
         }
 
-        didUseAgentKey = true
-        chosenPaths.insert(option.value)
+        selections[propertyID] = option
         if !properties.usesOnePasswordAgent {
             write(SSHConfigDirective.identityFileArgument(OnePasswordAgent.socketPath), to: "IdentityAgent", in: &properties)
         }
@@ -75,16 +75,23 @@ struct SSHConfigAgentSettings {
         }
     }
 
-    /// Takes back the rows written here once no chosen key is left. A public
-    /// key path typed since then may need the agent too, so it counts as one.
-    mutating func undoUnusedEdits(in properties: inout [SSHConfigHostPropertyValue]) {
-        let usesAgentKey = properties.contains { property in
-            guard property.isPublicKeyIdentity, let path = property.identityFilePath else {
-                return false
-            }
-            return chosenPaths.contains(path) || !initialPaths.contains(path)
+    /// Editing another field must never recreate a previously deleted key.
+    func selectedKeys(in properties: [SSHConfigHostPropertyValue]) -> [SSHAgentKey] {
+        var seenPaths = Set<String>()
+        return properties.compactMap { property in
+            guard let option = selection(for: property), seenPaths.insert(option.value).inserted else { return nil }
+            return option.agentKey
         }
-        guard !usesAgentKey else {
+    }
+
+    /// A manually entered .pub path may belong to a different agent.
+    private func selection(for property: SSHConfigHostPropertyValue) -> SSHConfigIdentityFileOption? {
+        guard let option = selections[property.id], option.value == property.identityFilePath else { return nil }
+        return option
+    }
+
+    mutating func undoUnusedEdits(in properties: inout [SSHConfigHostPropertyValue]) {
+        guard !edits.isEmpty, !properties.contains(where: { selection(for: $0) != nil }) else {
             return
         }
 
@@ -105,8 +112,12 @@ struct SSHConfigAgentSettings {
     /// The host moved away from its 1Password keys, but `IdentityAgent` was
     /// there before this edit, so removing it is up to the user.
     func leavesUnusedAgent(in properties: [SSHConfigHostPropertyValue]) -> Bool {
-        let properties = resolved(properties)
-        return didUseAgentKey && properties.usesOnePasswordAgent && !properties.contains(where: \.isPublicKeyIdentity)
+        guard !savedAgentPaths.isEmpty else { return false }
+        let stillUsesKey = properties.contains { property in
+            guard let path = property.identityFilePath else { return false }
+            return savedAgentPaths.contains(path) || selection(for: property) != nil
+        }
+        return !stillUsesKey && resolved(properties).usesOnePasswordAgent
     }
 
     /// The rows to save. Typing never moves other rows in the form, so a path

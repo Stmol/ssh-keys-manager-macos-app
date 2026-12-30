@@ -21,6 +21,7 @@ struct SSHConfigHostEditorView: View {
     @State private var host: String
     @State private var properties: [SSHConfigHostPropertyValue]
     @State private var agentOptions: [SSHConfigIdentityFileOption] = []
+    @State private var identityFileMenuSections: [AppFormMenuSection<SSHConfigIdentityFileOption>] = []
     @State private var agentSettings: SSHConfigAgentSettings
     @State private var pendingAgentChoice: PendingAgentChoice?
     @State private var submitController = AsyncActionController()
@@ -101,7 +102,11 @@ struct SSHConfigHostEditorView: View {
                 }
                 .padding(.horizontal, -modalHorizontalPadding)
 
-                if agentSettings.leavesUnusedAgent(in: properties) {
+                if agentSettings.resolved(properties) != properties {
+                    FormHintText(text: L10n.text(
+                        "Saving will undo only the automatic SSH settings for 1Password."
+                    ))
+                } else if agentSettings.leavesUnusedAgent(in: properties) {
                     FormHintText(text: L10n.text(
                         "IdentityAgent still points to 1Password. Remove that row if this host no longer uses 1Password."
                     ))
@@ -117,7 +122,15 @@ struct SSHConfigHostEditorView: View {
             .padding(.vertical, 16)
         }
         .task {
-            agentOptions = await loadAgentOptions()
+            let options = await loadAgentOptions()
+            guard !Task.isCancelled else { return }
+            agentOptions = options
+        }
+        .onChange(of: [identityFileOptions, agentOptions], initial: true) {
+            identityFileMenuSections = SSHConfigIdentityFileMenuPresentation.sections(
+                fileOptions: identityFileOptions,
+                agentOptions: agentOptions
+            )
         }
         .alert(
             L10n.text("Use the 1Password agent for this host?"),
@@ -141,11 +154,10 @@ struct SSHConfigHostEditorView: View {
 
     private var saveRequest: SSHConfigHostSaveRequest {
         let properties = agentSettings.resolved(properties)
-        let identityFiles = Set(properties.compactMap(\.identityFilePath))
         return SSHConfigHostSaveRequest(
             host: host,
             properties: properties,
-            agentKeys: agentOptions.filter { identityFiles.contains($0.value) }.compactMap(\.agentKey)
+            agentKeys: agentSettings.selectedKeys(in: properties)
         )
     }
 
@@ -250,7 +262,8 @@ struct SSHConfigHostEditorView: View {
                         AppFormIconMenuButton(
                             leadingSystemImage: "key.horizontal",
                             sections: identityFileMenuSections,
-                            help: identityFileMenuHelp(for: property),
+                            label: identityFileMenuLabel,
+                            selectionDescription: agentKeyDescription(for: property),
                             onSelect: { option in
                                 chooseIdentityFile(option, for: property.id)
                             }
@@ -282,13 +295,6 @@ struct SSHConfigHostEditorView: View {
         }
     }
 
-    private var identityFileMenuSections: [AppFormMenuSection<SSHConfigIdentityFileOption>] {
-        SSHConfigIdentityFileMenuPresentation.sections(
-            fileOptions: identityFileOptions,
-            agentOptions: agentOptions
-        )
-    }
-
     private var isConfirmingAgentChoice: Binding<Bool> {
         Binding(
             get: { pendingAgentChoice != nil },
@@ -317,11 +323,14 @@ struct SSHConfigHostEditorView: View {
     }
 
     /// The config only shows a file path, so the key's name appears here.
-    private func identityFileMenuHelp(for property: SSHConfigHostPropertyValue) -> String {
+    private func agentKeyDescription(for property: SSHConfigHostPropertyValue) -> String? {
         if let path = property.identityFilePath, let option = agentOptions.first(where: { $0.value == path }) {
             return L10n.text("1Password key: \(option.keyName)")
         }
+        return nil
+    }
 
+    private var identityFileMenuLabel: String {
         if identityFileMenuSections.isEmpty {
             return L10n.text("No loaded private keys available")
         }

@@ -10,7 +10,8 @@ import SwiftUI
 struct AppFormIconMenuButton<SelectionValue: Hashable>: View {
     let leadingSystemImage: String
     let sections: [AppFormMenuSection<SelectionValue>]
-    var help: String?
+    let label: String
+    let selectionDescription: String?
     let onSelect: (SelectionValue) -> Void
 
     var body: some View {
@@ -29,11 +30,12 @@ struct AppFormIconMenuButton<SelectionValue: Hashable>: View {
                 }
             }
         } label: {
-            Label(help ?? leadingSystemImage, systemImage: leadingSystemImage)
+            Label(label, systemImage: leadingSystemImage)
                 .labelStyle(.iconOnly)
                 .frame(minWidth: AppControlMetrics.controlMinHit, minHeight: AppControlMetrics.controlMinHit)
         }
-        .help(help ?? "")
-        .accessibilityLabel(help ?? leadingSystemImage)
+        .help(selectionDescription ?? label)
+        .accessibilityLabel(label)
+        .accessibilityValue(selectionDescription ?? "")
     }
 }

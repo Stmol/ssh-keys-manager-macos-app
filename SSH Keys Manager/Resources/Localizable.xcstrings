@@ -5532,6 +5532,22 @@
         }
       }
     },
+    "Saving will undo only the automatic SSH settings for 1Password." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При сохранении отменятся только автоматические изменения настроек SSH для 1Password."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存时只会撤销为 1Password 自动设置的 SSH 选项。"
+          }
+        }
+      }
+    },
     "Search folders" : {
       "localizations" : {
         "ru" : {

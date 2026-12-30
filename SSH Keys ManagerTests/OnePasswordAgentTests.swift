@@ -126,6 +126,31 @@ final class OnePasswordAgentTests: XCTestCase {
         XCTAssertEqual(try contents(of: otherKey), "mine")
     }
 
+    func testRollbackKeepsInPlaceChangesEvenWhenFileSizeIsUnchanged() async throws {
+        let agent = OnePasswordAgent()
+        let saved = try await agent.savePublicKeys([serverKey], inDirectory: directory.path)
+        let edited = otherKey.publicKeyLine + "\n"
+        let handle = try FileHandle(forWritingTo: publicKeyURL(serverKey))
+        try handle.write(contentsOf: Data(edited.utf8))
+        try handle.close()
+
+        await agent.removePublicKeys(saved)
+
+        XCTAssertEqual(try contents(of: serverKey), edited)
+    }
+
+    func testRollbackKeepsReplacementFolderEvenWhenEmpty() async throws {
+        let agent = OnePasswordAgent()
+        let saved = try await agent.savePublicKeys([serverKey], inDirectory: directory.path)
+        let folder = directory.appending(path: "agent-keys")
+        try fileManager.moveItem(at: folder, to: directory.appending(path: "moved"))
+        try fileManager.createDirectory(at: folder, withIntermediateDirectories: false)
+
+        await agent.removePublicKeys(saved)
+
+        XCTAssertEqual(try fileManager.contentsOfDirectory(atPath: folder.path), [])
+    }
+
     func testChoosingAgentKeyAddsOnlyMissingSettings() {
         let row = SSHConfigHostPropertyValue(name: "IdentityFile")
         let cases: [(before: [SSHConfigHostPropertyValue], after: [String])] = [
@@ -219,16 +244,32 @@ final class OnePasswordAgentTests: XCTestCase {
         settings.choose(agentOption, for: row.id, in: &properties)
         XCTAssertEqual(settings.resolved(properties), properties)
 
-        for (typed, expected) in [
-            ("~/.ssh/id", ["~/.ssh/id", "~/work.sock"]),
-            ("", ["", "~/work.sock"]),
-            // The user's own copy of a 1Password public key still needs the agent.
-            ("~/copy.pub", ["~/copy.pub", agentValue, "yes"])
-        ] {
+        for typed in ["~/.ssh/id", "", "~/work-key.pub", "\"~/work key.pub\" # work"] {
             properties[0].value = typed
-            XCTAssertEqual(settings.resolved(properties).map(\.value), expected)
+            XCTAssertEqual(settings.resolved(properties), [properties[0], customAgent])
+            XCTAssertTrue(settings.selectedKeys(in: properties).isEmpty)
             XCTAssertFalse(settings.leavesUnusedAgent(in: properties))
         }
+    }
+
+    func testOnlyExplicitSelectionsStillInTheirRowsSavePublicKeys() {
+        let saved = SSHConfigHostPropertyValue(name: "IdentityFile", value: agentOption.value)
+        let agent = SSHConfigHostPropertyValue(name: "IdentityAgent", value: agentValue)
+        let row = SSHConfigHostPropertyValue(name: "IdentityFile")
+        var properties = [saved, agent, row]
+        var settings = SSHConfigAgentSettings(properties: properties)
+        XCTAssertTrue(settings.selectedKeys(in: properties).isEmpty)
+
+        settings.choose(agentOption, for: row.id, in: &properties)
+        properties[2].value = "\"~/a.pub\" # selected"
+        XCTAssertEqual(settings.selectedKeys(in: properties), [serverKey])
+        properties.remove(at: 2)
+        XCTAssertTrue(settings.selectedKeys(in: properties).isEmpty)
+        XCTAssertEqual(settings.resolved(properties), [saved, agent])
+
+        properties[0].value = "~/work-key.pub"
+        XCTAssertTrue(settings.leavesUnusedAgent(in: properties))
+        XCTAssertEqual(settings.resolved(properties), [properties[0], agent])
     }
 
     func testLinkToTheOnePasswordSocketIsTheSameAgent() throws {
@@ -364,6 +405,7 @@ final class OnePasswordAgentTests: XCTestCase {
         try await model.addConfigHost(request)
 
         let key = try XCTUnwrap(model.otherKeys.first)
+        XCTAssertEqual(model.selectedKeyID, key.id)
         XCTAssertEqual(key.displayName, "agent-keys/\(serverKey.fileName)")
         XCTAssertEqual(key.fingerprint, serverKey.fingerprint)
 
@@ -388,6 +430,7 @@ final class OnePasswordAgentTests: XCTestCase {
             "1Password key: \("x")",
             "Use the 1Password agent for this host?",
             "Use 1Password Agent",
+            "Saving will undo only the automatic SSH settings for 1Password.",
             "SSH uses one agent per host. This replaces the current agent setting, and keys on this host that come from another agent will stop working.",
             "IdentityAgent still points to 1Password. Remove that row if this host no longer uses 1Password.",
             "\("x") already exists and holds a different key. Move or delete it, then save again.",

@@ -6,9 +6,20 @@ nonisolated struct SSHSavedAgentKeys: Sendable {
     struct FileID: Equatable, Sendable {
         let device: dev_t
         let inode: ino_t
+
+        init(_ status: stat) {
+            device = status.st_dev
+            inode = status.st_ino
+        }
+    }
+
+    struct File: Equatable, Sendable {
+        let id: FileID
+        let contents: Data
     }
 
     var directoryPath = ""
+    var folderID: FileID?
     var didCreateFolder = false
-    var files: [String: FileID] = [:]
+    var files: [String: File] = [:]
 }

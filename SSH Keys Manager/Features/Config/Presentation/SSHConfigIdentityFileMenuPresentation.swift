@@ -20,10 +20,11 @@ enum SSHConfigIdentityFileMenuPresentation {
         }
 
         return zip(options, names).map { option, name in
-            let duplicate = counts[name, default: 0] > 1
+            guard counts[name, default: 0] > 1 else {
+                return AppFormMenuItem(title: option.keyName, value: option)
+            }
             let detail = option.agentKey?.fingerprint ?? option.value
-            let title = duplicate ? "\(option.keyName) • \(detail)" : option.keyName
-            return AppFormMenuItem(title: title, value: option)
+            return AppFormMenuItem(title: "\(option.keyName) • \(detail)", value: option)
         }
     }
 }
