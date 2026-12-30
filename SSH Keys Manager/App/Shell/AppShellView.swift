@@ -42,7 +42,7 @@ struct AppShellView: View {
             .toolbar {
                 if model.isReadOnlyModeEnabled {
                     ToolbarItem(placement: .navigation) {
-                        ReadOnlyModeStatusBadge()
+                        ReadOnlyModeStatusBadge(disableReadOnlyMode: disableReadOnlyMode)
                             .padding(.leading, 16)
                     }
                     .sharedBackgroundVisibility(.hidden)
@@ -68,6 +68,15 @@ struct AppShellView: View {
         .sheet(item: $model.activeConfigSheet) { sheet in
             ConfigSheetContent(sheet: sheet, model: model)
         }
+    }
+
+    private func disableReadOnlyMode() {
+        model.isReadOnlyModeEnabled = false
+        model.notification = AppNotification(
+            message: "Read-only mode is off",
+            kind: .success,
+            fixedDuration: .seconds(1.5)
+        )
     }
 }
 
