@@ -36,6 +36,6 @@ final class AppScenePresenter {
 
     func presentSettings() {
         settingsWindowRequestedThisSession = true
-        openWindow?(id: "settings")
+        openWindow?(id: SettingsView.windowID)
     }
 }

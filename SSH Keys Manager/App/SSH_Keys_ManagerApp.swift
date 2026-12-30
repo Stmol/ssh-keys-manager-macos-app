@@ -49,7 +49,7 @@ struct SSH_Keys_ManagerApp: App {
             TabCommands(model: model)
         }
 
-        Window(SettingsView.windowTitle, id: "settings") {
+        Window(SettingsView.windowTitle, id: SettingsView.windowID) {
             SettingsView(model: model)
         }
         // The settings window is menu-opened only (owner decision, phase 6

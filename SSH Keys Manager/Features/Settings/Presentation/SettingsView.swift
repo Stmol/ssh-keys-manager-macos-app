@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 struct SettingsView: View {
-    /// Title of the settings window; the app delegate matches it to apply window sizing.
+    static let windowID = "settings"
     static let windowTitle = "SSH Keys Manager Settings"
 
     @Bindable var model: AppModel
