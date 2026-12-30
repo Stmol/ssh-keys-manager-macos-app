@@ -3,7 +3,7 @@ import SwiftUI
 
 struct SSHDirectoryPathRow: View {
     @Bindable var model: AppModel
-    @State private var selectionError: String?
+    @State private var selectionError: AppModel.PathSelectionError?
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -21,7 +21,7 @@ struct SSHDirectoryPathRow: View {
         }
 
         if let selectionError {
-            ExternalToolWarning(message: selectionError)
+            ExternalToolWarning(message: selectionError.message())
         }
     }
 

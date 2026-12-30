@@ -35,15 +35,19 @@ enum ExternalToolStatus: Sendable {
     }
 
     nonisolated var warningMessage: String? {
+        warningMessage(using: .shared)
+    }
+
+    nonisolated func warningMessage(using localization: L10n) -> String? {
         switch self {
         case .available:
             nil
         case .missing(let path):
-            L10n.text("ssh-keygen was not found at \(ExternalToolPath.displayPath(for: path)). Choose the binary in Settings to enable key generation and passphrase changes.")
+            localization.resolve("ssh-keygen was not found at \(ExternalToolPath.displayPath(for: path)). Choose the binary in Settings to enable key generation and passphrase changes.")
         case .notExecutable(let path):
-            L10n.text("ssh-keygen at \(ExternalToolPath.displayPath(for: path)) is not executable. Choose a valid binary in Settings.")
+            localization.resolve("ssh-keygen at \(ExternalToolPath.displayPath(for: path)) is not executable. Choose a valid binary in Settings.")
         case .invalidBinary(let path):
-            L10n.text("The file at \(ExternalToolPath.displayPath(for: path)) does not behave like ssh-keygen. Choose the real ssh-keygen binary in Settings.")
+            localization.resolve("The file at \(ExternalToolPath.displayPath(for: path)) does not behave like ssh-keygen. Choose the real ssh-keygen binary in Settings.")
         }
     }
 }

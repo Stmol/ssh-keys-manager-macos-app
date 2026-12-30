@@ -3544,10 +3544,17 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertEqual(model.sshKeygenPath, previousPath)
         XCTAssertEqual(preferences.sshKeygenPath, previousPath)
         assertExternalToolStatus(model.sshKeygenStatus, is: .available, path: previousPath)
-        XCTAssertTrue(selectionError?.contains(invalidBinaryURL.lastPathComponent) == true)
+        XCTAssertTrue(selectionError?.message().contains(invalidBinaryURL.lastPathComponent) == true)
         let displayPath = ExternalToolPath.displayPath(for: invalidBinaryURL.path)
-        let warning = L10n.text("The file at \(displayPath) does not behave like ssh-keygen. Choose the real ssh-keygen binary in Settings.")
-        XCTAssertEqual(selectionError, L10n.text("Path unchanged. \(warning)"))
+        let resource: LocalizedStringResource = "The file at \(displayPath) does not behave like ssh-keygen. Choose the real ssh-keygen binary in Settings."
+        let warning = L10n.text(resource)
+        XCTAssertEqual(selectionError?.message(), L10n.text("Path unchanged. \(warning)"))
+        let localization = L10n(suiteName: suiteName)
+        for language in ["en", "ru"] {
+            localization.language = language
+            let detail = localization.resolve(resource)
+            XCTAssertEqual(selectionError?.message(using: localization), localization.resolve("Path unchanged. \(detail)"))
+        }
         XCTAssertNil(model.notification)
         let updates = await keyStorage.sshKeygenPathUpdatesSnapshot()
         XCTAssertEqual(updates, [])
@@ -3654,7 +3661,13 @@ final class SSHKeyStoreTests: XCTestCase {
         )
 
         let selectionError = await model.changeSSHDirectory(to: directory.appending(path: "missing").path)
-        XCTAssertEqual(selectionError, L10n.text("Couldn’t open the SSH directory. Choose a readable folder."))
+        let resource: LocalizedStringResource = "Couldn’t open the SSH directory. Choose a readable folder."
+        XCTAssertEqual(selectionError?.message(), L10n.text(resource))
+        let localization = L10n(suiteName: suiteName)
+        for language in ["en", "ru"] {
+            localization.language = language
+            XCTAssertEqual(selectionError?.message(using: localization), localization.resolve(resource))
+        }
         XCTAssertNil(model.notification)
         XCTAssertEqual(model.sshDirectoryPath, normalizedPath)
         XCTAssertEqual(preferences.sshDirectoryPath, normalizedPath)
