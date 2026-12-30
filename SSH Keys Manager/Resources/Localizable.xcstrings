@@ -8,6 +8,12 @@
             "state" : "translated",
             "value" : " и ИИ. Бесплатно, с открытым кодом."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " 和 AI。免费开源。"
+          }
         }
       }
     },
@@ -18,6 +24,12 @@
             "state" : "translated",
             "value" : " от "
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开发，作者为 "
+          }
         }
       }
     },
@@ -27,6 +39,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@\nЗакрыть"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@\n关闭"
           }
         }
       }
@@ -44,6 +62,12 @@
             "state" : "translated",
             "value" : "%1$@ (%2$lld)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$lld）"
+          }
         }
       }
     },
@@ -60,6 +84,12 @@
             "state" : "translated",
             "value" : "%1$@ не завершил работу за отведённое время (%2$lld с)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 未能在 %2$lld 秒内完成。"
+          }
         }
       }
     },
@@ -69,6 +99,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ — недопустимое имя параметра конфигурации SSH."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不是有效的 SSH 配置参数名。"
           }
         }
       }
@@ -80,6 +116,12 @@
             "state" : "translated",
             "value" : "Значение %@ не может содержать переносы строк."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的值不能包含换行符。"
+          }
         }
       }
     },
@@ -90,6 +132,12 @@
             "state" : "translated",
             "value" : "Ключ «%@» будет скопирован в системный буфер обмена. Любое приложение с доступом к буферу обмена сможет его прочитать."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥“%@”将复制到系统剪贴板。任何有权访问剪贴板的 App 都能读取此密钥。"
+          }
         }
       }
     },
@@ -99,6 +147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, но не удалось обновить список. Выберите «Обновить конфигурацию», чтобы повторить попытку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，但未能重新载入列表。请选取“刷新配置”以重试。"
           }
         }
       }
@@ -116,6 +170,12 @@
             "state" : "translated",
             "value" : "%1$@: %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：%2$@"
+          }
         }
       }
     },
@@ -131,6 +191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@. %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@。%2$@"
           }
         }
       }
@@ -180,6 +246,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld хоста"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 台主机"
                 }
               }
             }
@@ -236,6 +314,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 个密钥"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -288,6 +378,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 分钟"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -303,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбрано %1$lld из %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选择 %1$lld 项，共 %2$lld 项"
           }
         }
       }
@@ -356,6 +464,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 秒"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -365,6 +485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2 пробела"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 个空格"
           }
         }
       }
@@ -376,6 +502,12 @@
             "state" : "translated",
             "value" : "4 пробела"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 个空格"
+          }
         }
       }
     },
@@ -385,6 +517,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл ключа с именем «%@» уже существует."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存在名为“%@”的密钥文件。"
           }
         }
       }
@@ -396,6 +534,12 @@
             "state" : "translated",
             "value" : "Ключ с таким именем уже существует."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存在同名密钥。"
+          }
         }
       }
     },
@@ -405,6 +549,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для смены парольной фразы нужен закрытый ключ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改密码短语需要私钥。"
           }
         }
       }
@@ -416,6 +566,12 @@
             "state" : "translated",
             "value" : "Для изменения комментария нужен открытый ключ."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑注释需要公钥。"
+          }
         }
       }
     },
@@ -425,6 +581,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Допустимые типы открытых ключей"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接受的公钥类型"
           }
         }
       }
@@ -436,6 +598,12 @@
             "state" : "translated",
             "value" : "Действия с выбранной записью"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选条目的操作"
+          }
         }
       }
     },
@@ -445,6 +613,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Действия с выбранным ключом"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选密钥的操作"
           }
         }
       }
@@ -456,6 +630,12 @@
             "state" : "translated",
             "value" : "Добавить"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加"
+          }
         }
       }
     },
@@ -465,6 +645,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для начала добавьте запись о хосте."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先添加主机条目。"
           }
         }
       }
@@ -476,6 +662,12 @@
             "state" : "translated",
             "value" : "Добавьте парольную фразу к закрытому ключу."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为私钥添加密码短语。"
+          }
         }
       }
     },
@@ -485,6 +677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить хост"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加主机"
           }
         }
       }
@@ -496,6 +694,12 @@
             "state" : "translated",
             "value" : "Добавить запись о хосте"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加主机条目"
+          }
         }
       }
     },
@@ -505,6 +709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить запись о хосте…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加主机条目…"
           }
         }
       }
@@ -516,6 +726,12 @@
             "state" : "translated",
             "value" : "Добавить парольную фразу"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加密码短语"
+          }
         }
       }
     },
@@ -525,6 +741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить парольную фразу…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加密码短语…"
           }
         }
       }
@@ -536,6 +758,12 @@
             "state" : "translated",
             "value" : "Добавить параметр"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加参数"
+          }
         }
       }
     },
@@ -545,6 +773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить параметр конфигурации SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加 SSH 配置参数"
           }
         }
       }
@@ -556,6 +790,12 @@
             "state" : "translated",
             "value" : "Для «%@» добавлена парольная фраза"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已为“%@”添加密码短语"
+          }
         }
       }
     },
@@ -565,6 +805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Парольная фраза добавлена, но не удалось обновить ключи SSH: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加密码短语，但未能刷新 SSH 密钥：%@"
           }
         }
       }
@@ -576,6 +822,12 @@
             "state" : "translated",
             "value" : "В конфигурацию SSH добавлен хост «%@»"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将主机“%@”添加到 SSH 配置"
+          }
         }
       }
     },
@@ -585,6 +837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Путь к сокету агента или none"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代理套接字路径或 none"
           }
         }
       }
@@ -596,6 +854,12 @@
             "state" : "translated",
             "value" : "Все"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部"
+          }
         }
       }
     },
@@ -605,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Все (%lld)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部（%lld）"
           }
         }
       }
@@ -616,6 +886,12 @@
             "state" : "translated",
             "value" : "Все подпапки"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有子文件夹"
+          }
         }
       }
     },
@@ -625,6 +901,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешить вход по паролю"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许密码认证"
           }
         }
       }
@@ -636,6 +918,12 @@
             "state" : "translated",
             "value" : "Разрешить вход по открытому ключу"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许公钥认证"
+          }
         }
       }
     },
@@ -645,6 +933,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Можно просматривать и копировать ключи, а также создавать новые файлы ключей. Изменять и удалять существующие файлы нельзя."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许查看、复制和新建密钥文件，禁止修改或删除现有文件。"
           }
         }
       }
@@ -656,6 +950,12 @@
             "state" : "translated",
             "value" : "Разрешённые шифры"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许的加密算法"
+          }
         }
       }
     },
@@ -665,6 +965,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешённые алгоритмы ключей хоста"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许的主机密钥算法"
           }
         }
       }
@@ -676,6 +982,12 @@
             "state" : "translated",
             "value" : "Разрешённые алгоритмы MAC"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许的 MAC 算法"
+          }
         }
       }
     },
@@ -685,6 +997,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Искать ключи SSH также во вложенных папках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同时显示 SSH 密钥目录下各级子文件夹中的密钥。"
           }
         }
       }
@@ -696,6 +1014,12 @@
             "state" : "translated",
             "value" : "Добавить блок Host в конец конфигурации SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 SSH 配置末尾添加 Host 块"
+          }
         }
       }
     },
@@ -705,6 +1029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Применить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用"
           }
         }
       }
@@ -716,6 +1046,12 @@
             "state" : "translated",
             "value" : "Сертификат для аутентификации"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "认证证书"
+          }
         }
       }
     },
@@ -725,6 +1061,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Порядок методов аутентификации"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "认证方式顺序"
           }
         }
       }
@@ -736,6 +1078,12 @@
             "state" : "translated",
             "value" : "Автоматически добавлять ключи в агент"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动将密钥添加到代理"
+          }
         }
       }
     },
@@ -745,6 +1093,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Число резервных копий"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留的备份数"
           }
         }
       }
@@ -756,6 +1110,12 @@
             "state" : "translated",
             "value" : "Отменить"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -765,6 +1125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改"
           }
         }
       }
@@ -776,6 +1142,12 @@
             "state" : "translated",
             "value" : "Изменить парольную фразу"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改密码短语"
+          }
         }
       }
     },
@@ -785,6 +1157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить парольную фразу…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改密码短语…"
           }
         }
       }
@@ -796,6 +1174,12 @@
             "state" : "translated",
             "value" : "Измените парольную фразу закрытого ключа."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改私钥的密码短语。"
+          }
         }
       }
     },
@@ -805,6 +1189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для «%@» изменена парольная фраза"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更改“%@”的密码短语"
           }
         }
       }
@@ -816,6 +1206,12 @@
             "state" : "translated",
             "value" : "Парольная фраза изменена, но не удалось обновить ключи SSH: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更改密码短语，但未能刷新 SSH 密钥：%@"
+          }
         }
       }
     },
@@ -825,6 +1221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменения заменят выбранный блок Host в файле конфигурации."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改将替换配置文件中所选的 Host 块。"
           }
         }
       }
@@ -836,6 +1238,12 @@
             "state" : "translated",
             "value" : "Проверить доступность хостов"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查主机连通性"
+          }
         }
       }
     },
@@ -845,6 +1253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверять IP-адрес в known_hosts"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 known_hosts 中检查 IP 地址"
           }
         }
       }
@@ -856,6 +1270,12 @@
             "state" : "translated",
             "value" : "Проверить доступность хостов SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查 SSH 主机连通性"
+          }
         }
       }
     },
@@ -865,6 +1285,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверка доступности хостов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查主机连通性"
           }
         }
       }
@@ -876,6 +1302,12 @@
             "state" : "translated",
             "value" : "Проверка доступности хостов SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查 SSH 主机连通性"
+          }
         }
       }
     },
@@ -885,6 +1317,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите хост, чтобы посмотреть его параметры SSH."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择一个主机条目以查看其 SSH 配置字段。"
           }
         }
       }
@@ -896,6 +1334,12 @@
             "state" : "translated",
             "value" : "Выберите ключ в боковой панели, чтобы посмотреть сведения о нём."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在边栏中选择一个密钥以查看详细信息。"
+          }
         }
       }
     },
@@ -905,6 +1349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите действительный исполняемый файл ssh-keygen."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择有效的 ssh-keygen 可执行文件。"
           }
         }
       }
@@ -916,6 +1366,12 @@
             "state" : "translated",
             "value" : "Выбрать папку…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选取文件夹…"
+          }
         }
       }
     },
@@ -925,6 +1381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите, сколько резервных копий конфигурации хранить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择要保留的配置备份数量"
           }
         }
       }
@@ -936,6 +1398,12 @@
             "state" : "translated",
             "value" : "Выберите папку SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选取 SSH 目录"
+          }
         }
       }
     },
@@ -945,6 +1413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите исполняемый файл ssh-keygen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选取 ssh-keygen 可执行文件"
           }
         }
       }
@@ -956,6 +1430,12 @@
             "state" : "translated",
             "value" : "Если утилиты SSH недоступны по стандартным системным путям, укажите их исполняемые файлы."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果在默认系统路径下找不到 SSH 操作所需的工具，请选取相应的可执行文件。"
+          }
         }
       }
     },
@@ -965,6 +1445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите отступ для параметров в блоках Host."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 Host 块中各参数的缩进量。"
           }
         }
       }
@@ -976,6 +1462,12 @@
             "state" : "translated",
             "value" : "Выберите рабочую папку SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选取 SSH 工作目录"
+          }
         }
       }
     },
@@ -985,6 +1477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите исполняемый файл ssh-keygen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选取 ssh-keygen 可执行文件"
           }
         }
       }
@@ -996,6 +1494,12 @@
             "state" : "translated",
             "value" : "Выберите, когда удалять закрытые ключи из буфера обмена"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择何时清除剪贴板中的私钥"
+          }
         }
       }
     },
@@ -1005,6 +1509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите, где показывать значок приложения. В режиме «Только строка меню» главное окно скрывается при сворачивании."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 App 图标的显示位置。在“仅菜单栏”模式下，最小化主窗口会将其隐藏。"
           }
         }
       }
@@ -1016,6 +1526,12 @@
             "state" : "translated",
             "value" : "Выберите отступ для параметров в блоках Host — 2 или 4 пробела"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择在 Host 块的参数前缩进 2 个或 4 个空格"
+          }
         }
       }
     },
@@ -1025,6 +1541,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите, учитывать все подпапки или только выбранные"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择包含所有子文件夹还是仅包含所选子文件夹"
           }
         }
       }
@@ -1036,6 +1558,12 @@
             "state" : "translated",
             "value" : "Выберите подпапки для поиска ключей"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择要包含的子文件夹"
+          }
         }
       }
     },
@@ -1045,6 +1573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбрать…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选取…"
           }
         }
       }
@@ -1056,6 +1590,12 @@
             "state" : "translated",
             "value" : "Задержка очистки"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除前等待时间"
+          }
         }
       }
     },
@@ -1065,6 +1605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Очистить поиск"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除搜索"
           }
         }
       }
@@ -1076,6 +1622,12 @@
             "state" : "translated",
             "value" : "Защита буфера обмена"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剪贴板安全"
+          }
         }
       }
     },
@@ -1085,6 +1637,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Команда для подключения через прокси"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代理命令"
           }
         }
       }
@@ -1096,6 +1654,12 @@
             "state" : "translated",
             "value" : "Комментарий"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注释"
+          }
         }
       }
     },
@@ -1105,6 +1669,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Полная пара"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完整密钥对"
           }
         }
       }
@@ -1116,6 +1686,12 @@
             "state" : "translated",
             "value" : "Полные пары"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完整密钥对"
+          }
         }
       }
     },
@@ -1125,6 +1701,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Полные пары (%lld)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完整密钥对（%lld）"
           }
         }
       }
@@ -1136,6 +1718,12 @@
             "state" : "translated",
             "value" : "Конфигурация"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配置"
+          }
         }
       }
     },
@@ -1145,6 +1733,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Действия с записью конфигурации"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配置条目操作"
           }
         }
       }
@@ -1156,6 +1750,12 @@
             "state" : "translated",
             "value" : "Файл конфигурации пуст"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配置文件为空"
+          }
         }
       }
     },
@@ -1165,6 +1765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл конфигурации не найден"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到配置文件"
           }
         }
       }
@@ -1176,6 +1782,12 @@
             "state" : "translated",
             "value" : "Запрашивать подтверждение перед копированием закрытых ключей"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制私钥前确认"
+          }
         }
       }
     },
@@ -1185,6 +1797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повторите новую парольную фразу"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认新密码短语"
           }
         }
       }
@@ -1196,6 +1814,12 @@
             "state" : "translated",
             "value" : "Повторите парольную фразу"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认密码短语"
+          }
         }
       }
     },
@@ -1205,6 +1829,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Время ожидания подключения в секундах"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接超时时间（秒）"
           }
         }
       }
@@ -1216,6 +1846,12 @@
             "state" : "translated",
             "value" : "Скопировано в буфер обмена"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已复制到剪贴板"
+          }
         }
       }
     },
@@ -1226,6 +1862,12 @@
             "state" : "translated",
             "value" : "Скопировать"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制"
+          }
         }
       }
     },
@@ -1235,6 +1877,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать значение поля «%@»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制%@"
           }
         }
       }
@@ -1252,6 +1900,12 @@
             "state" : "translated",
             "value" : "Скопировать значение поля «%1$@» в буфер обмена\n%2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将%1$@复制到剪贴板\n%2$@"
+          }
         }
       }
     },
@@ -1261,6 +1915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать поле"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制字段"
           }
         }
       }
@@ -1272,6 +1932,12 @@
             "state" : "translated",
             "value" : "Скопировать отпечаток"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制指纹"
+          }
         }
       }
     },
@@ -1281,6 +1947,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать закрытый ключ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制私钥"
           }
         }
       }
@@ -1292,6 +1964,12 @@
             "state" : "translated",
             "value" : "Скопировать путь к закрытому ключу"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制私钥路径"
+          }
         }
       }
     },
@@ -1301,6 +1979,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать закрытый ключ в буфер обмена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将私钥复制到剪贴板"
           }
         }
       }
@@ -1312,6 +1996,12 @@
             "state" : "translated",
             "value" : "Скопировать закрытый ключ в буфер обмена?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要将私钥复制到剪贴板吗？"
+          }
         }
       }
     },
@@ -1321,6 +2011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать открытый ключ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制公钥"
           }
         }
       }
@@ -1332,6 +2028,12 @@
             "state" : "translated",
             "value" : "Скопировать путь к открытому ключу"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制公钥路径"
+          }
         }
       }
     },
@@ -1341,6 +2043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать открытый ключ в буфер обмена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将公钥复制到剪贴板"
           }
         }
       }
@@ -1394,6 +2102,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "未能完成对 %lld 台主机的检查"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1403,6 +2123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось изменить настройку значка приложения."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能更改 App 图标设置。"
           }
         }
       }
@@ -1414,6 +2140,12 @@
             "state" : "translated",
             "value" : "Не удалось скопировать закрытый ключ в буфер обмена. Повторите попытку."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能将私钥复制到剪贴板。请重试。"
+          }
         }
       }
     },
@@ -1423,6 +2155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось скопировать открытый ключ. Обновите список ключей и повторите попытку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能复制公钥。请刷新密钥后重试。"
           }
         }
       }
@@ -1434,6 +2172,12 @@
             "state" : "translated",
             "value" : "Не удалось скопировать в буфер обмена. Повторите попытку."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能复制到剪贴板。请重试。"
+          }
         }
       }
     },
@@ -1443,6 +2187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось открыть папку SSH. Выберите папку, доступную для чтения."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能打开 SSH 目录。请选择有读取权限的文件夹。"
           }
         }
       }
@@ -1454,6 +2204,12 @@
             "state" : "translated",
             "value" : "Не удалось прочитать закрытый ключ. Проверьте файл и права доступа к нему."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能读取私钥。请检查文件及其权限。"
+          }
         }
       }
     },
@@ -1463,6 +2219,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Создать конфигурацию"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建配置"
           }
         }
       }
@@ -1474,6 +2236,12 @@
             "state" : "translated",
             "value" : "Дата создания"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建日期"
+          }
         }
       }
     },
@@ -1483,6 +2251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сначала новые"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新创建的在前"
           }
         }
       }
@@ -1494,6 +2268,12 @@
             "state" : "translated",
             "value" : "Сначала старые"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最早创建的在前"
+          }
         }
       }
     },
@@ -1503,6 +2283,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Создан файл конфигурации SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已创建 SSH 配置文件"
           }
         }
       }
@@ -1514,6 +2300,12 @@
             "state" : "translated",
             "value" : "Текущая парольная фраза"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前密码短语"
+          }
         }
       }
     },
@@ -1523,6 +2315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пользовательское поле конфигурации SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义 SSH 配置字段"
           }
         }
       }
@@ -1534,6 +2332,12 @@
             "state" : "translated",
             "value" : "По умолчанию"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认"
+          }
         }
       }
     },
@@ -1543,6 +2347,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
           }
         }
       }
@@ -1554,6 +2364,12 @@
             "state" : "translated",
             "value" : "Удалить оба"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除两个文件"
+          }
         }
       }
     },
@@ -1563,6 +2379,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить запись"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除条目"
           }
         }
       }
@@ -1574,6 +2396,12 @@
             "state" : "translated",
             "value" : "Удалить запись…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除条目…"
+          }
         }
       }
     },
@@ -1583,6 +2411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить запись о хосте"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除主机条目"
           }
         }
       }
@@ -1594,6 +2428,12 @@
             "state" : "translated",
             "value" : "Удалить хост…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除主机…"
+          }
         }
       }
     },
@@ -1603,6 +2443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить ключ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除密钥"
           }
         }
       }
@@ -1614,6 +2460,12 @@
             "state" : "translated",
             "value" : "Удалить ключи"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除密钥"
+          }
         }
       }
     },
@@ -1623,6 +2475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить файлы этого ключа."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除此密钥的文件。"
           }
         }
       }
@@ -1634,6 +2492,12 @@
             "state" : "translated",
             "value" : "Удалить…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除…"
+          }
         }
       }
     },
@@ -1643,6 +2507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалено: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已删除“%@”"
           }
         }
       }
@@ -1654,6 +2524,12 @@
             "state" : "translated",
             "value" : "Из конфигурации SSH удалён хост «%@»"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已从 SSH 配置中删除主机“%@”"
+          }
         }
       }
     },
@@ -1663,6 +2539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Снять выделение со всех папок в списке"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消选择列表中的所有文件夹"
           }
         }
       }
@@ -1674,6 +2556,12 @@
             "state" : "translated",
             "value" : "Отключить интерактивные запросы"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停用交互式提示"
+          }
         }
       }
     },
@@ -1683,6 +2571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выключено"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已停用"
           }
         }
       }
@@ -1694,6 +2588,12 @@
             "state" : "translated",
             "value" : "Закрывает уведомление"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭通知"
+          }
         }
       }
     },
@@ -1703,6 +2603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dock и строка меню"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "程序坞和菜单栏"
           }
         }
       }
@@ -1714,6 +2620,12 @@
             "state" : "translated",
             "value" : "Только Dock"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅程序坞"
+          }
         }
       }
     },
@@ -1723,6 +2635,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Больше не спрашивать до перезапуска приложения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App 重新启动前不再询问"
           }
         }
       }
@@ -1734,6 +2652,12 @@
             "state" : "translated",
             "value" : "Закрытый ключ DSA"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DSA 私钥"
+          }
         }
       }
     },
@@ -1743,6 +2667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дублировать"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成副本"
           }
         }
       }
@@ -1754,6 +2684,12 @@
             "state" : "translated",
             "value" : "Дублировать ключ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成密钥副本"
+          }
         }
       }
     },
@@ -1763,6 +2699,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Имя файла копии ключа"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥副本文件名"
           }
         }
       }
@@ -1774,6 +2716,12 @@
             "state" : "translated",
             "value" : "Дублировать…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成副本…"
+          }
         }
       }
     },
@@ -1783,6 +2731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ключ скопирован, но не удалось обновить ключи SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已生成密钥副本，但未能刷新 SSH 密钥"
           }
         }
       }
@@ -1794,6 +2748,12 @@
             "state" : "translated",
             "value" : "Закрытый ключ EC"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EC 私钥"
+          }
         }
       }
     },
@@ -1803,6 +2763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить комментарий"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑注释"
           }
         }
       }
@@ -1814,6 +2780,12 @@
             "state" : "translated",
             "value" : "Изменить комментарий…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑注释…"
+          }
         }
       }
     },
@@ -1823,6 +2795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить запись…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑条目…"
           }
         }
       }
@@ -1834,6 +2812,12 @@
             "state" : "translated",
             "value" : "Изменить запись о хосте"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑主机条目"
+          }
         }
       }
     },
@@ -1843,6 +2827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить хост…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑主机…"
           }
         }
       }
@@ -1854,6 +2844,12 @@
             "state" : "translated",
             "value" : "Измените комментарий к открытому ключу."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑公钥的注释。"
+          }
         }
       }
     },
@@ -1863,6 +2859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑…"
           }
         }
       }
@@ -1874,6 +2876,12 @@
             "state" : "translated",
             "value" : "Включить сжатие"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启用压缩"
+          }
         }
       }
     },
@@ -1883,6 +2891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для продолжения введите псевдоним хоста."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入主机别名以继续。"
           }
         }
       }
@@ -1894,6 +2908,12 @@
             "state" : "translated",
             "value" : "Ошибка"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "错误"
+          }
         }
       }
     },
@@ -1903,6 +2923,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завершать работу при ошибке перенаправления"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转发失败时退出"
           }
         }
       }
@@ -1914,6 +2940,12 @@
             "state" : "translated",
             "value" : "Ожидался новый обычный файл ключа."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要一个新的常规密钥文件。"
+          }
         }
       }
     },
@@ -1923,6 +2955,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Внешние утилиты"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部工具"
           }
         }
       }
@@ -1940,6 +2978,12 @@
             "state" : "translated",
             "value" : "После переименования ключа не удалось обновить конфигурацию SSH: %1$@. Не удалось отменить переименование: %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名密钥后未能更新 SSH 配置：%1$@。回滚也失败了：%2$@"
+          }
         }
       }
     },
@@ -1949,6 +2993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Защита файлов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件保护"
           }
         }
       }
@@ -1960,6 +3010,12 @@
             "state" : "translated",
             "value" : "Фильтр"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "筛选"
+          }
         }
       }
     },
@@ -1969,6 +3025,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Фильтр хостов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "筛选主机"
           }
         }
       }
@@ -1980,6 +3042,12 @@
             "state" : "translated",
             "value" : "Фильтр ключей"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "筛选密钥"
+          }
         }
       }
     },
@@ -1989,6 +3057,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Фильтр ключей SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "筛选 SSH 密钥"
           }
         }
       }
@@ -2000,6 +3074,12 @@
             "state" : "translated",
             "value" : "Отпечаток"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指纹"
+          }
         }
       }
     },
@@ -2009,6 +3089,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перенаправлять ssh-agent"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转发 ssh-agent"
           }
         }
       }
@@ -2020,6 +3106,12 @@
             "state" : "translated",
             "value" : "Перенаправлять X11"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转发 X11"
+          }
         }
       }
     },
@@ -2029,6 +3121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Найден"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已找到"
           }
         }
       }
@@ -2040,6 +3138,12 @@
             "state" : "translated",
             "value" : "Сгенерировать"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成"
+          }
         }
       }
     },
@@ -2049,6 +3153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для начала сгенерируйте пару ключей."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先生成一对密钥。"
           }
         }
       }
@@ -2060,6 +3170,12 @@
             "state" : "translated",
             "value" : "Сгенерировать новую пару ключей SSH — закрытый и открытый"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成一对新的 SSH 私钥和公钥"
+          }
         }
       }
     },
@@ -2069,6 +3185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сгенерировать новый ключ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成新密钥"
           }
         }
       }
@@ -2080,6 +3202,12 @@
             "state" : "translated",
             "value" : "Сгенерировать новый ключ…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成新密钥…"
+          }
         }
       }
     },
@@ -2089,6 +3217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Создан ключ «%@»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已生成“%@”"
           }
         }
       }
@@ -2100,6 +3234,12 @@
             "state" : "translated",
             "value" : "Скрыть главное окно"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏主窗口"
+          }
         }
       }
     },
@@ -2109,6 +3249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Хост по возрастанию"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主机升序"
           }
         }
       }
@@ -2120,6 +3266,12 @@
             "state" : "translated",
             "value" : "Псевдоним хоста"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主机别名"
+          }
         }
       }
     },
@@ -2129,6 +3281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Псевдоним хоста не может содержать переносы строк."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主机别名不能包含换行符。"
           }
         }
       }
@@ -2140,6 +3298,12 @@
             "state" : "translated",
             "value" : "Укажите псевдоним хоста."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入主机别名。"
+          }
         }
       }
     },
@@ -2149,6 +3313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось проверить хост"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主机检查失败"
           }
         }
       }
@@ -2160,6 +3330,12 @@
             "state" : "translated",
             "value" : "Хост доступен"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主机可达"
+          }
         }
       }
     },
@@ -2169,6 +3345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Хост недоступен"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主机不可达"
           }
         }
       }
@@ -2180,6 +3362,12 @@
             "state" : "translated",
             "value" : "Режим проверки ключа хоста"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主机密钥检查模式"
+          }
         }
       }
     },
@@ -2189,6 +3377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Хост по убыванию"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主机降序"
           }
         }
       }
@@ -2200,6 +3394,12 @@
             "state" : "translated",
             "value" : "Типы ключей для аутентификации по хосту"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基于主机的认证所用的密钥类型"
+          }
         }
       }
     },
@@ -2209,6 +3409,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HostName по возрастанию"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HostName 升序"
           }
         }
       }
@@ -2220,6 +3426,12 @@
             "state" : "translated",
             "value" : "Для «%@» не задано значение HostName"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”的 HostName 为空"
+          }
         }
       }
     },
@@ -2229,6 +3441,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HostName по убыванию"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HostName 降序"
           }
         }
       }
@@ -2240,6 +3458,12 @@
             "state" : "translated",
             "value" : "Подключить другой файл конфигурации"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引入其他配置文件"
+          }
         }
       }
     },
@@ -2249,6 +3473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Учитывать подпапки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含子文件夹"
           }
         }
       }
@@ -2260,6 +3490,12 @@
             "state" : "translated",
             "value" : "Отступ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缩进"
+          }
         }
       }
     },
@@ -2269,6 +3505,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "inet, inet6 или any"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inet、inet6 或 any"
           }
         }
       }
@@ -2280,6 +3522,12 @@
             "state" : "translated",
             "value" : "Неверный исполняемый файл"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可执行文件无效"
+          }
         }
       }
     },
@@ -2289,6 +3537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Неверный формат открытого ключа."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公钥格式无效。"
           }
         }
       }
@@ -2300,6 +3554,12 @@
             "state" : "translated",
             "value" : "Цепочка промежуточных хостов"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳板主机链"
+          }
         }
       }
     },
@@ -2309,6 +3569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перед каждой перезаписью сохранять очередную резервную копию рядом с файлом конфигурации."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次覆盖配置文件前，在同一目录中新增一份备份。"
           }
         }
       }
@@ -2320,6 +3586,12 @@
             "state" : "translated",
             "value" : "Оставлять основное соединение открытым"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持主连接打开"
+          }
         }
       }
     },
@@ -2329,6 +3601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Оставьте только одно значение %@. Удалите или очистите лишние строки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅保留一个 %@ 值。请删除或清空多余的行。"
           }
         }
       }
@@ -2340,6 +3618,12 @@
             "state" : "translated",
             "value" : "Интервал проверки соединения в секундах"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保活间隔（秒）"
+          }
         }
       }
     },
@@ -2349,6 +3633,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Аутентификация Kerberos/GSSAPI"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kerberos/GSSAPI 认证"
           }
         }
       }
@@ -2360,6 +3650,12 @@
             "state" : "translated",
             "value" : "Действия с ключом"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥操作"
+          }
         }
       }
     },
@@ -2369,6 +3665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Алгоритмы обмена ключами"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥交换算法"
           }
         }
       }
@@ -2380,6 +3682,12 @@
             "state" : "translated",
             "value" : "Имя файла ключа"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥文件名"
+          }
         }
       }
     },
@@ -2389,6 +3697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тип ключа"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥类型"
           }
         }
       }
@@ -2400,6 +3714,12 @@
             "state" : "translated",
             "value" : "Аутентификация с интерактивным вводом"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘交互式认证"
+          }
         }
       }
     },
@@ -2409,6 +3729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ключи"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥"
           }
         }
       }
@@ -2420,6 +3746,12 @@
             "state" : "translated",
             "value" : "Команда для получения известных хостов"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取已知主机的命令"
+          }
         }
       }
     },
@@ -2429,6 +3761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Псевдоним в known_hosts"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "known_hosts 中的别名"
           }
         }
       }
@@ -2440,6 +3778,12 @@
             "state" : "translated",
             "value" : "Показывать ключи SSH из вложенных папок"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列出 SSH 密钥目录下子文件夹中的密钥"
+          }
         }
       }
     },
@@ -2449,6 +3793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Загрузка конфигурации SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入 SSH 配置"
           }
         }
       }
@@ -2460,6 +3810,12 @@
             "state" : "translated",
             "value" : "Загрузка конфигурации SSH…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入 SSH 配置…"
+          }
         }
       }
     },
@@ -2469,6 +3825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Загрузка ключей SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入 SSH 密钥"
           }
         }
       }
@@ -2480,6 +3842,12 @@
             "state" : "translated",
             "value" : "Загрузка ключей SSH…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入 SSH 密钥…"
+          }
         }
       }
     },
@@ -2489,6 +3857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Загрузка ключей SSH…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入 SSH 密钥…"
           }
         }
       }
@@ -2500,6 +3874,12 @@
             "state" : "translated",
             "value" : "Локальный адрес привязки"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地绑定地址"
+          }
         }
       }
     },
@@ -2509,6 +3889,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Локальный интерфейс привязки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地绑定接口"
           }
         }
       }
@@ -2520,6 +3906,12 @@
             "state" : "translated",
             "value" : "Перенаправление локального порта"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地端口转发"
+          }
         }
       }
     },
@@ -2529,6 +3921,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Локальный SOCKS-прокси"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地 SOCKS 代理"
           }
         }
       }
@@ -2540,6 +3938,12 @@
             "state" : "translated",
             "value" : "Строка меню"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏"
+          }
         }
       }
     },
@@ -2549,6 +3953,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Только строка меню"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅菜单栏"
           }
         }
       }
@@ -2560,6 +3970,12 @@
             "state" : "translated",
             "value" : "Лимит запросов keepalive без ответа"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保活请求无响应次数上限"
+          }
         }
       }
     },
@@ -2569,6 +3985,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отсутствует"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺失"
           }
         }
       }
@@ -2580,6 +4002,12 @@
             "state" : "translated",
             "value" : "Другие действия"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多操作"
+          }
         }
       }
     },
@@ -2589,6 +4017,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переместить параметр вниз"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下移参数"
           }
         }
       }
@@ -2600,6 +4034,12 @@
             "state" : "translated",
             "value" : "Переместить параметр вверх"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上移参数"
+          }
         }
       }
     },
@@ -2609,6 +4049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Режим основного соединения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接复用主控模式"
           }
         }
       }
@@ -2620,6 +4066,12 @@
             "state" : "translated",
             "value" : "Путь к сокету мультиплексирования"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接复用套接字路径"
+          }
         }
       }
     },
@@ -2629,6 +4081,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По имени от А до Я"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称升序"
           }
         }
       }
@@ -2640,6 +4098,12 @@
             "state" : "translated",
             "value" : "По имени от Я до А"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称降序"
+          }
         }
       }
     },
@@ -2649,6 +4113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Новая парольная фраза"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新密码短语"
           }
         }
       }
@@ -2660,6 +4130,12 @@
             "state" : "translated",
             "value" : "нет"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "否"
+          }
         }
       }
     },
@@ -2669,6 +4145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет комментария"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无注释"
           }
         }
       }
@@ -2680,6 +4162,12 @@
             "state" : "translated",
             "value" : "По вашему запросу папок не найдено."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有符合搜索条件的文件夹。"
+          }
         }
       }
     },
@@ -2689,6 +4177,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В файле %@ нет блоков Host. Чтобы добавить первый хост, нажмите «Добавить запись о хосте»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %@ 中未找到 Host 块。点按“添加主机条目”来添加第一台主机。"
           }
         }
       }
@@ -2700,6 +4194,12 @@
             "state" : "translated",
             "value" : "По вашему запросу хостов не найдено."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有符合搜索条件的主机。"
+          }
         }
       }
     },
@@ -2709,6 +4209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Хостов пока нет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无主机"
           }
         }
       }
@@ -2720,6 +4226,12 @@
             "state" : "translated",
             "value" : "Нет ключей, соответствующих запросу или фильтру."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有符合搜索或筛选条件的密钥。"
+          }
         }
       }
     },
@@ -2729,6 +4241,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет загруженных закрытых ключей"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可用的已载入私钥"
           }
         }
       }
@@ -2740,6 +4258,12 @@
             "state" : "translated",
             "value" : "Подходящих хостов нет"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的主机"
+          }
         }
       }
     },
@@ -2749,6 +4273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подходящих ключей нет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的密钥"
           }
         }
       }
@@ -2760,6 +4290,12 @@
             "state" : "translated",
             "value" : "Нет открытого ключа"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无公钥"
+          }
         }
       }
     },
@@ -2769,6 +4305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По пути %@ не найден файл конфигурации SSH."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %@ 未找到 SSH 配置文件。"
           }
         }
       }
@@ -2780,6 +4322,12 @@
             "state" : "translated",
             "value" : "В выбранной папке нет файла конфигурации SSH."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在所选文件夹中未找到 SSH 配置文件。"
+          }
         }
       }
     },
@@ -2789,6 +4337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В выбранной папке нет файла конфигурации SSH. Чтобы создать его, нажмите «Создать конфигурацию» на панели сведений."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在所选文件夹中未找到 SSH 配置文件。请点按详情区域中的“创建配置”来创建文件。"
           }
         }
       }
@@ -2800,6 +4354,12 @@
             "state" : "translated",
             "value" : "Ключи SSH не найдены"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到 SSH 密钥"
+          }
         }
       }
     },
@@ -2809,6 +4369,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ключей SSH пока нет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无 SSH 密钥"
           }
         }
       }
@@ -2820,6 +4386,12 @@
             "state" : "translated",
             "value" : "В папке ключей SSH нет вложенных папок."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 SSH 密钥目录中未找到子文件夹。"
+          }
         }
       }
     },
@@ -2829,6 +4401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет прав на выполнение"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不可执行"
           }
         }
       }
@@ -2840,6 +4418,12 @@
             "state" : "translated",
             "value" : "Выкл."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
         }
       }
     },
@@ -2849,6 +4433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отключено до перезапуска приложения. Включите этот параметр, чтобы снова запрашивать подтверждение."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关闭，下次启动 App 时将恢复。打开此选项可立即恢复确认提示。"
           }
         }
       }
@@ -2860,6 +4450,12 @@
             "state" : "translated",
             "value" : "Из файла конфигурации SSH будет удалён только блок Host, который начинается со строки %lld."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只会从 SSH 配置文件中移除从第 %lld 行开始的 Host 块。"
+          }
         }
       }
     },
@@ -2869,6 +4465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть папку SSH в Finder (нет файла конфигурации)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在访达中打开 SSH 目录（缺少配置文件）"
           }
         }
       }
@@ -2880,6 +4482,12 @@
             "state" : "translated",
             "value" : "Закрытый ключ OpenSSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenSSH 私钥"
+          }
         }
       }
     },
@@ -2889,6 +4497,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Операция недоступна."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法执行此操作。"
           }
         }
       }
@@ -2900,6 +4514,12 @@
             "state" : "translated",
             "value" : "Операция недоступна. Чтобы выполнить её, отключите режим «Только чтение»."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法执行此操作。请先退出只读模式。"
+          }
         }
       }
     },
@@ -2909,6 +4529,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Другие файлы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他文件"
           }
         }
       }
@@ -2920,6 +4546,12 @@
             "state" : "translated",
             "value" : "Другие файлы (%lld)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他文件（%lld）"
+          }
         }
       }
     },
@@ -2929,6 +4561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Парольная фраза"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码短语"
           }
         }
       }
@@ -2940,6 +4578,12 @@
             "state" : "translated",
             "value" : "Защита парольной фразой"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码短语保护"
+          }
         }
       }
     },
@@ -2949,6 +4593,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Парольные фразы не совпадают."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两次输入的密码短语不一致。"
           }
         }
       }
@@ -2960,6 +4610,12 @@
             "state" : "translated",
             "value" : "Число попыток ввода пароля"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码尝试次数"
+          }
         }
       }
     },
@@ -2969,6 +4625,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Путь не изменён. %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "路径未更改。%@"
           }
         }
       }
@@ -2980,6 +4642,12 @@
             "state" : "translated",
             "value" : "Подождите, пока приложение читает %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取 %@，请稍候。"
+          }
         }
       }
     },
@@ -2989,6 +4657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подождите, пока приложение загружает данные из выбранной папки SSH."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取所选 SSH 工作区，请稍候。"
           }
         }
       }
@@ -3000,6 +4674,12 @@
             "state" : "translated",
             "value" : "Для хоста %@ указан неверный порт"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的端口无效"
+          }
         }
       }
     },
@@ -3009,6 +4689,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запрещает редактировать, перезаписывать, переименовывать и удалять существующие файлы SSH."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "禁止编辑、覆盖、重命名或删除现有 SSH 文件。"
           }
         }
       }
@@ -3020,6 +4706,12 @@
             "state" : "translated",
             "value" : "Закрытый ключ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私钥"
+          }
         }
       }
     },
@@ -3029,6 +4721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Закрытый ключ скопирован. Очистка через %lld с"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私钥已复制，将在 %lld 秒后清除"
           }
         }
       }
@@ -3040,6 +4738,12 @@
             "state" : "translated",
             "value" : "По истечении этого времени приложение удалит закрытый ключ из буфера обмена, если вы не скопируете что-то ещё. Если выйти из приложения раньше, ключ останется в буфере обмена."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "经过这段时间后，App 会从剪贴板中清除私钥，除非你已复制其他内容。如果在计时结束前退出 App，剪贴板将不会被清空。"
+          }
         }
       }
     },
@@ -3049,6 +4753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Путь к закрытому ключу"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私钥路径"
           }
         }
       }
@@ -3060,6 +4770,12 @@
             "state" : "translated",
             "value" : "Путь к закрытому ключу"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私钥路径"
+          }
         }
       }
     },
@@ -3069,6 +4785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Закрытый ключ скопирован в буфер обмена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私钥已复制到剪贴板"
           }
         }
       }
@@ -3080,6 +4802,12 @@
             "state" : "translated",
             "value" : "Параметры"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参数"
+          }
         }
       }
     },
@@ -3089,6 +4817,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открытый ключ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公钥"
           }
         }
       }
@@ -3100,6 +4834,12 @@
             "state" : "translated",
             "value" : "Путь к открытому ключу"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公钥路径"
+          }
         }
       }
     },
@@ -3109,6 +4849,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открытый ключ скопирован в буфер обмена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公钥已复制到剪贴板"
           }
         }
       }
@@ -3120,6 +4866,12 @@
             "state" : "translated",
             "value" : "Завершить SSH Keys Manager"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 SSH Keys Manager"
+          }
         }
       }
     },
@@ -3129,6 +4881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Только чтение"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只读"
           }
         }
       }
@@ -3140,6 +4898,12 @@
             "state" : "translated",
             "value" : "В режиме «Только чтение» нельзя изменять существующие файлы, но можно создавать новые."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只读模式下无法更改现有文件，但仍可创建新文件。"
+          }
         }
       }
     },
@@ -3149,6 +4913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Режим «Только чтение» отключён"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只读模式已关闭"
           }
         }
       }
@@ -3160,6 +4930,12 @@
             "state" : "translated",
             "value" : "Фактический IP-адрес или DNS-имя"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实际 IP 地址或 DNS 名称"
+          }
         }
       }
     },
@@ -3169,6 +4945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обновить конфигурацию"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刷新配置"
           }
         }
       }
@@ -3180,6 +4962,12 @@
             "state" : "translated",
             "value" : "Обновить ключи"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刷新密钥"
+          }
         }
       }
     },
@@ -3189,6 +4977,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заново загрузить конфигурацию SSH с диска"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从磁盘重新载入 SSH 配置"
           }
         }
       }
@@ -3200,6 +4994,12 @@
             "state" : "translated",
             "value" : "Заново загрузить ключи SSH из выбранной папки"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从所选文件夹重新载入 SSH 密钥"
+          }
         }
       }
     },
@@ -3209,6 +5009,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обновить список хостов SSH, отсортировать его и проверить доступность хостов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刷新 SSH 主机列表、排序并检查主机连通性"
           }
         }
       }
@@ -3220,6 +5026,12 @@
             "state" : "translated",
             "value" : "Обновить, отсортировать и отфильтровать ключи SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刷新、排序和筛选 SSH 密钥"
+          }
         }
       }
     },
@@ -3229,6 +5041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалённая команда вместо оболочки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "执行远程命令而非启动 Shell"
           }
         }
       }
@@ -3240,6 +5058,12 @@
             "state" : "translated",
             "value" : "Перенаправление удалённого порта"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "远程端口转发"
+          }
         }
       }
     },
@@ -3249,6 +5073,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Имя пользователя на сервере"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "远程用户名"
           }
         }
       }
@@ -3260,6 +5090,12 @@
             "state" : "translated",
             "value" : "Удалить %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除 %@"
+          }
         }
       }
     },
@@ -3269,6 +5105,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить параметр"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除参数"
           }
         }
       }
@@ -3280,6 +5122,12 @@
             "state" : "translated",
             "value" : "Переименовать"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名"
+          }
         }
       }
     },
@@ -3289,6 +5137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переименовать ключ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名密钥"
           }
         }
       }
@@ -3300,6 +5154,12 @@
             "state" : "translated",
             "value" : "Переименовать файлы ключа и обновить ссылки на них в конфигурации SSH."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名密钥文件并更新 SSH 配置中的相应引用。"
+          }
         }
       }
     },
@@ -3309,6 +5169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переименовать…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名…"
           }
         }
       }
@@ -3320,6 +5186,12 @@
             "state" : "translated",
             "value" : "Ключ переименован, но не удалось обновить список ключей SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥已重命名，但未能刷新 SSH 密钥"
+          }
         }
       }
     },
@@ -3329,6 +5201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ключ SSH переименован"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 密钥已重命名"
           }
         }
       }
@@ -3340,6 +5218,12 @@
             "state" : "translated",
             "value" : "Запрашивать TTY"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请求分配 TTY"
+          }
         }
       }
     },
@@ -3349,6 +5233,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сбросить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还原"
           }
         }
       }
@@ -3360,6 +5250,12 @@
             "state" : "translated",
             "value" : "Восстановить стандартный системный путь"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还原为系统默认路径"
+          }
         }
       }
     },
@@ -3369,6 +5265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показать в Finder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在访达中显示"
           }
         }
       }
@@ -3380,6 +5282,12 @@
             "state" : "translated",
             "value" : "Показать ключ в Finder"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在访达中显示密钥"
+          }
         }
       }
     },
@@ -3389,6 +5297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показать конфигурацию SSH в Finder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在访达中显示 SSH 配置"
           }
         }
       }
@@ -3400,6 +5314,12 @@
             "state" : "translated",
             "value" : "Показать папку SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 SSH 目录"
+          }
         }
       }
     },
@@ -3409,6 +5329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показать папку SSH в Finder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在访达中显示 SSH 目录"
           }
         }
       }
@@ -3420,6 +5346,12 @@
             "state" : "translated",
             "value" : "Закрытый ключ RSA"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RSA 私钥"
+          }
         }
       }
     },
@@ -3429,6 +5361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储"
           }
         }
       }
@@ -3440,6 +5378,12 @@
             "state" : "translated",
             "value" : "Сохранить изменения"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储更改"
+          }
         }
       }
     },
@@ -3449,6 +5393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поиск папок"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索文件夹"
           }
         }
       }
@@ -3460,6 +5410,12 @@
             "state" : "translated",
             "value" : "Аппаратный ключ ECDSA"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ECDSA 安全密钥"
+          }
         }
       }
     },
@@ -3469,6 +5425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Аппаратный ключ ED25519"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ED25519 安全密钥"
           }
         }
       }
@@ -3480,6 +5442,12 @@
             "state" : "translated",
             "value" : "Выберите хост"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择主机"
+          }
         }
       }
     },
@@ -3489,6 +5457,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите ключ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择密钥"
           }
         }
       }
@@ -3500,6 +5474,12 @@
             "state" : "translated",
             "value" : "Выбрать всё"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全选"
+          }
         }
       }
     },
@@ -3509,6 +5489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбрать все папки в списке"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择列表中显示的所有文件夹"
           }
         }
       }
@@ -3520,6 +5506,12 @@
             "state" : "translated",
             "value" : "Выбрать путь к загруженному закрытому ключу"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择已载入的私钥路径"
+          }
         }
       }
     },
@@ -3529,6 +5521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Снять выделение"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消全选"
           }
         }
       }
@@ -3540,6 +5538,12 @@
             "state" : "translated",
             "value" : "Выбрать параметр конфигурации SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 SSH 配置参数"
+          }
         }
       }
     },
@@ -3549,6 +5553,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите папку с ключами SSH и файлом конфигурации SSH."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择包含 SSH 密钥和 SSH 配置文件的文件夹。"
           }
         }
       }
@@ -3560,6 +5570,12 @@
             "state" : "translated",
             "value" : "Выберите исполняемый файл ssh-keygen для создания ключей и изменения парольных фраз."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择用于生成密钥和更改密码短语的 ssh-keygen 可执行文件。"
+          }
         }
       }
     },
@@ -3569,6 +5585,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбранные папки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选文件夹"
           }
         }
       }
@@ -3580,6 +5602,12 @@
             "state" : "translated",
             "value" : "Выбранные папки"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选文件夹"
+          }
         }
       }
     },
@@ -3589,6 +5617,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Передавать локальные переменные окружения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送本地环境变量"
           }
         }
       }
@@ -3600,6 +5634,12 @@
             "state" : "translated",
             "value" : "Переменные, принимаемые сервером"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器接受的环境变量"
+          }
         }
       }
     },
@@ -3609,6 +5649,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задать переменную окружения на сервере"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置远程环境变量"
           }
         }
       }
@@ -3642,6 +5688,12 @@
             "state" : "translated",
             "value" : "Показать вкладку «%@»"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示%@"
+          }
         }
       }
     },
@@ -3651,6 +5703,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запрашивать подтверждение перед копированием закрытого ключа в буфер обмена."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将私钥复制到剪贴板前显示确认对话框。"
           }
         }
       }
@@ -3662,6 +5720,12 @@
             "state" : "translated",
             "value" : "Показывать значок приложения"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 App 图标"
+          }
         }
       }
     },
@@ -3671,6 +5735,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показать главное окно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示主窗口"
           }
         }
       }
@@ -3682,6 +5752,12 @@
             "state" : "translated",
             "value" : "Поставщик смарт-карт"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能卡提供程序"
+          }
         }
       }
     },
@@ -3691,6 +5767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Порядок сортировки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排序方式"
           }
         }
       }
@@ -3702,6 +5784,12 @@
             "state" : "translated",
             "value" : "Сортировать хосты в конфигурации SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对 SSH 配置中的主机排序"
+          }
         }
       }
     },
@@ -3711,6 +5799,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сортировать ключи SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对 SSH 密钥排序"
           }
         }
       }
@@ -3722,6 +5816,12 @@
             "state" : "translated",
             "value" : "Конфигурация SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 配置"
+          }
         }
       }
     },
@@ -3731,6 +5831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Резервные копии конфигурации SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 配置备份"
           }
         }
       }
@@ -3742,6 +5848,12 @@
             "state" : "translated",
             "value" : "Конфигурация SSH изменилась. Загрузите её заново и снова выберите запись."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 配置已更改。请重新载入配置并再次选择该条目。"
+          }
         }
       }
     },
@@ -3751,6 +5863,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По пути %@ нет файла конфигурации SSH."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 处不存在 SSH 配置文件。"
           }
         }
       }
@@ -3762,6 +5880,12 @@
             "state" : "translated",
             "value" : "Форматирование конфигурации SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 配置格式"
+          }
         }
       }
     },
@@ -3771,6 +5895,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Конфигурация SSH недоступна"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 配置不可用"
           }
         }
       }
@@ -3782,6 +5912,12 @@
             "state" : "translated",
             "value" : "Управляющий символ SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 转义字符"
+          }
         }
       }
     },
@@ -3791,6 +5927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Исполняемый файл ssh-keygen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ssh-keygen 可执行文件"
           }
         }
       }
@@ -3802,6 +5944,12 @@
             "state" : "translated",
             "value" : "Ключи SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 密钥"
+          }
         }
       }
     },
@@ -3812,12 +5960,24 @@
             "state" : "translated",
             "value" : "Папка ключей SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 密钥目录"
+          }
         }
       }
     },
     "SSH Keys Manager" : {
       "localizations" : {
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH Keys Manager"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "SSH Keys Manager"
@@ -3831,6 +5991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настройки SSH Keys Manager"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH Keys Manager 设置"
           }
         }
       }
@@ -3848,6 +6014,12 @@
             "state" : "translated",
             "value" : "SSH Keys Manager. %1$@. %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH Keys Manager。%1$@。%2$@"
+          }
         }
       }
     },
@@ -3857,6 +6029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ключи SSH недоступны"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 密钥不可用"
           }
         }
       }
@@ -3868,6 +6046,12 @@
             "state" : "translated",
             "value" : "Уровень журналирования SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 日志级别"
+          }
         }
       }
     },
@@ -3877,6 +6061,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Порт SSH, по умолчанию 22"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 端口，默认为 22"
           }
         }
       }
@@ -3888,6 +6078,12 @@
             "state" : "translated",
             "value" : "Режим туннеля SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 隧道模式"
+          }
         }
       }
     },
@@ -3897,6 +6093,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл ssh-keygen по пути %@ нельзя выполнить. Выберите подходящий исполняемый файл в настройках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 处的 ssh-keygen 不可执行。请在“设置”中选择有效的可执行文件。"
           }
         }
       }
@@ -3908,6 +6110,12 @@
             "state" : "translated",
             "value" : "Программа ssh-keygen недоступна. Выберите подходящий исполняемый файл в настройках."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ssh-keygen 不可用。请在“设置”中选择有效的可执行文件。"
+          }
         }
       }
     },
@@ -3917,6 +6125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Состояние ssh-keygen: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ssh-keygen 状态：%@"
           }
         }
       }
@@ -3928,6 +6142,12 @@
             "state" : "translated",
             "value" : "По пути %@ не найден ssh-keygen. Чтобы создавать ключи и менять парольные фразы, выберите исполняемый файл в настройках."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %@ 未找到 ssh-keygen。请在“设置”中选择可执行文件，以便生成密钥和更改密码短语。"
+          }
         }
       }
     },
@@ -3937,6 +6157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Какие подпапки учитывать"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要包含的子文件夹"
           }
         }
       }
@@ -3948,6 +6174,12 @@
             "state" : "translated",
             "value" : "Готово"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成功"
+          }
         }
       }
     },
@@ -3957,6 +6189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Приложение показывает ключи SSH из этой папки и позволяет управлять ими."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 会列出并管理此文件夹中的 SSH 密钥。"
           }
         }
       }
@@ -3968,6 +6206,12 @@
             "state" : "translated",
             "value" : "Значок приложения виден только в строке меню. При закрытии или сворачивании главное окно скрывается. Приложение продолжает работать."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 图标仅显示在菜单栏中，不显示在程序坞中。关闭或最小化主窗口会隐藏窗口，App 将继续运行。"
+          }
         }
       }
     },
@@ -3977,6 +6221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Значок приложения виден в Dock и строке меню. Окно сворачивается в Dock. После закрытия окна приложение продолжает работать."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 图标显示在程序坞和菜单栏中。窗口会最小化到程序坞。关闭窗口后，App 将继续运行。"
           }
         }
       }
@@ -3988,6 +6238,12 @@
             "state" : "translated",
             "value" : "Значок приложения виден в Dock. Окно сворачивается в Dock. После закрытия окна приложение продолжает работать."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 图标显示在程序坞中。窗口会最小化到程序坞。关闭窗口后，App 将继续运行。"
+          }
         }
       }
     },
@@ -3997,6 +6253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл по пути %@ не прошёл проверку ssh-keygen. Выберите в настройках подлинный исполняемый файл ssh-keygen."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 处的文件运行方式与 ssh-keygen 不符。请在“设置”中选择真正的 ssh-keygen 可执行文件。"
           }
         }
       }
@@ -4008,6 +6270,12 @@
             "state" : "translated",
             "value" : "Файл ключа не существует: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥文件不存在：%@"
+          }
         }
       }
     },
@@ -4017,6 +6285,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Имя ключа не может быть пустым."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥名称不能为空。"
           }
         }
       }
@@ -4028,6 +6302,12 @@
             "state" : "translated",
             "value" : "Новый блок Host будет добавлен в конец файла конфигурации после пустой строки."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的 Host 块将添加到配置文件末尾，前面会留一个空行。"
+          }
         }
       }
     },
@@ -4037,6 +6317,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файлы закрытого и открытого ключей будут скопированы. У копии открытого ключа будет то же имя с расширением .pub."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将复制私钥和公钥文件。公钥副本将使用相同的名称，并加上 .pub 扩展名。"
           }
         }
       }
@@ -4048,6 +6334,12 @@
             "state" : "translated",
             "value" : "Файл закрытого ключа будет скопирован с новым именем."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将使用新名称复制私钥文件。"
+          }
         }
       }
     },
@@ -4057,6 +6349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл закрытого ключа будет переименован."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将重命名私钥文件。"
           }
         }
       }
@@ -4068,6 +6366,12 @@
             "state" : "translated",
             "value" : "Закрытый ключ получит это имя, а открытый — то же имя с расширением .pub."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私钥将使用此名称。公钥将重命名为相同的名称，并加上 .pub 扩展名。"
+          }
         }
       }
     },
@@ -4077,6 +6381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл открытого ключа имеет неверный формат или недоступен для чтения."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公钥文件无效或无法读取。"
           }
         }
       }
@@ -4088,6 +6398,12 @@
             "state" : "translated",
             "value" : "Файл открытого ключа будет скопирован. Если расширение .pub не указано, оно добавится автоматически."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将复制公钥文件。如果未指定 .pub 扩展名，将自动添加。"
+          }
         }
       }
     },
@@ -4097,6 +6413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл открытого ключа будет переименован. Если расширение .pub не указано, оно добавится автоматически."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将重命名公钥文件。如果未指定 .pub 扩展名，将自动添加。"
           }
         }
       }
@@ -4108,6 +6430,12 @@
             "state" : "translated",
             "value" : "Путь SSH не указывает на папку: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 路径指向的不是文件夹：%@"
+          }
         }
       }
     },
@@ -4117,6 +6445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Рабочая папка SSH не существует: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 工作目录不存在：%@"
           }
         }
       }
@@ -4128,6 +6462,12 @@
             "state" : "translated",
             "value" : "Рабочая папка SSH недоступна для чтения: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取 SSH 工作目录：%@"
+          }
         }
       }
     },
@@ -4137,6 +6477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Путь к рабочей папке SSH не указывает на папку: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 工作区路径指向的不是文件夹：%@"
           }
         }
       }
@@ -4148,6 +6494,12 @@
             "state" : "translated",
             "value" : "Нет файлов ключей для удаления. Возможно, их удалили вне приложения."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可删除的密钥文件。它们可能已在 App 外被移除。"
+          }
         }
       }
     },
@@ -4157,6 +6509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет файлов ключей для переименования."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可重命名的密钥文件。"
           }
         }
       }
@@ -4168,6 +6526,12 @@
             "state" : "translated",
             "value" : "Оба файла ключей будут безвозвратно удалены с диска."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此操作将从磁盘永久删除这两个密钥文件。"
+          }
         }
       }
     },
@@ -4177,6 +6541,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл закрытого ключа будет безвозвратно удалён с диска."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此操作将从磁盘永久删除私钥文件。"
           }
         }
       }
@@ -4188,6 +6558,12 @@
             "state" : "translated",
             "value" : "Файл открытого ключа будет безвозвратно удалён с диска."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此操作将从磁盘永久删除公钥文件。"
+          }
         }
       }
     },
@@ -4197,6 +6573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет файла закрытого ключа."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此密钥没有对应的私钥文件。"
           }
         }
       }
@@ -4208,6 +6590,12 @@
             "state" : "translated",
             "value" : "Нет файла открытого ключа."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此密钥没有对应的公钥文件。"
+          }
         }
       }
     },
@@ -4217,6 +6605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Это имя зарезервировано для конфигурации SSH."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此名称保留给 SSH 配置使用。"
           }
         }
       }
@@ -4228,6 +6622,12 @@
             "state" : "translated",
             "value" : "Доверенное перенаправление X11"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受信任的 X11 转发"
+          }
         }
       }
     },
@@ -4237,6 +6637,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Устройства туннеля"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隧道设备"
           }
         }
       }
@@ -4248,6 +6654,12 @@
             "state" : "translated",
             "value" : "Отключить режим «Только чтение»"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭只读模式"
+          }
         }
       }
     },
@@ -4257,6 +6669,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тип"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "类型"
           }
         }
       }
@@ -4268,6 +6686,12 @@
             "state" : "translated",
             "value" : "Не удалось добавить парольную фразу для %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能为 %@ 添加密码短语"
+          }
         }
       }
     },
@@ -4277,6 +6701,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось добавить хост в конфигурацию SSH: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能在 SSH 配置中添加主机：%@"
           }
         }
       }
@@ -4288,6 +6718,12 @@
             "state" : "translated",
             "value" : "Не удалось выделить псевдотерминал: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能分配伪终端：%@"
+          }
         }
       }
     },
@@ -4297,6 +6733,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось изменить парольную фразу для %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能更改 %@ 的密码短语"
           }
         }
       }
@@ -4308,6 +6750,12 @@
             "state" : "translated",
             "value" : "Не удалось изменить парольную фразу ключа: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能更改密钥的密码短语：%@"
+          }
         }
       }
     },
@@ -4318,6 +6766,12 @@
             "state" : "translated",
             "value" : "Не удалось изменить парольную фразу ключа."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能更改密钥的密码短语。"
+          }
         }
       }
     },
@@ -4327,6 +6781,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось создать конфигурацию SSH: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能创建 SSH 配置：%@"
           }
         }
       }
@@ -4344,6 +6804,12 @@
             "state" : "translated",
             "value" : "Не удалось удалить %1$@: %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能删除 %1$@：%2$@"
+          }
         }
       }
     },
@@ -4360,6 +6826,12 @@
             "state" : "translated",
             "value" : "Не удалось создать копию %1$@: %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能为“%1$@”生成副本：%2$@"
+          }
         }
       }
     },
@@ -4369,6 +6841,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось создать ключ SSH: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能生成 SSH 密钥：%@"
           }
         }
       }
@@ -4380,6 +6858,12 @@
             "state" : "translated",
             "value" : "Не удалось создать ключ SSH."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能生成 SSH 密钥。"
+          }
         }
       }
     },
@@ -4389,6 +6873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось загрузить конфигурацию"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能载入配置"
           }
         }
       }
@@ -4400,6 +6890,12 @@
             "state" : "translated",
             "value" : "Не удалось загрузить конфигурацию SSH: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能载入 SSH 配置：%@"
+          }
         }
       }
     },
@@ -4409,6 +6905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось загрузить ключи SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能载入 SSH 密钥"
           }
         }
       }
@@ -4420,6 +6922,12 @@
             "state" : "translated",
             "value" : "Не удалось загрузить ключи SSH"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能载入 SSH 密钥"
+          }
         }
       }
     },
@@ -4429,6 +6937,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось загрузить ключи SSH: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能载入 SSH 密钥：%@"
           }
         }
       }
@@ -4446,6 +6960,12 @@
             "state" : "translated",
             "value" : "Не удалось переименовать %1$@: %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能重命名 %1$@：%2$@"
+          }
         }
       }
     },
@@ -4462,6 +6982,12 @@
             "state" : "translated",
             "value" : "Не удалось обновить комментарий для %1$@: %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能更新 %1$@ 的注释：%2$@"
+          }
         }
       }
     },
@@ -4471,6 +6997,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось обновить хост в конфигурации SSH: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能更新 SSH 配置中的主机：%@"
           }
         }
       }
@@ -4482,6 +7014,12 @@
             "state" : "translated",
             "value" : "Недоступно"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不可用"
+          }
         }
       }
     },
@@ -4491,6 +7029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Недоступно в режиме «Только чтение»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在只读模式下不可用"
           }
         }
       }
@@ -4502,6 +7046,12 @@
             "state" : "translated",
             "value" : "Маска прав доступа к Unix-сокету"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unix 套接字权限掩码"
+          }
         }
       }
     },
@@ -4511,6 +7061,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалять файл сокета перед привязкой"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "绑定前移除套接字文件"
           }
         }
       }
@@ -4522,6 +7078,12 @@
             "state" : "translated",
             "value" : "Обновлять ключи хоста"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新主机密钥"
+          }
         }
       }
     },
@@ -4531,6 +7093,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Комментарий обновлён, но не удалось обновить список ключей SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注释已更新，但未能刷新 SSH 密钥"
           }
         }
       }
@@ -4542,6 +7110,12 @@
             "state" : "translated",
             "value" : "В конфигурации SSH обновлён хост %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更新 SSH 配置中的主机 %@"
+          }
         }
       }
     },
@@ -4551,6 +7125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Использовать %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 %@"
           }
         }
       }
@@ -4562,6 +7142,12 @@
             "state" : "translated",
             "value" : "Укажите имя файла без разделителей пути и расширения .pub."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件名不能包含路径分隔符，也不能以 .pub 结尾。"
+          }
         }
       }
     },
@@ -4571,6 +7157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Укажите имя файла без разделителей пути."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件名不能包含路径分隔符。"
           }
         }
       }
@@ -4582,6 +7174,12 @@
             "state" : "translated",
             "value" : "Выбрать файл"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用此可执行文件"
+          }
         }
       }
     },
@@ -4591,6 +7189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбрать папку"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用此文件夹"
           }
         }
       }
@@ -4602,6 +7206,12 @@
             "state" : "translated",
             "value" : "Использовать только указанные ключи"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅使用已配置的身份"
+          }
         }
       }
     },
@@ -4611,6 +7221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Значение"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "值"
           }
         }
       }
@@ -4622,6 +7238,12 @@
             "state" : "translated",
             "value" : "Проверять ключи по записям SSHFP в DNS"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 DNS SSHFP 记录验证密钥"
+          }
         }
       }
     },
@@ -4631,6 +7253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сделано с "
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用"
           }
         }
       }
@@ -4642,6 +7270,12 @@
             "state" : "translated",
             "value" : "Предупреждение"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "警告"
+          }
         }
       }
     },
@@ -4652,6 +7286,12 @@
             "state" : "translated",
             "value" : "Путь к xauth"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xauth 路径"
+          }
         }
       }
     },
@@ -4661,6 +7301,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "да"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "是"
           }
         }
       }
