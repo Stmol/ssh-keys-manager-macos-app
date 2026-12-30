@@ -2073,6 +2073,30 @@ final class SSHKeyStoreTests: XCTestCase {
         }
     }
 
+    func testStoredKeygenErrorsRelocalizeNestedReasonsAndPreserveToolOutput() throws {
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let localization = L10n(suiteName: suite)
+        let path = "/tmp/ssh-keygen"
+        let timeout = SSHKeyStoreError.keyGenerationFailed(.underlying(ProcessRunnerError.timedOut(path, 60)))
+        let terminal = SSHKeyStoreError.passphraseChangeFailed(.underlying(ProcessRunnerError.pseudoTerminalUnavailable(EIO)))
+        let file = SSHKeyStoreError.keyGenerationFailed(.expectedRegularFile)
+        let output = "Expected a new regular key file."
+        let external = SSHKeyStoreError.keyGenerationFailed(.output(output))
+
+        for language in ["en", "ru"] {
+            localization.language = language
+            let timeoutDetail = localization.resolve("\(path) did not finish within \(60) seconds.")
+            let terminalDetail = localization.resolve("Unable to allocate a pseudo-terminal: \(String(cString: strerror(EIO)))")
+            let fileDetail = localization.resolve("Expected a new regular key file.")
+            XCTAssertEqual(timeout.message(using: localization), localization.resolve("Unable to generate the SSH key: \(timeoutDetail)"))
+            XCTAssertEqual(terminal.message(using: localization), localization.resolve("Unable to change the key passphrase: \(terminalDetail)"))
+            XCTAssertEqual(file.message(using: localization), localization.resolve("Unable to generate the SSH key: \(fileDetail)"))
+            XCTAssertEqual(external.message(using: localization), localization.resolve("Unable to generate the SSH key: \(output)"))
+        }
+    }
+
     func testGenerateKeyRemovesPartialFilesWhenSSHKeygenFails() async throws {
         let directory = try makeTemporaryDirectory()
         let failingSSHKeygenURL = try writeFailingSSHKeygenScript(in: directory)
@@ -2087,7 +2111,7 @@ final class SSHKeyStoreTests: XCTestCase {
             _ = try await SSHKeyStore(sshKeygenURL: failingSSHKeygenURL).generateKey(request, in: directory.path)
             XCTFail("Expected an error, but none was thrown")
         } catch {
-            guard case SSHKeyStoreError.keyGenerationFailed(let message) = error else {
+            guard case SSHKeyStoreError.keyGenerationFailed(.output(let message)) = error else {
                 XCTFail("Expected keyGenerationFailed, got \(error)")
                 return
             }

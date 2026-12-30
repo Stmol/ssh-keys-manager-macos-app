@@ -443,12 +443,12 @@ struct SSHKeyStore: @unchecked Sendable {
 
             guard result.terminationStatus == 0 else {
                 let message = result.standardError.isEmpty ? result.standardOutput : result.standardError
-                throw SSHKeyStoreError.keyGenerationFailed(message)
+                throw SSHKeyStoreError.keyGenerationFailed(.output(message))
             }
         } catch let error as SSHKeyStoreError {
             throw error
         } catch {
-            throw SSHKeyStoreError.keyGenerationFailed(error.localizedDescription)
+            throw SSHKeyStoreError.keyGenerationFailed(.underlying(error))
         }
     }
 
@@ -470,12 +470,12 @@ struct SSHKeyStore: @unchecked Sendable {
 
             guard result.terminationStatus == 0 else {
                 let message = result.standardError.isEmpty ? result.standardOutput : result.standardError
-                throw SSHKeyStoreError.passphraseChangeFailed(message)
+                throw SSHKeyStoreError.passphraseChangeFailed(.output(message))
             }
         } catch let error as SSHKeyStoreError {
             throw error
         } catch {
-            throw SSHKeyStoreError.passphraseChangeFailed(error.localizedDescription)
+            throw SSHKeyStoreError.passphraseChangeFailed(.underlying(error))
         }
     }
 
@@ -541,7 +541,7 @@ struct SSHKeyStore: @unchecked Sendable {
             let attributes = try fileManager.attributesOfItem(atPath: file.path)
             guard attributes[.type] as? FileAttributeType == .typeRegular,
                   attributes[.referenceCount] as? Int == 1 else {
-                throw SSHKeyStoreError.keyGenerationFailed(L10n.text("Expected a new regular key file."))
+                throw SSHKeyStoreError.keyGenerationFailed(.expectedRegularFile)
             }
             try fileManager.setAttributes([.posixPermissions: permissions], ofItemAtPath: file.path)
         }
