@@ -38,7 +38,7 @@ repo_root="$(cd "$script_dir/.." && pwd)"
 project_path="$repo_root/SSH Keys Manager.xcodeproj"
 scheme="SSH Keys Manager"
 build_root="$repo_root/build/release"
-derived_data_path="/tmp/ssh-keys-manager-release-derived-data"
+derived_data_path="$build_root/DerivedData"
 product_dir="$derived_data_path/Build/Products/$configuration"
 artifact_dir="$build_root/Products/$configuration"
 app_name="SSH Keys Manager.app"
@@ -57,7 +57,7 @@ fail() {
   exit 1
 }
 
-for command_name in xcodebuild hdiutil ditto git; do
+for command_name in xcodebuild ditto git; do
   command -v "$command_name" >/dev/null 2>&1 || fail "Missing required command: $command_name"
 done
 
@@ -121,12 +121,12 @@ fi
 
 info "Creating DMG at $dmg_path"
 rm -f "$dmg_path"
-hdiutil create \
-  -volname "SSH Keys Manager" \
-  -srcfolder "$stage_root" \
-  -ov \
-  -format UDZO \
-  "$dmg_path"
+# macOS 27 replaces hdiutil create. Older runners still need hdiutil.
+if diskutil image create from --help >/dev/null 2>&1; then
+  diskutil image create from --volumeName "SSH Keys Manager" --format UDZO "$stage_root" "$dmg_path"
+else
+  hdiutil create -volname "SSH Keys Manager" -srcfolder "$stage_root" -format UDZO "$dmg_path"
+fi
 
 info "DMG ready"
 echo "$dmg_path"

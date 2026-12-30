@@ -11,11 +11,7 @@ permissions:
 
 jobs:
   build-release:
-    runs-on: macos-latest
-
-    env:
-      TAG_NAME: ${{ github.ref_name }}
-      VERSION: ${{ startsWith(github.ref_name, 'v') && github.ref_name || format('v{0}', github.ref_name) }}
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && 'macos-26' || 'macos-latest' }}
 
     steps:
       - name: Checkout repository
@@ -23,16 +19,48 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Read the app version and prepare release notes
+        shell: bash
+        run: |
+          version=$(xcodebuild -project "SSH Keys Manager.xcodeproj" -scheme "SSH Keys Manager" \
+            -configuration Release -destination 'generic/platform=macOS' -showBuildSettings |
+            awk '$1 == "MARKETING_VERSION" { print $3 }' | sort -u)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || exit 1
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Release tag must match the app version v$version"
+            exit 1
+          fi
+          echo "VERSION=v$version" >> "$GITHUB_ENV"
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+          bash scripts/generate-release-notes.sh --current-tag "v$version" --output RELEASE_NOTES.md
+
       - name: Build release assets
         run: |
           make clean-release
           make release-assets VERSION="${VERSION}"
 
-      - name: Generate release notes
+      - name: Check the preview DMG on the minimum supported macOS
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
         run: |
-          bash scripts/generate-release-notes.sh \
-            --current-tag "${TAG_NAME}" \
-            --output RELEASE_NOTES.md
+          sw_vers
+          xcodebuild -version
+          root=$(mktemp -d "$RUNNER_TEMP/ssh-preview.XXXXXXXX")
+          mkdir -p "$root/mount" "$root/home/.ssh"
+          image="dist/SSH-Keys-Manager-$VERSION.dmg"
+          cmp "$image" dist/SSH-Keys-Manager.dmg
+          hdiutil attach -readonly -nobrowse -mountpoint "$root/mount" "$image"
+          trap 'diskutil eject "$root/mount"' EXIT
+          app="$root/mount/SSH Keys Manager.app"
+          executable="$app/Contents/MacOS/SSH Keys Manager"
+          lipo "$executable" -verify_arch arm64 x86_64
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$APP_VERSION"
+          HOME="$root/home" CFFIXED_USER_HOME="$root/home" "$executable" \
+            -sshDirectoryPath "$root/home/.ssh" -appPresenceMode dockOnly -isReadOnlyModeEnabled YES &
+          pid=$!
+          sleep 5
+          kill -TERM "$pid"
+          wait "$pid" || test "$?" -eq 143
 
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
@@ -42,13 +70,15 @@ jobs:
             dist/SSH-Keys-Manager-${{ env.VERSION }}.dmg
             dist/SSH-Keys-Manager.dmg
             dist/SSH-Keys-Manager-${{ env.VERSION }}-dSYMs.zip
+            RELEASE_NOTES.md
           if-no-files-found: error
 
       - name: Create GitHub release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ env.TAG_NAME }}
+          name: SSH Keys Manager ${{ env.APP_VERSION }}
+          tag_name: ${{ env.VERSION }}
           body_path: RELEASE_NOTES.md
           files: |
             dist/SSH-Keys-Manager-${{ env.VERSION }}.dmg

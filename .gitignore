@@ -38,8 +38,15 @@ fastlane/test_output/
 timeline.xctimeline
 playground.xcworkspace
 
-# Local documentation
-/docs/
+# Keep planning files and design captures local.
+/docs/*
+!/docs/design/
+/docs/design/*
+!/docs/design/03-verification.md
+!/docs/design/command-parity.md
+!/docs/releases/
+/docs/releases/*
+!/docs/releases/v*.md
 
 # Temporary files
 *.swp
