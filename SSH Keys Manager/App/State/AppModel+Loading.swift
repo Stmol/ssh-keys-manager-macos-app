@@ -55,8 +55,8 @@ extension AppModel {
         try workspaceValidator.validate(directoryPath: directoryPath)
     }
 
-    func showNotification(_ message: String, kind: AppNotificationKind) {
-        notification = AppNotification(message: message, kind: kind)
+    func showNotification(_ message: LocalizedStringResource, kind: AppNotificationKind, fixedDuration: Duration? = nil) {
+        notification = AppNotification(localizedMessage: message, kind: kind, fixedDuration: fixedDuration)
     }
 
     func rejectReadOnlyModeMutation() {

@@ -2362,6 +2362,40 @@ final class SSHKeyStoreTests: XCTestCase {
         let operation = L10n.text("Deleted SSH config host \(entry.host)")
         assertConfigReloadWarning(message, after: operation)
         XCTAssertEqual(model.notification?.message, message)
+
+        let warning = try XCTUnwrap(model.notification)
+        let localization = L10n(suiteName: suite)
+        for language in ["en", "ru"] {
+            localization.language = language
+            let deleted = localization.resolve("Deleted SSH config host \(entry.host)")
+            let expected = localization.resolve("\(deleted), but the list couldn’t reload. Choose Refresh Config to try again.")
+            XCTAssertEqual(warning.message(using: localization), expected)
+        }
+    }
+
+    @MainActor
+    func testVisibleNotificationChangesLanguageWithoutReplacingTimedBanner() throws {
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = AppPreferences(userDefaults: defaults)
+        preferences.setSSHDirectoryPath(try makeTemporaryDirectory().path)
+        let model = AppModel(dependencies: AppModelDependencies(
+            keyStorage: RecordingSSHKeyStorage(),
+            configStorage: RecordingSSHConfigStorage(),
+            keyActions: SSHKeyFileActions(),
+            preferences: preferences
+        ))
+        let localization = L10n(suiteName: suite)
+        localization.language = "en"
+        model.showNotification("Read-only mode is off", kind: .success, fixedDuration: .seconds(1.5))
+        let banner = try XCTUnwrap(model.notification)
+        XCTAssertEqual(banner.message(using: localization), "Read-only mode is off")
+
+        localization.language = "ru"
+        XCTAssertEqual(banner.message(using: localization), localization.resolve("Read-only mode is off"))
+        XCTAssertEqual(model.notification?.id, banner.id)
+        XCTAssertEqual(banner.fixedDuration, .seconds(1.5))
     }
 
     @MainActor
@@ -3022,7 +3056,7 @@ final class SSHKeyStoreTests: XCTestCase {
             XCTAssertEqual(error as? ReadOnlyModeRestrictionError, .unavailable)
         }
 
-        XCTAssertEqual(model.notification?.message, ReadOnlyModeRestrictionError.unavailable.notificationMessage)
+        XCTAssertEqual(model.notification?.message, L10n.text(ReadOnlyModeRestrictionError.unavailable.notificationMessage))
         XCTAssertEqual(model.notification?.kind, .warning)
     }
 
@@ -3125,7 +3159,7 @@ final class SSHKeyStoreTests: XCTestCase {
             XCTAssertEqual(error as? ReadOnlyModeRestrictionError, .unavailable)
         }
 
-        XCTAssertEqual(model.notification?.message, ReadOnlyModeRestrictionError.unavailable.notificationMessage)
+        XCTAssertEqual(model.notification?.message, L10n.text(ReadOnlyModeRestrictionError.unavailable.notificationMessage))
         XCTAssertEqual(model.notification?.kind, .warning)
     }
 

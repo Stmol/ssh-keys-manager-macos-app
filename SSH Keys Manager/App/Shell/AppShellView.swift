@@ -75,11 +75,7 @@ struct AppShellView: View {
 
     private func disableReadOnlyMode() {
         model.isReadOnlyModeEnabled = false
-        model.notification = AppNotification(
-            message: L10n.text("Read-only mode is off"),
-            kind: .success,
-            fixedDuration: .seconds(1.5)
-        )
+        model.showNotification("Read-only mode is off", kind: .success, fixedDuration: .seconds(1.5))
     }
 }
 

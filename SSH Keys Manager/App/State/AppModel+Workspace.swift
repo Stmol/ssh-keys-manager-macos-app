@@ -97,7 +97,7 @@ extension AppModel {
                     }
 
                     selectedConfigEntryID = configEntries.first?.id
-                    showNotification(L10n.text("Created SSH config file"), kind: .success)
+                    showNotification("Created SSH config file", kind: .success)
                 } catch {
                     guard runner.isCurrentWorkspace(directoryPath) else {
                         return

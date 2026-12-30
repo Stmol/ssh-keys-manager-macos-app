@@ -65,7 +65,7 @@ final class AppPresenceCoordinator {
             }
             syncStatusItem(with: fallback)
             model.appPresenceMode = fallback
-            model.showNotification(L10n.text("Couldn’t change the app icon setting."), kind: .warning)
+            model.showNotification("Couldn’t change the app icon setting.", kind: .warning)
             return
         }
 

@@ -71,7 +71,7 @@ extension AppModel {
                 fallbackID: entry?.id,
                 preferLastHostMatch: entry == nil
             )
-            showNotification(L10n.text(message), kind: .success)
+            showNotification(message, kind: .success)
         }
     }
 
@@ -92,7 +92,7 @@ extension AppModel {
             let message: LocalizedStringResource = "Deleted SSH config host \(entry.host)"
             guard await reloadCommittedConfig(in: directoryPath, operation: message) else { return }
             runner.selectNextConfigEntry(afterDeletingAt: previousIndex)
-            showNotification(L10n.text(message), kind: .success)
+            showNotification(message, kind: .success)
         }
     }
 
@@ -130,11 +130,9 @@ extension AppModel {
         originalConfigEntries = []
         selectedConfigEntryID = nil
         loadedConfigDirectoryPath = nil
-        let message = {
-            L10n.text("\(L10n.text(operation)), but the list couldn’t reload. Choose Refresh Config to try again.")
-        }
-        configErrorDescription = message
-        showNotification(message(), kind: .warning)
+        let warning = AppNotification(configReloadFailureAfter: operation)
+        configErrorDescription = { warning.message }
+        notification = warning
     }
 
     func checkConfigHostReachability() {

@@ -159,7 +159,7 @@ extension AppModel {
                     return
                 }
 
-                showNotification(L10n.text("Deleted \(key.name)"), kind: .success)
+                showNotification("Deleted \(key.name)", kind: .success)
                 try await reloadKeyInventory(from: directoryPath)
                 guard runner.isCurrentWorkspace(directoryPath) else {
                     return
@@ -236,9 +236,9 @@ extension AppModel {
                     return
                 }
             } catch {
-                let message = isChangingExistingPassphrase
-                    ? L10n.text("Unable to change passphrase for \(key.name)")
-                    : L10n.text("Unable to add passphrase for \(key.name)")
+                let message: LocalizedStringResource = isChangingExistingPassphrase
+                    ? "Unable to change passphrase for \(key.name)"
+                    : "Unable to add passphrase for \(key.name)"
                 showNotification(message, kind: .danger)
                 throw error
             }
@@ -250,9 +250,9 @@ extension AppModel {
                 }
 
                 runner.restoreSelectedKey(key.id)
-                let message = isChangingExistingPassphrase
-                    ? L10n.text("Changed passphrase for \(key.name)")
-                    : L10n.text("Added passphrase for \(key.name)")
+                let message: LocalizedStringResource = isChangingExistingPassphrase
+                    ? "Changed passphrase for \(key.name)"
+                    : "Added passphrase for \(key.name)"
                 showNotification(message, kind: .success)
             } catch {
                 keyErrorDescription = {
@@ -372,7 +372,7 @@ extension AppModel {
                 }
 
                 runner.restoreSelectedKey(generatedKeyID)
-                showNotification(L10n.text("Generated \(request.fileName)"), kind: .success)
+                showNotification("Generated \(request.fileName)", kind: .success)
             } catch {
                 keyErrorDescription = { error.localizedDescription }
                 throw error
