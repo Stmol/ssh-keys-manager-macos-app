@@ -1,20 +1,9 @@
 import AppKit
 
-enum AppAppearance: String, CaseIterable {
+enum AppAppearance: String {
     case system
     case light
     case dark
-
-    var title: String {
-        switch self {
-        case .system:
-            L10n.text("System Default")
-        case .light:
-            L10n.text("Light")
-        case .dark:
-            L10n.text("Dark")
-        }
-    }
 
     @MainActor
     func apply() {

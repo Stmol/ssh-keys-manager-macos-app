@@ -623,6 +623,23 @@
         }
       }
     },
+    "Adaptive" : {
+      "comment" : "The app theme follows the current macOS appearance.",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адаптивная"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随系统"
+          }
+        }
+      }
+    },
     "Add" : {
       "localizations" : {
         "ru" : {
