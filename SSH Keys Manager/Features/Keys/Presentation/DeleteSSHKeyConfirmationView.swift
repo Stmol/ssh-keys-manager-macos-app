@@ -51,29 +51,29 @@ struct DeleteSSHKeyConfirmationView: View {
     private var deleteTitle: String {
         switch key.kind {
         case .completePair:
-            return "Delete Keys"
+            return L10n.text("Delete Keys")
         case .privateKey, .publicKey:
-            return "Delete Key"
+            return L10n.text("Delete Key")
         }
     }
 
     private var deleteActionTitle: String {
         switch key.kind {
         case .completePair:
-            return "Delete Both"
+            return L10n.text("Delete Both")
         case .privateKey, .publicKey:
-            return "Delete"
+            return L10n.text("Delete")
         }
     }
 
     private var deleteDescription: String {
         switch key.kind {
         case .completePair:
-            return "This action permanently removes both key files from disk."
+            return L10n.text("This action permanently removes both key files from disk.")
         case .privateKey:
-            return "This action permanently removes the private key file from disk."
+            return L10n.text("This action permanently removes the private key file from disk.")
         case .publicKey:
-            return "This action permanently removes the public key file from disk."
+            return L10n.text("This action permanently removes the public key file from disk.")
         }
     }
 

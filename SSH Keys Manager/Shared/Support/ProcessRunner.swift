@@ -271,10 +271,10 @@ nonisolated enum ProcessRunnerError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .timedOut(let path, let timeout):
-            return "\(path) did not finish within \(Int(timeout)) seconds."
+            return L10n.text("\(path) did not finish within \(Int(timeout)) seconds.")
         case .pseudoTerminalUnavailable(let code):
             let message = String(cString: strerror(code))
-            return "Unable to allocate a pseudo-terminal: \(message)"
+            return L10n.text("Unable to allocate a pseudo-terminal: \(message)")
         }
     }
 }

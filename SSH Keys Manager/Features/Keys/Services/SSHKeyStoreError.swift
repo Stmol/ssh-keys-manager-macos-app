@@ -20,39 +20,39 @@ enum SSHKeyStoreError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .commentRequiresPublicKey:
-            return "A public key is required to edit the comment."
+            return L10n.text("A public key is required to edit the comment.")
         case .emptyKeyName:
-            return "The key name cannot be empty."
+            return L10n.text("The key name cannot be empty.")
         case .invalidPublicKey:
-            return "The public key file is invalid or unreadable."
+            return L10n.text("The public key file is invalid or unreadable.")
         case .invalidKeyName:
-            return "Use a file name without path separators."
+            return L10n.text("Use a file name without path separators.")
         case .keyFileMissing(let path):
-            return "The key file does not exist: \(path)"
+            return L10n.text("The key file does not exist: \(path)")
         case .keyNameAlreadyExists(let name):
-            return "A key file named \(name) already exists."
+            return L10n.text("A key file named \(name) already exists.")
         case .keyGenerationFailed(let message):
             if message.isEmpty {
-                return "Unable to generate the SSH key."
+                return L10n.text("Unable to generate the SSH key.")
             }
 
-            return "Unable to generate the SSH key: \(message)"
+            return L10n.text("Unable to generate the SSH key: \(message)")
         case .passphraseChangeRequiresPrivateKey:
-            return "A private key is required to change the passphrase."
+            return L10n.text("A private key is required to change the passphrase.")
         case .passphraseChangeFailed(let message):
             if message.isEmpty {
-                return "Unable to change the key passphrase."
+                return L10n.text("Unable to change the key passphrase.")
             }
 
-            return "Unable to change the key passphrase: \(message)"
+            return L10n.text("Unable to change the key passphrase: \(message)")
         case .noKeyFilesToRename:
-            return "There are no key files to rename."
+            return L10n.text("There are no key files to rename.")
         case .noKeyFilesToDelete:
-            return "There are no key files to delete. They may have been removed outside the app."
+            return L10n.text("There are no key files to delete. They may have been removed outside the app.")
         case .sshDirectoryIsNotDirectory(let path):
-            return "The SSH directory path is not a directory: \(path)"
+            return L10n.text("The SSH directory path is not a directory: \(path)")
         case .sshKeygenUnavailable(let status):
-            return status.warningMessage ?? "ssh-keygen is unavailable. Choose a valid binary in Settings."
+            return status.warningMessage ?? L10n.text("ssh-keygen is unavailable. Choose a valid binary in Settings.")
         }
     }
 }

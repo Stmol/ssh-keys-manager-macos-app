@@ -57,14 +57,14 @@ final class ReadOnlyMenuValidation {
         // opens and SwiftUI re-evaluates. Duplicate… and Generate New Key…
         // create new files and never gate on read-only.
         for (title, isEnabled) in [
-            ("Generate New Key…", true),
-            ("Add Host Entry…", canMutateExistingFiles),
-            ("Rename…", canMutateExistingFiles),
-            ("Edit Comment…", canMutateExistingFiles),
-            ("Change Passphrase…", canMutateExistingFiles),
-            ("Delete…", canMutateExistingFiles),
-            ("Edit Host…", canMutateExistingFiles),
-            ("Delete Host…", canMutateExistingFiles),
+            (L10n.text("Generate New Key…"), true),
+            (L10n.text("Add Host Entry…"), canMutateExistingFiles),
+            (L10n.text("Rename…"), canMutateExistingFiles),
+            (L10n.text("Edit Comment…"), canMutateExistingFiles),
+            (L10n.text("Change Passphrase…"), canMutateExistingFiles),
+            (L10n.text("Delete…"), canMutateExistingFiles),
+            (L10n.text("Edit Host…"), canMutateExistingFiles),
+            (L10n.text("Delete Host…"), canMutateExistingFiles),
         ] {
             firstMenuItem(titled: title)?.isEnabled = isEnabled
         }

@@ -21,7 +21,7 @@ struct SettingsFooterAttribution: View {
 
             Text(" by ")
 
-            Link("Stmol", destination: Self.authorURL)
+            Link(destination: Self.authorURL) { Text(verbatim: "Stmol") }
                 .underline()
                 .foregroundStyle(.tint)
                 .onHover { hovering in

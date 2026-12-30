@@ -13,11 +13,11 @@ enum SSHKeysSidebarEmptyState {
     ) -> AppEmptyStateContent {
         if totalKeyCount == 0 {
             return AppEmptyStateContent(
-                title: "No SSH Keys Yet",
-                message: "Generate a key pair to get started.",
+                title: L10n.text("No SSH Keys Yet"),
+                message: L10n.text("Generate a key pair to get started."),
                 systemImage: "key",
                 primaryAction: AppEmptyStateAction(
-                    title: "Generate New Key",
+                    title: L10n.text("Generate New Key"),
                     systemImage: "plus",
                     action: onGenerateKey
                 )
@@ -25,8 +25,8 @@ enum SSHKeysSidebarEmptyState {
         }
 
         return AppEmptyStateContent(
-            title: "No Matching Keys",
-            message: "No keys match the current search or filter.",
+            title: L10n.text("No Matching Keys"),
+            message: L10n.text("No keys match the current search or filter."),
             systemImage: "line.3.horizontal.decrease.circle"
         )
     }

@@ -7,27 +7,27 @@ enum SSHConfigHostEditorMode {
     var title: String {
         switch self {
         case .add:
-            return "Add Host Entry"
+            return L10n.text("Add Host Entry")
         case .edit:
-            return "Edit Host Entry"
+            return L10n.text("Edit Host Entry")
         }
     }
 
     var saveTitle: String {
         switch self {
         case .add:
-            return "Add Host"
+            return L10n.text("Add Host")
         case .edit:
-            return "Save Changes"
+            return L10n.text("Save Changes")
         }
     }
 
     var helperText: String {
         switch self {
         case .add:
-            return "The new Host block will be appended to the end of the config file with a blank line before it."
+            return L10n.text("The new Host block will be appended to the end of the config file with a blank line before it.")
         case .edit:
-            return "Changes will replace the selected Host block in the config file."
+            return L10n.text("Changes will replace the selected Host block in the config file.")
         }
     }
 }

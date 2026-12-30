@@ -8,11 +8,11 @@ enum SSHWorkspaceDirectoryError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .directoryMissing(let path):
-            return "The SSH workspace directory does not exist: \(path)"
+            return L10n.text("The SSH workspace directory does not exist: \(path)")
         case .notDirectory(let path):
-            return "The SSH workspace path is not a directory: \(path)"
+            return L10n.text("The SSH workspace path is not a directory: \(path)")
         case .unreadable(let path):
-            return "The SSH workspace directory is not readable: \(path)"
+            return L10n.text("The SSH workspace directory is not readable: \(path)")
         }
     }
 }

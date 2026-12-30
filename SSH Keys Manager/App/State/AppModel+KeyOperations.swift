@@ -93,9 +93,9 @@ extension AppModel {
     func publicKeyCopyResult(for key: SSHKeyItem) async -> AppNotification {
         do {
             let contents = try await keyStorage.publicKeyContents(for: key)
-            return copyToClipboard(contents, successMessage: "Public key was copied to the clipboard")
+            return copyToClipboard(contents, successMessage: L10n.text("Public key was copied to the clipboard"))
         } catch {
-            return AppNotification(message: "Couldn’t copy the public key. Refresh Keys and try again.", kind: .danger)
+            return AppNotification(message: L10n.text("Couldn’t copy the public key. Refresh Keys and try again."), kind: .danger)
         }
     }
 
@@ -111,28 +111,28 @@ extension AppModel {
                 contents,
                 clearAfter: TimeInterval(clearSeconds)
             ) else {
-                return AppNotification(message: "Couldn’t copy the private key to the clipboard. Try again.", kind: .danger)
+                return AppNotification(message: L10n.text("Couldn’t copy the private key to the clipboard. Try again."), kind: .danger)
             }
             // The status menu may reopen long after the clipboard has cleared.
             let message = includeClearDelay
                 ? privateKeyCopyNotification(clearSeconds: clearSeconds)
-                : "Private key was copied to the clipboard"
+                : L10n.text("Private key was copied to the clipboard")
             return AppNotification(message: message, kind: .success)
         } catch {
-            return AppNotification(message: "Couldn’t read the private key. Check the file and its permissions.", kind: .danger)
+            return AppNotification(message: L10n.text("Couldn’t read the private key. Check the file and its permissions."), kind: .danger)
         }
     }
 
     func copyDetailValue(_ value: String?) {
         guard let value, !value.isEmpty else { return }
-        notification = copyToClipboard(value, successMessage: "Copied to clipboard")
+        notification = copyToClipboard(value, successMessage: L10n.text("Copied to clipboard"))
     }
 
     private func copyToClipboard(_ contents: String, successMessage: String) -> AppNotification {
         if keyActions.copyToPasteboard(contents) {
             return AppNotification(message: successMessage, kind: .success)
         } else {
-            return AppNotification(message: "Couldn’t copy to the clipboard. Try again.", kind: .danger)
+            return AppNotification(message: L10n.text("Couldn’t copy to the clipboard. Try again."), kind: .danger)
         }
     }
 
@@ -159,7 +159,7 @@ extension AppModel {
                     return
                 }
 
-                showNotification("Deleted \(key.name)", kind: .success)
+                showNotification(L10n.text("Deleted \(key.name)"), kind: .success)
                 try await reloadKeyInventory(from: directoryPath)
                 guard runner.isCurrentWorkspace(directoryPath) else {
                     return
@@ -167,7 +167,7 @@ extension AppModel {
 
                 runner.selectNextVisibleKey(afterDeletingAt: previousIndex)
             } catch {
-                keyErrorMessage = "Unable to delete \(key.name): \(error.localizedDescription)"
+                keyErrorMessage = L10n.text("Unable to delete \(key.name): \(error.localizedDescription)")
                 throw error
             }
         }
@@ -191,10 +191,10 @@ extension AppModel {
                 try await reloadKeyInventoryPreservingSelection(
                     key.id,
                     directoryPath: directoryPath,
-                    failurePrefix: "Updated comment, but could not refresh SSH keys"
+                    failurePrefix: L10n.text("Updated comment, but could not refresh SSH keys")
                 )
             } catch {
-                keyErrorMessage = "Unable to update comment for \(key.name): \(error.localizedDescription)"
+                keyErrorMessage = L10n.text("Unable to update comment for \(key.name): \(error.localizedDescription)")
                 throw error
             }
         }
@@ -219,8 +219,6 @@ extension AppModel {
         newPassphrase: String
     ) async throws {
         let isChangingExistingPassphrase = key.isPassphraseProtected
-        let actionVerb = isChangingExistingPassphrase ? "change" : "add"
-        let successVerb = isChangingExistingPassphrase ? "Changed" : "Added"
         let runner = WorkspaceMutationRunner(model: self)
 
         try await runner.runKeyMutation { directoryPath in
@@ -234,7 +232,10 @@ extension AppModel {
                     return
                 }
             } catch {
-                showNotification("Unable to \(actionVerb) passphrase for \(key.name)", kind: .danger)
+                let message = isChangingExistingPassphrase
+                    ? L10n.text("Unable to change passphrase for \(key.name)")
+                    : L10n.text("Unable to add passphrase for \(key.name)")
+                showNotification(message, kind: .danger)
                 throw error
             }
 
@@ -245,9 +246,14 @@ extension AppModel {
                 }
 
                 runner.restoreSelectedKey(key.id)
-                showNotification("\(successVerb) passphrase for \(key.name)", kind: .success)
+                let message = isChangingExistingPassphrase
+                    ? L10n.text("Changed passphrase for \(key.name)")
+                    : L10n.text("Added passphrase for \(key.name)")
+                showNotification(message, kind: .success)
             } catch {
-                keyErrorMessage = "\(successVerb) passphrase, but could not refresh SSH keys: \(error.localizedDescription)"
+                keyErrorMessage = isChangingExistingPassphrase
+                    ? L10n.text("Changed passphrase, but could not refresh SSH keys: \(error.localizedDescription)")
+                    : L10n.text("Added passphrase, but could not refresh SSH keys: \(error.localizedDescription)")
                 throw error
             }
         }
@@ -271,7 +277,7 @@ extension AppModel {
             do {
                 renameResult = try await keyStorage.rename(key, to: newName)
             } catch {
-                keyErrorMessage = "Unable to rename \(key.name): \(error.localizedDescription)"
+                keyErrorMessage = L10n.text("Unable to rename \(key.name): \(error.localizedDescription)")
                 throw error
             }
 
@@ -290,11 +296,11 @@ extension AppModel {
                         renameError: renameConfigError,
                         rollbackError: rollbackFailure
                     )
-                    keyErrorMessage = "Unable to rename \(key.name): \(rollbackError.localizedDescription)"
+                    keyErrorMessage = L10n.text("Unable to rename \(key.name): \(rollbackError.localizedDescription)")
                     throw rollbackError
                 }
 
-                keyErrorMessage = "Unable to rename \(key.name): \(renameConfigError.localizedDescription)"
+                keyErrorMessage = L10n.text("Unable to rename \(key.name): \(renameConfigError.localizedDescription)")
                 throw renameConfigError
             }
 
@@ -302,7 +308,7 @@ extension AppModel {
             try await reloadKeyInventoryPreservingSelection(
                 renameResult.keyID,
                 directoryPath: directoryPath,
-                failurePrefix: "Renamed key, but could not refresh SSH keys"
+                failurePrefix: L10n.text("Renamed key, but could not refresh SSH keys")
             )
         }
     }
@@ -323,10 +329,10 @@ extension AppModel {
                 try await reloadKeyInventoryPreservingSelection(
                     duplicatedKeyID,
                     directoryPath: directoryPath,
-                    failurePrefix: "Duplicated key, but could not refresh SSH keys"
+                    failurePrefix: L10n.text("Duplicated key, but could not refresh SSH keys")
                 )
             } catch {
-                keyErrorMessage = "Unable to duplicate \(key.name): \(error.localizedDescription)"
+                keyErrorMessage = L10n.text("Unable to duplicate \(key.name): \(error.localizedDescription)")
                 throw error
             }
         }
@@ -352,7 +358,7 @@ extension AppModel {
                 }
 
                 runner.restoreSelectedKey(generatedKeyID)
-                showNotification("Generated \(request.fileName)", kind: .success)
+                showNotification(L10n.text("Generated \(request.fileName)"), kind: .success)
             } catch {
                 keyErrorMessage = error.localizedDescription
                 throw error
@@ -391,7 +397,7 @@ private extension AppModel {
                 keys = []
                 otherKeys = []
                 selectedKeyID = nil
-                keyErrorMessage = "Unable to load SSH keys: \(error.localizedDescription)"
+                keyErrorMessage = L10n.text("Unable to load SSH keys: \(error.localizedDescription)")
             }
 
             if directoryPath == sshDirectoryPath {
@@ -422,10 +428,10 @@ private extension AppModel {
 
     func privateKeyCopyNotification(clearSeconds: Int) -> String {
         guard clearSeconds > 0 else {
-            return "Private key was copied to the clipboard"
+            return L10n.text("Private key was copied to the clipboard")
         }
 
-        return "Private key copied - clearing in \(clearSeconds)s"
+        return L10n.text("Private key copied - clearing in \(clearSeconds)s")
     }
 
     func rollbackRenamedKey(_ originalKey: SSHKeyItem, renameResult: SSHKeyRenameResult) async throws {
@@ -462,6 +468,6 @@ private struct KeyRenameRecoveryError: LocalizedError {
     let rollbackError: Error
 
     var errorDescription: String? {
-        "Failed to update SSH config after renaming the key, and rollback failed: \(renameError.localizedDescription). Rollback error: \(rollbackError.localizedDescription)"
+        L10n.text("Failed to update SSH config after renaming the key, and rollback failed: \(renameError.localizedDescription). Rollback error: \(rollbackError.localizedDescription)")
     }
 }

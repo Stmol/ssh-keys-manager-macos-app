@@ -13,13 +13,13 @@ enum SSHKeySortOrder: String, SortOrderOption {
     var title: String {
         switch self {
         case .nameAscending:
-            return "Name A-Z"
+            return L10n.text("Name A-Z")
         case .nameDescending:
-            return "Name Z-A"
+            return L10n.text("Name Z-A")
         case .createdAscending:
-            return "Created Oldest First"
+            return L10n.text("Created Oldest First")
         case .createdDescending:
-            return "Created Newest First"
+            return L10n.text("Created Newest First")
         }
     }
 

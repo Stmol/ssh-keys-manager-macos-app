@@ -1,6 +1,510 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    " and AI. Free & Open Source." : {},
+    " by " : {},
+    "%@\nDismiss" : {},
+    "%@ (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$lld)"
+          }
+        }
+      }
+    },
+    "%@ did not finish within %lld seconds." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ did not finish within %2$lld seconds."
+          }
+        }
+      }
+    },
+    "%@ is not a valid SSH config property name." : {},
+    "%@ value cannot contain line breaks." : {},
+    "%@ will be placed in the system clipboard. Any app with clipboard access can read it." : {},
+    "%@, but the list couldn’t reload. Choose Refresh Config to try again." : {},
+    "%@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@"
+          }
+        }
+      }
+    },
+    "%lld hosts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld host"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hosts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld keys" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld key"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld keys"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld minutes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld selected" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld selected"
+          }
+        }
+      }
+    },
+    "%lld seconds" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld second"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seconds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "2 spaces" : {},
+    "4 spaces" : {},
+    "A key file named %@ already exists." : {},
+    "A key with this name already exists." : {},
+    "A private key is required to change the passphrase." : {},
+    "A public key is required to edit the comment." : {},
+    "Accepted public key types" : {},
+    "Actions for the selected entry" : {},
+    "Actions for the selected key" : {},
+    "Add" : {},
+    "Add a host entry to get started." : {},
+    "Add a passphrase to the private key." : {},
+    "Add Host" : {},
+    "Add Host Entry" : {},
+    "Add Host Entry…" : {},
+    "Add Passphrase" : {},
+    "Add Passphrase…" : {},
+    "Add Property" : {},
+    "Add SSH config property" : {},
+    "Added passphrase for %@" : {},
+    "Added passphrase, but could not refresh SSH keys: %@" : {},
+    "Added SSH config host %@" : {},
+    "Agent socket path or none" : {},
+    "All" : {},
+    "All (%lld)" : {},
+    "All subfolders" : {},
+    "Allow password authentication" : {},
+    "Allow public key authentication" : {},
+    "Allow viewing, copying, and creating new key files while blocking destructive file changes." : {},
+    "Allowed ciphers" : {},
+    "Allowed host key algorithms" : {},
+    "Allowed MAC algorithms" : {},
+    "Also list SSH keys stored in folders nested inside the SSH keys directory." : {},
+    "Append a Host block to SSH config" : {},
+    "Apply" : {},
+    "Authentication certificate" : {},
+    "Authentication method order" : {},
+    "Auto-add keys to agent" : {},
+    "Backups kept" : {},
+    "Cancel" : {},
+    "Change" : {},
+    "Change Passphrase" : {},
+    "Change Passphrase…" : {},
+    "Change the private key passphrase." : {},
+    "Changed passphrase for %@" : {},
+    "Changed passphrase, but could not refresh SSH keys: %@" : {},
+    "Changes will replace the selected Host block in the config file." : {},
+    "Check Host Reachability" : {},
+    "Check IP in known_hosts" : {},
+    "Check SSH host reachability" : {},
+    "Checking host reachability" : {},
+    "Checking SSH host reachability" : {},
+    "Choose a host entry to inspect its SSH config fields." : {},
+    "Choose a key in the sidebar to display its details." : {},
+    "Choose a valid ssh-keygen executable." : {},
+    "Choose Folder..." : {},
+    "Choose how many config backups to keep" : {},
+    "Choose SSH Directory" : {},
+    "Choose ssh-keygen Binary" : {},
+    "Choose the binaries used for SSH operations when they are not available at the default system path." : {},
+    "Choose the indentation used for properties inside Host blocks." : {},
+    "Choose the SSH workspace directory" : {},
+    "Choose the ssh-keygen binary" : {},
+    "Choose when private key clipboard copies are cleared" : {},
+    "Choose where the app icon appears. In Menu bar only, minimizing the main window hides it." : {},
+    "Choose whether Host properties are written with 2 or 4 leading spaces" : {},
+    "Choose whether to include all subfolders or only selected ones" : {},
+    "Choose which subfolders to include" : {},
+    "Choose..." : {},
+    "Clear delay" : {},
+    "Clear search" : {},
+    "Clipboard Safety" : {},
+    "Command used as proxy" : {},
+    "Comment" : {},
+    "Complete Pair" : {},
+    "Complete Pairs" : {},
+    "Complete Pairs (%lld)" : {},
+    "Config" : {},
+    "Config Entry Actions" : {},
+    "Config File Is Empty" : {},
+    "Config File Missing" : {},
+    "Confirm before copying private keys" : {},
+    "Confirm new passphrase" : {},
+    "Confirm passphrase" : {},
+    "Connection timeout in seconds" : {},
+    "Copied to clipboard" : {},
+    "Copy" : {},
+    "Copy %@" : {},
+    "Copy %@ to clipboard\n%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy %1$@ to clipboard\n%2$@"
+          }
+        }
+      }
+    },
+    "Copy Field" : {},
+    "Copy Fingerprint" : {},
+    "Copy Private Key" : {},
+    "Copy Private Key Path" : {},
+    "Copy private key to clipboard" : {},
+    "Copy private key to clipboard?" : {},
+    "Copy Public Key" : {},
+    "Copy Public Key Path" : {},
+    "Copy public key to clipboard" : {},
+    "Could not fully check %lld hosts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Could not fully check %lld host"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Could not fully check %lld hosts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Couldn’t change the app icon setting." : {},
+    "Couldn’t copy the private key to the clipboard. Try again." : {},
+    "Couldn’t copy the public key. Refresh Keys and try again." : {},
+    "Couldn’t copy to the clipboard. Try again." : {},
+    "Couldn’t open the SSH directory. Choose a readable folder." : {},
+    "Couldn’t read the private key. Check the file and its permissions." : {},
+    "Create Config" : {},
+    "Created" : {},
+    "Created Newest First" : {},
+    "Created Oldest First" : {},
+    "Created SSH config file" : {},
+    "Current passphrase" : {},
+    "Custom SSH config field" : {},
+    "Default" : {},
+    "Delete" : {},
+    "Delete Both" : {},
+    "Delete Entry" : {},
+    "Delete Entry…" : {},
+    "Delete Host Entry" : {},
+    "Delete Host…" : {},
+    "Delete Key" : {},
+    "Delete Keys" : {},
+    "Delete this key's files." : {},
+    "Delete…" : {},
+    "Deleted %@" : {},
+    "Deleted SSH config host %@" : {},
+    "Deselect all folders shown in the list" : {},
+    "Disable interactive prompts" : {},
+    "Disabled" : {},
+    "Dismisses the notification" : {},
+    "Dock and menu bar" : {},
+    "Dock only" : {},
+    "Don't ask again until app restarts" : {},
+    "DSA Private Key" : {},
+    "Duplicate" : {},
+    "Duplicate Key" : {},
+    "Duplicate key file name" : {},
+    "Duplicate…" : {},
+    "Duplicated key, but could not refresh SSH keys" : {},
+    "EC Private Key" : {},
+    "Edit Comment" : {},
+    "Edit Comment…" : {},
+    "Edit Entry…" : {},
+    "Edit Host Entry" : {},
+    "Edit Host…" : {},
+    "Edit the public key comment." : {},
+    "Edit…" : {},
+    "Enable compression" : {},
+    "Enter a host alias to continue." : {},
+    "Error" : {},
+    "Exit if forwarding fails" : {},
+    "Expected a new regular key file." : {},
+    "External Tools" : {},
+    "Failed to update SSH config after renaming the key, and rollback failed: %@. Rollback error: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to update SSH config after renaming the key, and rollback failed: %1$@. Rollback error: %2$@"
+          }
+        }
+      }
+    },
+    "File Protection" : {},
+    "Filter" : {},
+    "Filter hosts" : {},
+    "Filter keys" : {},
+    "Filter SSH keys" : {},
+    "Fingerprint" : {},
+    "Forward ssh-agent" : {},
+    "Forward X11" : {},
+    "Found" : {},
+    "Generate" : {},
+    "Generate a key pair to get started." : {},
+    "Generate a new private and public SSH key pair" : {},
+    "Generate New Key" : {},
+    "Generate New Key…" : {},
+    "Generated %@" : {},
+    "Hide Main Window" : {},
+    "Host A-Z" : {},
+    "Host alias" : {},
+    "Host alias cannot contain line breaks." : {},
+    "Host alias is required." : {},
+    "Host check failed" : {},
+    "Host is reachable" : {},
+    "Host is unreachable" : {},
+    "Host key checking mode" : {},
+    "Host Z-A" : {},
+    "Host-based auth key types" : {},
+    "HostName A-Z" : {},
+    "HostName is empty for %@" : {},
+    "HostName Z-A" : {},
+    "Include another config file" : {},
+    "Include Subfolders" : {},
+    "Indentation" : {},
+    "inet, inet6, or any" : {},
+    "Invalid binary" : {},
+    "Invalid public key format." : {},
+    "Jump host chain" : {},
+    "Keep incremental copies next to the config file before each overwrite." : {},
+    "Keep master connection open" : {},
+    "Keep only one %@ value. Remove or clear the extra rows." : {},
+    "Keepalive interval in seconds" : {},
+    "Kerberos/GSSAPI auth" : {},
+    "Key Actions" : {},
+    "Key exchange algorithms" : {},
+    "Key file name" : {},
+    "Key type" : {},
+    "Keyboard-interactive auth" : {},
+    "Keys" : {},
+    "Known hosts command" : {},
+    "known_hosts alias" : {},
+    "List keys from subfolders of the SSH keys directory" : {},
+    "Loading SSH Config" : {},
+    "Loading SSH config..." : {},
+    "Loading SSH Keys" : {},
+    "Loading SSH keys..." : {},
+    "Loading SSH keys…" : {},
+    "Local bind address" : {},
+    "Local bind interface" : {},
+    "Local port forwarding" : {},
+    "Local SOCKS proxy" : {},
+    "Menu Bar" : {},
+    "Menu bar only" : {},
+    "Missed keepalive limit" : {},
+    "Missing" : {},
+    "More Actions" : {},
+    "Move property down" : {},
+    "Move property up" : {},
+    "Multiplexing master mode" : {},
+    "Multiplexing socket path" : {},
+    "Name A-Z" : {},
+    "Name Z-A" : {},
+    "New passphrase" : {},
+    "no" : {},
+    "No comment" : {},
+    "No folders match your search." : {},
+    "No Host blocks were found in %@. Press Add Host Entry to add the first host." : {},
+    "No hosts match the current search." : {},
+    "No Hosts Yet" : {},
+    "No keys match the current search or filter." : {},
+    "No loaded private keys available" : {},
+    "No Matching Hosts" : {},
+    "No Matching Keys" : {},
+    "No public key" : {},
+    "No SSH config file was found at %@." : {},
+    "No SSH config file was found in the selected directory." : {},
+    "No SSH config file was found in the selected directory. Use Create Config in the detail area to create it." : {},
+    "No SSH keys found" : {},
+    "No SSH Keys Yet" : {},
+    "No subfolders found in the SSH keys directory." : {},
+    "Not executable" : {},
+    "Off" : {},
+    "Off until the app restarts. Turn this on to resume confirmations now." : {},
+    "Only the Host block starting on line %lld will be removed from the SSH config file." : {},
+    "Open SSH folder in Finder (config file missing)" : {},
+    "OpenSSH Private Key" : {},
+    "Operation is unavailable." : {},
+    "Operation is unavailable. Exit Read-only mode to perform it." : {},
+    "Other Files" : {},
+    "Other Files (%lld)" : {},
+    "Passphrase" : {},
+    "Passphrase Status" : {},
+    "Passphrases do not match." : {},
+    "Password prompt attempts" : {},
+    "Path unchanged. %@" : {},
+    "Please wait while the app reads %@." : {},
+    "Please wait while the app reads the selected SSH workspace." : {},
+    "Port is invalid for %@" : {},
+    "Prevents editing, overwriting, renaming, or deleting existing SSH files." : {},
+    "Private Key" : {},
+    "Private key copied - clearing in %llds" : {},
+    "Private key copies are cleared from the clipboard after this delay, unless you've already copied something else. If you quit the app before the timer fires, the clipboard will not be cleared." : {},
+    "Private key path" : {},
+    "Private Key Path" : {},
+    "Private key was copied to the clipboard" : {},
+    "Properties" : {},
+    "Public Key" : {},
+    "Public Key Path" : {},
+    "Public key was copied to the clipboard" : {},
+    "Quit SSH Keys Manager" : {},
+    "Read-only" : {},
+    "Read-only mode blocks changes to existing files. Creating new files stays allowed." : {},
+    "Read-only mode is off" : {},
+    "Real IP address or DNS name" : {},
+    "Refresh Config" : {},
+    "Refresh Keys" : {},
+    "Refresh SSH config from disk" : {},
+    "Refresh SSH keys from the selected directory" : {},
+    "Refresh, sort, and check SSH host reachability" : {},
+    "Refresh, sort, and filter SSH keys" : {},
+    "Remote command instead of shell" : {},
+    "Remote port forwarding" : {},
+    "Remote user name" : {},
+    "Remove %@" : {},
+    "Remove property" : {},
+    "Rename" : {},
+    "Rename Key" : {},
+    "Rename key files and update matching SSH config references." : {},
+    "Rename…" : {},
+    "Renamed key, but could not refresh SSH keys" : {},
+    "Renamed SSH key" : {},
+    "Request a TTY" : {},
+    "Reset" : {},
+    "Reset to the default system path" : {},
+    "Reveal in Finder" : {},
+    "Reveal Key in Finder" : {},
+    "Reveal SSH config in Finder" : {},
+    "Reveal SSH Directory" : {},
+    "Reveal SSH directory in Finder" : {},
+    "RSA Private Key" : {},
+    "Save" : {},
+    "Save Changes" : {},
+    "Search folders" : {},
+    "Security Key ECDSA" : {},
+    "Security Key ED25519" : {},
+    "Select a Host" : {},
+    "Select a Key" : {},
+    "Select All" : {},
+    "Select all folders shown in the list" : {},
+    "Select loaded private key path" : {},
+    "Select None" : {},
+    "Select SSH config property" : {},
+    "Select the directory that contains SSH keys and the SSH config file." : {},
+    "Select the ssh-keygen executable used to generate keys and change passphrases." : {},
+    "Selected folders" : {},
+    "Selected Folders" : {},
+    "Send local environment variables" : {},
+    "Server-side accepted variables" : {},
+    "Set remote environment variable" : {},
     "Settings…" : {
       "localizations" : {
         "en" : {
@@ -22,7 +526,152 @@
           }
         }
       }
-    }
+    },
+    "Show %@" : {},
+    "Show a confirmation dialog before copying a private key to the clipboard." : {},
+    "Show app icon" : {},
+    "Show Main Window" : {},
+    "Smart card provider" : {},
+    "Sort Order" : {},
+    "Sort SSH config hosts" : {},
+    "Sort SSH keys" : {},
+    "SSH Config" : {},
+    "SSH Config Backups" : {},
+    "SSH config changed. Reload it and select the entry again." : {},
+    "SSH config file does not exist at %@." : {},
+    "SSH Config Formatting" : {},
+    "SSH Config Unavailable" : {},
+    "SSH escape character" : {},
+    "SSH Keygen Binary" : {},
+    "SSH Keys" : {},
+    "SSH Keys Directory" : {},
+    "SSH Keys Manager" : {},
+    "SSH Keys Manager Settings" : {},
+    "SSH Keys Manager. %@. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH Keys Manager. %1$@. %2$@"
+          }
+        }
+      }
+    },
+    "SSH Keys Unavailable" : {},
+    "SSH log level" : {},
+    "SSH port, defaults to 22" : {},
+    "SSH tunnel mode" : {},
+    "ssh-keygen at %@ is not executable. Choose a valid binary in Settings." : {},
+    "ssh-keygen is unavailable. Choose a valid binary in Settings." : {},
+    "ssh-keygen status: %@" : {},
+    "ssh-keygen was not found at %@. Choose the binary in Settings to enable key generation and passphrase changes." : {},
+    "Subfolders to include" : {},
+    "Success" : {},
+    "The app lists and manages SSH keys from this directory." : {},
+    "The app lives in the menu bar without a Dock icon. Closing or minimizing the main window hides it. The app keeps running." : {},
+    "The app shows its icon in the Dock and the menu bar. Minimizing sends the window to the Dock. Closing it keeps the app running." : {},
+    "The app shows its icon in the Dock. Minimizing sends the window to the Dock. Closing it keeps the app running." : {},
+    "The file at %@ does not behave like ssh-keygen. Choose the real ssh-keygen binary in Settings." : {},
+    "The key file does not exist: %@" : {},
+    "The key name cannot be empty." : {},
+    "The new Host block will be appended to the end of the config file with a blank line before it." : {},
+    "The private and public key files will be copied. The public copy will use the same name with .pub." : {},
+    "The private key file will be copied with the new name." : {},
+    "The private key file will be renamed." : {},
+    "The private key will use this name. The public key will be renamed to the same name with .pub." : {},
+    "The public key file is invalid or unreadable." : {},
+    "The public key file will be copied. If .pub is omitted, it will be added." : {},
+    "The public key file will be renamed. If .pub is omitted, it will be added." : {},
+    "The SSH directory path is not a directory: %@" : {},
+    "The SSH workspace directory does not exist: %@" : {},
+    "The SSH workspace directory is not readable: %@" : {},
+    "The SSH workspace path is not a directory: %@" : {},
+    "There are no key files to delete. They may have been removed outside the app." : {},
+    "There are no key files to rename." : {},
+    "This action permanently removes both key files from disk." : {},
+    "This action permanently removes the private key file from disk." : {},
+    "This action permanently removes the public key file from disk." : {},
+    "This key has no private key file." : {},
+    "This key has no public key file." : {},
+    "This name is reserved for SSH configuration." : {},
+    "Trusted X11 forwarding" : {},
+    "Tunnel devices" : {},
+    "Turn off read-only mode" : {},
+    "Type" : {},
+    "Unable to add passphrase for %@" : {},
+    "Unable to add SSH config host: %@" : {},
+    "Unable to allocate a pseudo-terminal: %@" : {},
+    "Unable to change passphrase for %@" : {},
+    "Unable to change the key passphrase: %@" : {},
+    "Unable to change the key passphrase." : {},
+    "Unable to create SSH config: %@" : {},
+    "Unable to delete %@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to delete %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Unable to duplicate %@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to duplicate %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Unable to generate the SSH key: %@" : {},
+    "Unable to generate the SSH key." : {},
+    "Unable to Load Config" : {},
+    "Unable to load SSH config: %@" : {},
+    "Unable to load SSH keys" : {},
+    "Unable to Load SSH Keys" : {},
+    "Unable to load SSH keys: %@" : {},
+    "Unable to rename %@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to rename %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Unable to update comment for %@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to update comment for %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Unable to update SSH config host: %@" : {},
+    "Unavailable" : {},
+    "Unavailable in read-only mode" : {},
+    "Unix socket permissions mask" : {},
+    "Unlink socket before bind" : {},
+    "Update host keys" : {},
+    "Updated comment, but could not refresh SSH keys" : {},
+    "Updated SSH config host %@" : {},
+    "Use %@" : {},
+    "Use a file name without path separators or .pub extension." : {},
+    "Use a file name without path separators." : {},
+    "Use Binary" : {},
+    "Use Directory" : {},
+    "Use only configured identities" : {},
+    "Value" : {},
+    "Verify keys via DNS SSHFP" : {},
+    "Vibecoded with " : {},
+    "Warning" : {},
+    "xauth path" : {},
+    "yes" : {}
   },
   "version" : "1.0"
 }

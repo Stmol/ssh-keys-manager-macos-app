@@ -34,9 +34,9 @@ struct ExternalToolsSection: View {
 
     private func chooseSSHKeygen() {
         let panel = NSOpenPanel()
-        panel.title = "Choose ssh-keygen Binary"
-        panel.message = "Select the ssh-keygen executable used to generate keys and change passphrases."
-        panel.prompt = "Use Binary"
+        panel.title = L10n.text("Choose ssh-keygen Binary")
+        panel.message = L10n.text("Select the ssh-keygen executable used to generate keys and change passphrases.")
+        panel.prompt = L10n.text("Use Binary")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.canCreateDirectories = false

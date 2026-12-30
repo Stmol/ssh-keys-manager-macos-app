@@ -35,7 +35,7 @@ struct SSHKeyActionsView: View {
                     actions.copyPrivateKey(key)
                 }
                 .disabled(key.privateKeyPath == nil)
-                .help(key.privateKeyPath == nil ? "This key has no private key file." : "Copy private key to clipboard")
+                .help(key.privateKeyPath == nil ? L10n.text("This key has no private key file.") : L10n.text("Copy private key to clipboard"))
             }
         }
     }
@@ -66,9 +66,9 @@ struct SSHKeyActionsView: View {
 
     private var publicKeyHelp: String {
         guard key.publicKeyPath != nil else {
-            return "This key has no public key file."
+            return L10n.text("This key has no public key file.")
         }
-        return key.publicKeyLine == nil ? "Invalid public key format." : "Copy public key to clipboard"
+        return key.publicKeyLine == nil ? L10n.text("Invalid public key format.") : L10n.text("Copy public key to clipboard")
     }
 
     private func copyButton(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {

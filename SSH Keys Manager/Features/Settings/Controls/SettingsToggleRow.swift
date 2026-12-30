@@ -26,6 +26,6 @@ struct SettingsToggleRow: View {
     }
 
     private var accessibilityLabel: String {
-        "\(title). \(description)"
+        L10n.text("\(title). \(description)")
     }
 }

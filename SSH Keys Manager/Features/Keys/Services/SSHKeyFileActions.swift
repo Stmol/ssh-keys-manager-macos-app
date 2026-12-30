@@ -94,9 +94,9 @@ enum SSHKeyFileActionError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingPrivateKey:
-            return "This key has no private key file."
+            return L10n.text("This key has no private key file.")
         case .missingPublicKey:
-            return "This key has no public key file."
+            return L10n.text("This key has no public key file.")
         }
     }
 }

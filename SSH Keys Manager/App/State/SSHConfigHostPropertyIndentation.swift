@@ -11,9 +11,9 @@ enum SSHConfigHostPropertyIndentation: Int, CaseIterable, Identifiable, Sendable
     nonisolated var title: String {
         switch self {
         case .twoSpaces:
-            "2 spaces"
+            L10n.text("2 spaces")
         case .fourSpaces:
-            "4 spaces"
+            L10n.text("4 spaces")
         }
     }
 

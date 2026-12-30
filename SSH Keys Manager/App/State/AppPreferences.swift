@@ -1,5 +1,11 @@
 import Foundation
 
+nonisolated enum L10n {
+    static func text(_ resource: LocalizedStringResource) -> String {
+        String(localized: resource)
+    }
+}
+
 protocol AppPreferencesManaging {
     var sshDirectoryPath: String { get }
     var includeSubfolders: Bool { get }

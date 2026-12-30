@@ -100,7 +100,7 @@ enum SSHHostReachabilityResolver {
 
         let resolvedHost = entry.reachabilityHostName ?? hostAlias
         guard !resolvedHost.isEmpty else {
-            return .invalidConfiguration("HostName is empty for \(hostAlias)")
+            return .invalidConfiguration(L10n.text("HostName is empty for \(hostAlias)"))
         }
 
         guard isSupportedResolvedHost(resolvedHost) else {
@@ -108,7 +108,7 @@ enum SSHHostReachabilityResolver {
         }
 
         guard let port = resolvePort(for: entry) else {
-            return .invalidConfiguration("Port is invalid for \(hostAlias)")
+            return .invalidConfiguration(L10n.text("Port is invalid for \(hostAlias)"))
         }
 
         return .target(SSHHostReachabilityTarget(host: resolvedHost, port: port))

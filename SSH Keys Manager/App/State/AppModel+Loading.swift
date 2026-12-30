@@ -36,7 +36,7 @@ extension AppModel {
             keys = []
             otherKeys = []
             self.selectedKeyID = nil
-            keyErrorMessage = "\(failurePrefix): \(error.localizedDescription)"
+            keyErrorMessage = L10n.text("\(failurePrefix): \(error.localizedDescription)")
             throw error
         }
     }

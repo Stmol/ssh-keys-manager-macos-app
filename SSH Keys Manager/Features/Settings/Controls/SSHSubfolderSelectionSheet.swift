@@ -21,7 +21,7 @@ struct SSHSubfolderSelectionSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             DetailTitle(
-                title: "Selected Folders",
+                title: L10n.text("Selected Folders"),
                 subtitle: selectionSummary,
                 systemImage: "folder.badge.gearshape"
             )
@@ -29,16 +29,16 @@ struct SSHSubfolderSelectionSheet: View {
             HStack(spacing: 8) {
                 AppFormCapsule {
                     GridRow {
-                        AppFormFieldLabel(title: "Search folders")
+                        AppFormFieldLabel(title: L10n.text("Search folders"))
                         TextField("Search folders", text: $searchText)
                     }
                 }
 
-                AppButton("Select All", action: selectAllFiltered)
+                AppButton(L10n.text("Select All"), action: selectAllFiltered)
                     .disabled(filteredFolders.allSatisfy(selection.contains))
                     .help("Select all folders shown in the list")
 
-                AppButton("Select None", action: deselectAllFiltered)
+                AppButton(L10n.text("Select None"), action: deselectAllFiltered)
                     .disabled(!filteredFolders.contains(where: selection.contains))
                     .help("Deselect all folders shown in the list")
             }
@@ -51,10 +51,10 @@ struct SSHSubfolderSelectionSheet: View {
             HStack {
                 Spacer()
 
-                AppButton("Cancel", action: dismiss.callAsFunction)
+                AppButton(L10n.text("Cancel"), action: dismiss.callAsFunction)
                     .keyboardShortcut(.cancelAction)
 
-                AppButton("Apply", tone: .primary, action: apply)
+                AppButton(L10n.text("Apply"), tone: .primary, action: apply)
                     .keyboardShortcut(.defaultAction)
             }
         }
@@ -74,7 +74,7 @@ struct SSHSubfolderSelectionSheet: View {
 
     private var selectionSummary: String {
         let selectedCount = availableFolders.filter(selection.contains).count
-        return "\(selectedCount) of \(availableFolders.count) selected"
+        return L10n.text("\(selectedCount) of \(availableFolders.count) selected")
     }
 
     private func selectAllFiltered() {

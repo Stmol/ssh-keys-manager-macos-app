@@ -11,11 +11,11 @@ struct AddSSHKeyPassphraseView: View {
 
     var body: some View {
         AppSheetScaffold(
-            title: "Add Passphrase",
+            title: L10n.text("Add Passphrase"),
             subtitle: keyName,
             systemImage: "lock",
             width: 460,
-            confirmTitle: "Add",
+            confirmTitle: L10n.text("Add"),
             canConfirm: canSave,
             controller: submitController,
             onConfirm: save
@@ -23,20 +23,20 @@ struct AddSSHKeyPassphraseView: View {
             VStack(alignment: .leading, spacing: 12) {
                 AppFormCapsule {
                     GridRow {
-                        AppFormFieldLabel(title: "Passphrase")
-                        AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure, showsLabel: false)
+                        AppFormFieldLabel(title: L10n.text("Passphrase"))
+                        AppFormTextField(L10n.text("Passphrase"), text: $passphrase, inputMode: .secure, showsLabel: false)
                     }
 
                     AppFormCapsuleDivider()
 
                     GridRow {
-                        AppFormFieldLabel(title: "Confirm passphrase")
-                        AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure, showsLabel: false)
+                        AppFormFieldLabel(title: L10n.text("Confirm passphrase"))
+                        AppFormTextField(L10n.text("Confirm passphrase"), text: $confirmPassphrase, inputMode: .secure, showsLabel: false)
                     }
                 }
 
                 if !passphrasesMatch {
-                    FormErrorText(message: "Passphrases do not match.")
+                    FormErrorText(message: L10n.text("Passphrases do not match."))
                 }
 
                 if let errorMessage = submitController.errorMessage {

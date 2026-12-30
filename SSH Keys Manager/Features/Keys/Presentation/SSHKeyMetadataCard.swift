@@ -7,12 +7,12 @@ struct SSHKeyMetadataCard: View {
     var body: some View {
         InfoCard(spacing: 0, padding: 16) {
             Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
-                field("Type", key.type)
-                field("Passphrase Status", key.passphraseStatus)
-                field("Fingerprint", key.fingerprint)
-                field("Private Key Path", key.privateKeyPath)
-                field("Public Key Path", key.publicKeyPath)
-                field("Created", key.createdAt.formatted(date: .abbreviated, time: .omitted))
+                field(L10n.text("Type"), key.displayType)
+                field(L10n.text("Passphrase Status"), key.passphraseStatus)
+                field(L10n.text("Fingerprint"), key.fingerprint)
+                field(L10n.text("Private Key Path"), key.privateKeyPath)
+                field(L10n.text("Public Key Path"), key.publicKeyPath)
+                field(L10n.text("Created"), key.createdAt.formatted(date: .abbreviated, time: .omitted))
             }
         }
     }

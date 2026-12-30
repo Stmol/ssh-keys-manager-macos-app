@@ -40,8 +40,9 @@ extension AppModel {
     private func saveConfigHost(_ request: SSHConfigHostSaveRequest, replacing entry: SSHConfigEntry?) async throws {
         let runner = WorkspaceMutationRunner(model: self)
         let mutation = entry.map { SSHConfigMutation.update(entry: $0, request: request) } ?? .add(request)
-        let operation = entry == nil ? "Added" : "Updated"
-        let message = "\(operation) SSH config host \(request.trimmedHost)"
+        let message = entry == nil
+            ? L10n.text("Added SSH config host \(request.trimmedHost)")
+            : L10n.text("Updated SSH config host \(request.trimmedHost)")
 
         try await runner.runConfigMutation { directoryPath in
             do {
@@ -55,8 +56,9 @@ extension AppModel {
                 throw SSHConfigWriterError.hostBlockNotFound
             } catch {
                 if runner.isCurrentWorkspace(directoryPath) {
-                    let action = entry == nil ? "add" : "update"
-                    configErrorMessage = "Unable to \(action) SSH config host: \(error.localizedDescription)"
+                    configErrorMessage = entry == nil
+                        ? L10n.text("Unable to add SSH config host: \(error.localizedDescription)")
+                        : L10n.text("Unable to update SSH config host: \(error.localizedDescription)")
                 }
                 throw error
             }
@@ -85,7 +87,7 @@ extension AppModel {
                 propertyIndentation: hostPropertyIndentation,
                 backupLimit: configBackupLimit
             )
-            let message = "Deleted SSH config host \(entry.host)"
+            let message = L10n.text("Deleted SSH config host \(entry.host)")
             guard await reloadCommittedConfig(in: directoryPath, operation: message) else { return }
             runner.selectNextConfigEntry(afterDeletingAt: previousIndex)
             showNotification(message, kind: .success)
@@ -98,7 +100,7 @@ extension AppModel {
 
         // Rewriting one IdentityFile changes the document fingerprint of every host.
         await withConfigOperation {
-            guard await reloadCommittedConfig(in: directoryPath, operation: "Renamed SSH key") else { return }
+            guard await reloadCommittedConfig(in: directoryPath, operation: L10n.text("Renamed SSH key")) else { return }
             if !configEntries.contains(where: { $0.id == selectedConfigEntryID }) {
                 selectedConfigEntryID = configEntries.first?.id
             }
@@ -126,7 +128,7 @@ extension AppModel {
         originalConfigEntries = []
         selectedConfigEntryID = nil
         loadedConfigDirectoryPath = nil
-        let message = "\(operation), but the list couldn’t reload. Choose Refresh Config to try again."
+        let message = L10n.text("\(operation), but the list couldn’t reload. Choose Refresh Config to try again.")
         configErrorMessage = message
         showNotification(message, kind: .warning)
     }
@@ -222,7 +224,7 @@ private extension AppModel {
                 configEntries = []
                 originalConfigEntries = []
                 selectedConfigEntryID = nil
-                configErrorMessage = "Unable to load SSH config: \(error.localizedDescription)"
+                configErrorMessage = L10n.text("Unable to load SSH config: \(error.localizedDescription)")
             }
 
             if directoryPath == sshDirectoryPath {

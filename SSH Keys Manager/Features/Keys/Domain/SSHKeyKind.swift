@@ -8,11 +8,11 @@ nonisolated enum SSHKeyKind: String, Hashable, Sendable {
     var title: String {
         switch self {
         case .completePair:
-            return "Complete Pair"
+            return L10n.text("Complete Pair")
         case .privateKey:
-            return "Private Key"
+            return L10n.text("Private Key")
         case .publicKey:
-            return "Public Key"
+            return L10n.text("Public Key")
         }
     }
 }

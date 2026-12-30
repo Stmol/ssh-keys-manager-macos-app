@@ -29,8 +29,8 @@ struct SSHConfigSidebar: View {
                     path: configPath,
                     canRevealPath: canRevealSSHDirectory,
                     helpText: isConfigFileMissing
-                        ? "Open SSH folder in Finder (config file missing)"
-                        : "Reveal SSH config in Finder",
+                        ? L10n.text("Open SSH folder in Finder (config file missing)")
+                        : L10n.text("Reveal SSH config in Finder"),
                     action: onRevealConfig
                 )
             }
@@ -42,7 +42,7 @@ struct SSHConfigSidebar: View {
             // sidebar, filtering the list below it live.
             SidebarListInitialFocus(
                 searchText: $searchText,
-                placeholder: "Filter hosts",
+                placeholder: L10n.text("Filter hosts"),
                 listIsVisible: !isLoading && errorMessage == nil && !entries.isEmpty
             ) { listFocus in
                 SSHConfigEntryList(
@@ -65,8 +65,7 @@ struct SSHConfigSidebar: View {
 
     private var hostCountTitle: String {
         let count = entries.count
-        let noun = count == 1 ? "host" : "hosts"
-        return "\(count) \(noun)"
+        return L10n.text("\(count) hosts")
     }
 }
 
@@ -88,19 +87,19 @@ enum SSHConfigSidebarEmptyState {
     ) -> AppEmptyStateContent {
         if isConfigFileMissing {
             return AppEmptyStateContent(
-                title: "Config File Missing",
-                message: "No SSH config file was found in the selected directory. Use Create Config in the detail area to create it.",
+                title: L10n.text("Config File Missing"),
+                message: L10n.text("No SSH config file was found in the selected directory. Use Create Config in the detail area to create it."),
                 systemImage: "doc.badge.plus"
             )
         }
 
         if totalHostCount == 0 {
             return AppEmptyStateContent(
-                title: "No Hosts Yet",
-                message: "Add a host entry to get started.",
+                title: L10n.text("No Hosts Yet"),
+                message: L10n.text("Add a host entry to get started."),
                 systemImage: "server.rack",
                 primaryAction: AppEmptyStateAction(
-                    title: "Add Host Entry…",
+                    title: L10n.text("Add Host Entry…"),
                     systemImage: "plus",
                     isEnabled: canAddHost,
                     action: onAddHost
@@ -109,8 +108,8 @@ enum SSHConfigSidebarEmptyState {
         }
 
         return AppEmptyStateContent(
-            title: "No Matching Hosts",
-            message: "No hosts match the current search.",
+            title: L10n.text("No Matching Hosts"),
+            message: L10n.text("No hosts match the current search."),
             systemImage: "line.3.horizontal.decrease.circle"
         )
     }

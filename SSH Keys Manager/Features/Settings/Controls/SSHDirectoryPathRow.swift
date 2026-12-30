@@ -27,9 +27,9 @@ struct SSHDirectoryPathRow: View {
 
     private func chooseFolder() {
         let panel = NSOpenPanel()
-        panel.title = "Choose SSH Directory"
-        panel.message = "Select the directory that contains SSH keys and the SSH config file."
-        panel.prompt = "Use Directory"
+        panel.title = L10n.text("Choose SSH Directory")
+        panel.message = L10n.text("Select the directory that contains SSH keys and the SSH config file.")
+        panel.prompt = L10n.text("Use Directory")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = false

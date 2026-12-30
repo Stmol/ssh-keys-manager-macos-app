@@ -1,7 +1,9 @@
 import Foundation
 
 extension SSHKeyItem {
-    nonisolated static let reservedNameMessage = "This name is reserved for SSH configuration."
+    nonisolated static var reservedNameMessage: String {
+        L10n.text("This name is reserved for SSH configuration.")
+    }
 
     // Config rotation owns these names even while backups are disabled.
     nonisolated static func isReservedFileName(_ name: String) -> Bool {

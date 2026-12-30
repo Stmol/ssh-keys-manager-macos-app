@@ -3,7 +3,7 @@ import SwiftUI
 
 struct SettingsView: View {
     static let windowID = "settings"
-    static let windowTitle = "SSH Keys Manager Settings"
+    static var windowTitle: String { L10n.text("SSH Keys Manager Settings") }
 
     @Bindable var model: AppModel
 

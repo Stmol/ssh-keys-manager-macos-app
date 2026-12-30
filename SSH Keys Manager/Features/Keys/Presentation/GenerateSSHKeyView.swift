@@ -24,11 +24,11 @@ struct GenerateSSHKeyView: View {
 
     var body: some View {
         AppSheetScaffold(
-            title: "Generate New Key",
+            title: L10n.text("Generate New Key"),
             subtitle: sshDirectoryPath,
             systemImage: "plus.circle.fill",
             width: 460,
-            confirmTitle: "Generate",
+            confirmTitle: L10n.text("Generate"),
             // ⌘↩ submits (round 14): the Comment field is multi-line,
             // so a bare Return inserts a newline there — the same
             // resolution as Edit Comment's Save (round 9).
@@ -65,7 +65,7 @@ struct GenerateSSHKeyView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     AppFormCapsule {
                         GridRow {
-                            AppFormFieldLabel(title: "Key type")
+                            AppFormFieldLabel(title: L10n.text("Key type"))
                                 .frame(minWidth: labelColumnWidth, alignment: .leading)
                             AppFormPopUpButton(selection: $keyType, title: \.title)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -75,9 +75,9 @@ struct GenerateSSHKeyView: View {
                         AppFormCapsuleDivider()
 
                         GridRow {
-                            AppFormFieldLabel(title: "Key file name")
+                            AppFormFieldLabel(title: L10n.text("Key file name"))
                                 .frame(minWidth: labelColumnWidth, alignment: .leading)
-                            AppFormTextField("Key file name", text: fileNameBinding, showsLabel: false)
+                            AppFormTextField(L10n.text("Key file name"), text: fileNameBinding, showsLabel: false)
                         }
                     }
 
@@ -88,36 +88,36 @@ struct GenerateSSHKeyView: View {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundStyle(.orange)
 
-                            FormHintText(text: "A key with this name already exists.")
+                            FormHintText(text: L10n.text("A key with this name already exists."))
 
-                            AppInlineButton(title: "Use \(suggestedFileName)") {
+                            AppInlineButton(title: L10n.text("Use \(suggestedFileName)")) {
                                 useSuggestedFileName()
                             }
                         }
                     } else if !isFileNameValid {
-                        FormErrorText(message: "Use a file name without path separators or .pub extension.")
+                        FormErrorText(message: L10n.text("Use a file name without path separators or .pub extension."))
                     }
                 }
 
                 VStack(alignment: .leading, spacing: 12) {
                     AppFormCapsule {
                         GridRow {
-                            AppFormFieldLabel(title: "Passphrase")
+                            AppFormFieldLabel(title: L10n.text("Passphrase"))
                                 .frame(minWidth: labelColumnWidth, alignment: .leading)
-                            AppFormTextField("Passphrase", text: $passphrase, inputMode: .secure, showsLabel: false)
+                            AppFormTextField(L10n.text("Passphrase"), text: $passphrase, inputMode: .secure, showsLabel: false)
                         }
 
                         AppFormCapsuleDivider()
 
                         GridRow {
-                            AppFormFieldLabel(title: "Confirm passphrase")
+                            AppFormFieldLabel(title: L10n.text("Confirm passphrase"))
                                 .frame(minWidth: labelColumnWidth, alignment: .leading)
-                            AppFormTextField("Confirm passphrase", text: $confirmPassphrase, inputMode: .secure, showsLabel: false)
+                            AppFormTextField(L10n.text("Confirm passphrase"), text: $confirmPassphrase, inputMode: .secure, showsLabel: false)
                         }
                     }
 
                     if !passphrasesMatch {
-                        FormErrorText(message: "Passphrases do not match.")
+                        FormErrorText(message: L10n.text("Passphrases do not match."))
                     }
                 }
 

@@ -18,11 +18,11 @@ struct EditSSHKeyCommentView: View {
 
     var body: some View {
         AppSheetScaffold(
-            title: "Edit Comment",
+            title: L10n.text("Edit Comment"),
             subtitle: keyName,
             systemImage: "text.cursor",
             width: 420,
-            confirmTitle: "Save",
+            confirmTitle: L10n.text("Save"),
             // ⌘↩ saves: with the multi-line editor focused, a bare
             // Return must insert a newline, so the default-action
             // shortcut moves to Command-Return (round 9).

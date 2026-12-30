@@ -15,7 +15,7 @@ extension AppModel {
             return
         }
 
-        let noun = count == 1 ? "host" : "hosts"
-        showNotification("Could not fully check \(count) \(noun)", kind: .warning)
+        let message = L10n.text("Could not fully check \(count) hosts")
+        showNotification(message, kind: .warning)
     }
 }

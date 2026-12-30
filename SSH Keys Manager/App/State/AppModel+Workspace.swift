@@ -25,7 +25,7 @@ extension AppModel {
             _ = await (keysReload, configReload, subfoldersReload)
             return nil
         } catch {
-            return "Couldn’t open the SSH directory. Choose a readable folder."
+            return L10n.text("Couldn’t open the SSH directory. Choose a readable folder.")
         }
     }
 
@@ -81,7 +81,7 @@ extension AppModel {
                     }
 
                     selectedConfigEntryID = configEntries.first?.id
-                    showNotification("Created SSH config file", kind: .success)
+                    showNotification(L10n.text("Created SSH config file"), kind: .success)
                 } catch {
                     guard runner.isCurrentWorkspace(directoryPath) else {
                         return
@@ -91,7 +91,7 @@ extension AppModel {
                     originalConfigEntries = []
                     selectedConfigEntryID = nil
                     isConfigFileMissing = true
-                    configErrorMessage = "Unable to create SSH config: \(error.localizedDescription)"
+                    configErrorMessage = L10n.text("Unable to create SSH config: \(error.localizedDescription)")
                 }
             }
         } catch {
@@ -108,8 +108,8 @@ extension AppModel {
         let status = await externalToolValidator.status(for: .sshKeygen, path: normalizedPath)
 
         guard status.isAvailable else {
-            let warning = status.warningMessage ?? "Choose a valid ssh-keygen executable."
-            return "Path unchanged. \(warning)"
+            let warning = status.warningMessage ?? L10n.text("Choose a valid ssh-keygen executable.")
+            return L10n.text("Path unchanged. \(warning)")
         }
 
         applyValidatedSSHKeygenStatus(status)
