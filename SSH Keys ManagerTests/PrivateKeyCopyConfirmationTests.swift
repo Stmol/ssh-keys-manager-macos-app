@@ -4,6 +4,22 @@ import XCTest
 
 @MainActor
 final class PrivateKeyCopyConfirmationTests: XCTestCase {
+    func testLocalizedCancelKeepsEscapeAndCopyKeepsReturn() throws {
+        for language in ["ru", "zh-Hans"] {
+            var resource: LocalizedStringResource = "Cancel"
+            resource.locale = Locale(identifier: language)
+            let title = String(localized: resource)
+            XCTAssertNotEqual(title, "Cancel")
+            let alert = NSAlertPrivateKeyCopyConfirmer.makeAlert(keyName: "id_ed25519", cancelTitle: title)
+            let cancel = try XCTUnwrap(alert.buttons.last)
+
+            XCTAssertEqual(alert.buttons.first?.keyEquivalent, "\r")
+            XCTAssertEqual(cancel.title, title)
+            XCTAssertEqual(cancel.keyEquivalent, "\u{1B}")
+            XCTAssertEqual(cancel.keyEquivalentModifierMask, [])
+        }
+    }
+
     func testCancelledPrivateKeyCopyLeavesPasteboardUntouched() async throws {
         let pasteboard = try makePasteboard()
         pasteboard.setString("existing value", forType: .string)
