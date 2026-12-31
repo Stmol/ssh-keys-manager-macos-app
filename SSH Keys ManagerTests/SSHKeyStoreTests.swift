@@ -2527,6 +2527,37 @@ final class SSHKeyStoreTests: XCTestCase {
         )
     }
 
+    @MainActor
+    func testLocalKeyPickerDoesNotIdentifyPrivateKeysByUnverifiedPublicFiles() throws {
+        let pair = makeKeyItem(name: "work", publicKeyPath: "/tmp/work.pub", privateKeyPath: "/tmp/work")
+        let fingerprint = try XCTUnwrap(pair.fingerprint)
+        let files = SSHConfigIdentityFileCatalog.options(keys: [pair], otherKeys: [], homeDirectoryPath: "/Users/tester")
+        let option = try XCTUnwrap(files.first)
+        XCTAssertEqual(option.detail, "/tmp/work")
+        XCTAssertNil(option.algorithm)
+        XCTAssertNil(option.fingerprint)
+        XCTAssertTrue(SSHKeyPickerPopover.filteredGroups(
+            files: files, sources: [], scope: .local, search: fingerprint
+        ).isEmpty)
+    }
+
+    @MainActor
+    func testPickerKeepsKeyboardHighlightOnlyWhileWaitingForTheSameResults() {
+        typealias Results = SSHKeyPickerPopover.PickerResults
+        let ready = Results(paths: ["local", "agent"], search: "", scope: .all, isRefreshing: false)
+        let loading = Results(paths: ["local"], search: "", scope: .all, isRefreshing: true)
+        XCTAssertTrue(loading.keepsHighlight("agent", after: ready))
+        XCTAssertTrue(ready.keepsHighlight("agent", after: loading))
+
+        let missing = Results(paths: loading.paths, search: "", scope: .all, isRefreshing: false)
+        XCTAssertNotEqual(missing, loading)
+        XCTAssertFalse(missing.keepsHighlight("agent", after: loading))
+        let searched = Results(paths: loading.paths, search: "local", scope: .all, isRefreshing: true)
+        let switched = Results(paths: loading.paths, search: "", scope: .local, isRefreshing: true)
+        XCTAssertFalse(searched.keepsHighlight("agent", after: loading))
+        XCTAssertFalse(switched.keepsHighlight("agent", after: loading))
+    }
+
     func testIdentityFilePickerQuotesSubfoldersAndPreservesManualArguments() throws {
         let option = try XCTUnwrap(SSHConfigIdentityFileCatalog.options(
             keys: [makeKeyItem(name: "team", privateKeyPath: "/Users/tester/.ssh/Team Keys/team")],
@@ -2542,6 +2573,58 @@ final class SSHKeyStoreTests: XCTestCase {
             IdentityFile "~/Other Keys/key" # fallback
 
         """)
+    }
+
+    @MainActor
+    func testIdentityFileMatchesTheWholeOpenSSHArgumentAndKeepsOnlyTheComment() {
+        let cases = [
+            ("~/.ssh/id#work", "~/.ssh/id#work"),
+            ("\"~/.ssh/id\"#home", "~/.ssh/id#home"),
+            (#"~/Team\ Keys/"id"_work"#, "~/Team Keys/id_work"),
+            (#""~/Team\ Keys"/'id'"#, #"~/Team\ Keys/id"#),
+            (#"~/id\"work\'"#, "~/id\"work'")
+        ]
+        for (argument, path) in cases {
+            let comment = "\t# fallback"
+            let row = SSHConfigHostPropertyValue(name: "IdentityFile", value: argument + comment)
+            var rows = [row]
+            XCTAssertEqual(rows.identityFilePaths(excluding: UUID()), [path], argument)
+            var settings = SSHConfigAgentSettings(properties: rows)
+            settings.applyChoice(.init(keyName: "new", value: "~/new"), to: row.id, in: &rows)
+            XCTAssertEqual(rows.first?.value, "~/new" + comment, argument)
+        }
+    }
+
+    @MainActor
+    func testInvalidIdentityFilesStayManualAndCannotBeRenamedByPrefix() throws {
+        let values = [#""~/id" extra"#, #"~/id"unfinished"#, "~/id extra", "# missing", "\"\""]
+        let rows = values.map { SSHConfigHostPropertyValue(name: "IdentityFile", value: $0) }
+        let settings = SSHConfigAgentSettings(properties: rows)
+        XCTAssertTrue(rows.allSatisfy { !settings.isKeyDetail($0, in: rows) })
+        let directory = try makeTemporaryDirectory()
+        let config = directory.appending(path: "config")
+        let contents = "Host demo\n" + (values + ["~/id#work"]).map { "    IdentityFile \($0)\n" }.joined()
+        try Data(contents.utf8).write(to: config)
+        var document = try SSHConfigDocument.load(from: config)
+        XCTAssertFalse(document.renameIdentityFileReferences(["~/id": "~/new"]))
+        XCTAssertTrue(document.renameIdentityFileReferences(["~/id#work": "~/new"]))
+        try document.write(propertyIndentation: .default, backupLimit: 0)
+        XCTAssertEqual(try String(contentsOf: config, encoding: .utf8), contents.replacing("~/id#work", with: "~/new"))
+    }
+
+    @MainActor
+    func testSavedAgentWarningTracksPublicKeyTemplatesWithoutSelectingThem() {
+        let agent = SSHConfigHostPropertyValue(name: "IdentityAgent", value: "\"\(OnePasswordAgent.socketPath)\"")
+        let literal = SSHConfigHostPropertyValue(name: "IdentityFile", value: "~/a.pub")
+        for value in ["~/.ssh/%h.pub", "${HOME}/%r.pub # team"] {
+            let template = SSHConfigHostPropertyValue(name: "IdentityFile", value: value)
+            let remaining = [agent, template]
+            let settings = SSHConfigAgentSettings(properties: [literal] + remaining)
+            XCTAssertFalse(settings.leavesUnusedAgent(in: remaining))
+            XCTAssertFalse(settings.isKeyDetail(template, in: remaining))
+            XCTAssertTrue(settings.selectedKeys(in: remaining).isEmpty)
+            XCTAssertTrue(SSHConfigAgentSettings(properties: remaining).leavesUnusedAgent(in: [agent]))
+        }
     }
 
     func testIdentityFileRenameQuotesNewPathAndCanRenameItAgain() throws {
@@ -2630,12 +2713,14 @@ final class SSHKeyStoreTests: XCTestCase {
             SSHConfigIdentityFileOption(keyName: "id_unique", value: "~/.ssh/id_unique"),
             SSHConfigIdentityFileOption(keyName: "ID_PROD", value: "/opt/keys/ID_PROD")
         ]
-        let items = SSHConfigIdentityFileMenuPresentation.items(for: options)
-        XCTAssertEqual(items.map(\.value), options)
-        XCTAssertEqual(items.map(\.title), [
-            "id_prod • ~/.ssh/id_prod", "id_unique", "ID_PROD • /opt/keys/ID_PROD"
-        ])
-        XCTAssertTrue(SSHConfigIdentityFileMenuPresentation.items(for: []).isEmpty)
+        let summaries = options.map {
+            SSHHostKeySummary(path: $0.value, files: options, sources: [], selection: nil)
+        }
+        XCTAssertEqual(summaries.map(\.title), options.map(\.keyName))
+        for (summary, option) in zip(summaries, options) {
+            XCTAssertTrue(summary.subtitle.contains(option.value))
+            XCTAssertFalse(summary.unavailable)
+        }
     }
 
     @MainActor

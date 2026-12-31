@@ -2,6 +2,13 @@ import Darwin
 import Foundation
 
 enum SSHWorkspacePath {
+    private nonisolated static let currentHomePaths = homePaths(for: NSHomeDirectory())
+
+    /// Compare picker paths without resolving the key itself or rewriting existing config arguments.
+    nonisolated static func identityPath(_ path: String) -> String {
+        abbreviate(path, homePaths: currentHomePaths)
+    }
+
     nonisolated static var defaultDirectoryPath: String {
         normalizeDirectoryPath("~/.ssh")
     }

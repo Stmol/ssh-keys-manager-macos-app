@@ -24,11 +24,13 @@ nonisolated struct OnePasswordAgent: SSHAgentKeyProviding {
     /// the physical folder, as the key scan does, so renaming the file in the
     /// key list also finds this path in the config.
     static func identityFilePath(for key: SSHAgentKey, inDirectory directoryPath: String) -> String {
+        identityFilePath(fileName: key.fileName, inDirectory: directoryPath)
+    }
+
+    private static func identityFilePath(fileName: String, inDirectory directoryPath: String) -> String {
         let directory = SSHWorkspacePath.physicalPath(for: SSHWorkspacePath.normalizeDirectoryPath(directoryPath))
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
-        return SSHWorkspacePath.abbreviate(
-            "\(directory == "/" ? "" : directory)/\(publicKeyFolderName)/\(key.fileName)",
-            homePaths: SSHWorkspacePath.homePaths(for: home)
+        return SSHWorkspacePath.identityPath(
+            "\(directory == "/" ? "" : directory)/\(publicKeyFolderName)/\(fileName)"
         )
     }
 
@@ -48,28 +50,100 @@ nonisolated struct OnePasswordAgent: SSHAgentKeyProviding {
             == SSHWorkspacePath.physicalPath(for: (socketPath as NSString).expandingTildeInPath)
     }
 
-    func loadKeys() async -> [SSHAgentKey] {
+    @concurrent
+    func loadKeys(inDirectory directoryPath: String, savedPaths: [String] = []) async -> SSHAgentSource {
+        var source = await listKeys(inDirectory: directoryPath)
+        let paths = Set(savedPaths.map(SSHWorkspacePath.identityPath))
+        Self.verifySavedKeys(paths, inDirectory: directoryPath, source: &source)
+        return source
+    }
+
+    /// A listing describes the agent, not the public file OpenSSH will use for this host.
+    private static func verifySavedKeys(
+        _ paths: Set<String>, inDirectory directoryPath: String, source: inout SSHAgentSource
+    ) {
+        let directory = SSHWorkspacePath.normalizeDirectoryPath(directoryPath)
+        let candidates = paths.filter { path in
+            SSHAgentProvider.savedProvider(for: path) == source.provider &&
+                identityFilePath(fileName: (path as NSString).lastPathComponent, inDirectory: directory) == path
+        }
+        guard !candidates.isEmpty else { return }
+        guard let workspace = try? openWorkspace(at: directory) else {
+            for path in candidates { source.savedFileIssues[path] = .unverifiable }
+            return
+        }
+        defer { Darwin.close(workspace) }
+        let folder: Int32
+        do {
+            folder = try openPublicKeyFolder(in: workspace, path: "\(directory)/\(publicKeyFolderName)")
+        } catch {
+            let missing = (error as? POSIXError)?.code == .ENOENT
+            for path in candidates { source.savedFileIssues[path] = missing ? .missing : .unverifiable }
+            return
+        }
+        defer { Darwin.close(folder) }
+
+        for path in candidates.sorted() {
+            let name = (path as NSString).lastPathComponent
+            guard let key = readPublicKey(named: name, in: folder, provider: source.provider) else {
+                var status = stat()
+                let missing = fstatat(folder, name, &status, AT_SYMLINK_NOFOLLOW) != 0 && errno == ENOENT
+                source.savedFileIssues[path] = missing ? .missing : .unverifiable
+                continue
+            }
+            if let listed = source.options.first(where: { $0.value == path })?.agentKey {
+                guard key.hasSameKey(as: listed) else {
+                    source.savedFileIssues[path] = .mismatch
+                    continue
+                }
+            } else if key.fileName != name {
+                source.savedFileIssues[path] = .unverifiable
+                continue
+            }
+            source.savedOptions.append(.init(keyName: "", value: path, algorithm: key.algorithm, fingerprint: key.fingerprint))
+        }
+    }
+
+    private func listKeys(inDirectory directoryPath: String) async -> SSHAgentSource {
+        let provider = SSHAgentProvider.onePassword
         guard FileManager.default.fileExists(atPath: socketURL.path) else {
-            return []
+            return SSHAgentSource(provider: provider, status: .unavailable, options: [])
         }
 
-        // ssh-add exits with an error when the agent is off or has no keys.
-        // Both mean there is nothing to offer.
         guard let result = try? await ProcessRunner.run(
             executableURL: sshAddURL,
             arguments: ["-L"],
             environment: ["SSH_AUTH_SOCK": socketURL.path],
             timeout: 10
-        ), result.terminationStatus == 0 else {
-            return []
+        ) else {
+            return SSHAgentSource(provider: provider, status: .failed, options: [])
+        }
+
+        // OpenSSH exits 1 both for an empty agent and for listing errors.
+        let output = result.standardOutput.trimmingCharacters(in: .whitespacesAndNewlines)
+        if result.terminationStatus == 1, output == "The agent has no identities." {
+            return SSHAgentSource(provider: provider, status: .ready, options: [])
+        }
+        guard result.terminationStatus == 0 else {
+            let status: SSHAgentStatus = result.terminationStatus == 2 ? .unavailable : .failed
+            return SSHAgentSource(provider: provider, status: status, options: [])
         }
 
         var seenKeys = Set<Data>()
-        return result.standardOutput
+        let options = output
             .split(whereSeparator: \.isNewline)
-            .compactMap { SSHAgentKey(publicKeyLine: String($0)) }
+            .compactMap { SSHAgentKey(publicKeyLine: String($0), provider: provider) }
             .filter { seenKeys.insert($0.keyData).inserted }
-            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            .map { key in
+                SSHConfigIdentityFileOption(
+                    keyName: key.name,
+                    value: Self.identityFilePath(for: key, inDirectory: directoryPath),
+                    agentKey: key
+                )
+            }
+            .sorted { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
+        let status: SSHAgentStatus = !output.isEmpty && options.isEmpty ? .failed : .ready
+        return SSHAgentSource(provider: provider, status: status, options: options)
     }
 
     @concurrent
@@ -225,8 +299,7 @@ private extension OnePasswordAgent {
             guard errno == EEXIST else {
                 throw lastError()
             }
-            guard let existing = readFile(named: key.fileName, in: folder, limit: 64 * 1024),
-                  let existingKey = SSHAgentKey(publicKeyLine: String(decoding: existing.contents, as: UTF8.self)),
+            guard let existingKey = readPublicKey(named: key.fileName, in: folder, provider: key.provider),
                   existingKey.hasSameKey(as: key) else {
                 throw SSHAgentKeyError.publicKeyFileConflict("\(folderPath)/\(key.fileName)")
             }
@@ -246,6 +319,13 @@ private extension OnePasswordAgent {
             removeUnchangedFile(.init(id: id, contents: contents.prefix(count)), named: key.fileName, in: folder)
             throw error
         }
+    }
+
+    static func readPublicKey(named name: String, in folder: Int32, provider: SSHAgentProvider) -> SSHAgentKey? {
+        guard let file = readFile(named: name, in: folder, limit: 64 * 1024),
+              let line = String(data: file.contents, encoding: .utf8)?.trimmingCharacters(in: .newlines),
+              !line.contains(where: \.isNewline), !line.contains("\0") else { return nil }
+        return SSHAgentKey(publicKeyLine: line, provider: provider)
     }
 
     static func readFile(named name: String, in folder: Int32, limit: Int) -> SSHSavedAgentKeys.File? {

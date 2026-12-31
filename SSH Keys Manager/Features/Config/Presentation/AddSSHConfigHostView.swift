@@ -2,22 +2,23 @@ import SwiftUI
 
 struct AddSSHConfigHostView: View {
     let configPath: String
-    let identityFileOptions: [SSHConfigIdentityFileOption]
-    let loadAgentOptions: () async -> [SSHConfigIdentityFileOption]
+    let localKeys: SSHLocalKeySource
+    let loadAgentOptions: ([String]) async -> [SSHAgentSource]
+    let previewIdentitiesOnly: (SSHConfigHostSaveRequest) async -> UUID?
     let onSave: (SSHConfigHostSaveRequest) async throws -> Void
 
     var body: some View {
         SSHConfigHostEditorView(
             mode: .add,
             configPath: configPath,
-            identityFileOptions: identityFileOptions,
+            localKeys: localKeys,
             loadAgentOptions: loadAgentOptions,
+            previewIdentitiesOnly: previewIdentitiesOnly,
             initialHost: "",
             initialProperties: [
                 .init(name: "HostName"),
                 .init(name: "User"),
-                .init(name: "Port"),
-                .init(name: "IdentityFile")
+                .init(name: "Port")
             ],
             onSave: onSave
         )

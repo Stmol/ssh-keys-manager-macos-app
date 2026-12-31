@@ -1,10 +1,44 @@
 import Foundation
 
-struct SSHConfigIdentityFileOption: Identifiable, Hashable, Sendable {
+nonisolated struct SSHConfigIdentityFileOption: Identifiable, Hashable, Sendable {
     let keyName: String
     let value: String
-    /// Set when the key lives in the 1Password agent instead of a file.
-    var agentKey: SSHAgentKey?
+    let agentKey: SSHAgentKey?
+    let algorithm: String?
+    let fingerprint: String?
+
+    init(
+        keyName: String,
+        value: String,
+        agentKey: SSHAgentKey? = nil,
+        algorithm: String? = nil,
+        fingerprint: String? = nil
+    ) {
+        self.keyName = keyName
+        self.value = value
+        self.agentKey = agentKey
+        self.algorithm = agentKey?.algorithm ?? algorithm
+        self.fingerprint = agentKey?.fingerprint ?? fingerprint
+    }
+
+    var provider: SSHAgentProvider? { agentKey?.provider }
+
+    var displayName: String {
+        keyName.isEmpty ? detail : keyName
+    }
+
+    var detail: String {
+        guard let fingerprint, !fingerprint.isEmpty else { return value }
+        let short = fingerprint.count > 21 ? "\(fingerprint.prefix(13))…\(fingerprint.suffix(6))" : fingerprint
+        guard let algorithm, !algorithm.isEmpty else { return short }
+        let label = switch algorithm {
+        case "ssh-ed25519": "ED25519"
+        case "ssh-rsa": "RSA"
+        case let name where name.hasPrefix("ecdsa-"): "ECDSA"
+        default: algorithm
+        }
+        return "\(label) · \(short)"
+    }
 
     var id: String {
         value
@@ -12,6 +46,12 @@ struct SSHConfigIdentityFileOption: Identifiable, Hashable, Sendable {
 
     var configValue: String {
         SSHConfigDirective.identityFileArgument(value)
+    }
+}
+
+extension Array where Element == SSHConfigHostPropertyValue {
+    func identityFilePaths(excluding target: UUID) -> Set<String> {
+        Set(compactMap { $0.id == target ? nil : $0.identityFilePath })
     }
 }
 
@@ -28,6 +68,7 @@ enum SSHConfigIdentityFileCatalog {
                     return nil
                 }
 
+                // A neighboring .pub file may belong to a different private key.
                 return SSHConfigIdentityFileOption(
                     keyName: key.name,
                     value: SSHWorkspacePath.abbreviate(privateKeyPath, homePaths: homePaths)
@@ -169,11 +210,12 @@ struct SSHConfigHostPropertyValue: Identifiable, Hashable, Sendable {
         SSHConfigHostPropertyDefinition.definition(named: name)
     }
 
-    /// Path of an `IdentityFile` row without quotes or a trailing comment.
+    /// Comparable picker path. Keep the original argument in `value` for saving.
     var identityFilePath: String? {
         guard SSHConfigHostPropertyDefinition.isIdentityFilePropertyName(name) else {
             return nil
         }
-        return SSHConfigDocument.sshConfigValue(in: value.trimmingCharacters(in: .whitespacesAndNewlines)[...])?.value
+        let argument = SSHConfigDocument.sshConfigValue(in: value.drop(while: \.isWhitespace))
+        return argument?.literalFilePath.map(SSHWorkspacePath.identityPath)
     }
 }

@@ -8,7 +8,9 @@ struct SSHConfigDirective {
 
     // Only encode paths supplied by the app. A manually edited directive
     // may already contain quoting and an inline comment.
-    nonisolated static func identityFileArgument(_ path: String, preserving quote: Character? = nil) -> String {
+    nonisolated static func identityFileArgument(_ literalPath: String, preserving quote: Character? = nil) -> String {
+        // Quoting doesn't disable OpenSSH token expansion in a literal filename.
+        let path = literalPath.replacing("%", with: "%%")
         guard quote != nil || path.contains(where: { $0.isWhitespace || "#\"'\\".contains($0) }) else {
             return path
         }

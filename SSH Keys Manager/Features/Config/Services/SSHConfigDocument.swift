@@ -195,7 +195,7 @@ struct SSHConfigDocument: Equatable {
             return line
         }
 
-        guard let replacement = replacements[parsedValue.value] else {
+        guard let path = parsedValue.literalFilePath, let replacement = replacements[path] else {
             return line
         }
 
@@ -204,39 +204,33 @@ struct SSHConfigDocument: Equatable {
         return "\(contentLine[..<valueAndSuffix.startIndex])\(updatedValue)\(parsedValue.suffix)\(lineEnding)"
     }
 
+    /// OpenSSH's argv_split treats # as a comment only between arguments.
+    /// Quoted and unquoted fragments may form a single argument.
     nonisolated static func sshConfigValue(in valueAndSuffix: Substring) -> SSHConfigValue? {
-        guard let firstCharacter = valueAndSuffix.first else {
-            return nil
-        }
-
-        if firstCharacter == "\"" || firstCharacter == "'" {
-            let quote = firstCharacter
-            var value = ""
-            var rest = valueAndSuffix.dropFirst()
-            while let character = rest.popFirst() {
-                if character == quote {
-                    return SSHConfigValue(value: value, quote: quote, suffix: String(rest))
-                }
-                if character == "\\", let next = rest.first, next == quote || next == "\\" {
-                    value.append(next)
-                    rest.removeFirst()
-                } else {
-                    value.append(character)
-                }
+        guard let first = valueAndSuffix.first, first != "#" else { return nil }
+        var rest = valueAndSuffix
+        var value = ""
+        var quote: Character?
+        while let character = rest.first {
+            if quote == nil, character == " " || character == "\t" { break }
+            rest.removeFirst()
+            if character == "\\", let next = rest.first,
+               next == "\\" || next == "'" || next == "\"" || (quote == nil && next == " ") {
+                value.append(rest.removeFirst())
+            } else if character == quote {
+                quote = nil
+            } else if quote == nil, character == "'" || character == "\"" {
+                quote = character
+            } else {
+                value.append(character)
             }
-            return nil
         }
 
-        let value = valueAndSuffix.prefix { !$0.isWhitespace && $0 != "#" }
-        guard !value.isEmpty else {
-            return nil
-        }
-
-        return SSHConfigValue(
-            value: String(value),
-            quote: nil,
-            suffix: String(valueAndSuffix.dropFirst(value.count))
-        )
+        // Never match or rewrite a partial path from an unfinished or multi-argument row.
+        let trailing = rest.drop { $0 == " " || $0 == "\t" }
+        guard quote == nil, !value.isEmpty, trailing.isEmpty || trailing.first == "#" else { return nil }
+        let originalQuote = first == "\"" || first == "'" ? first : nil
+        return SSHConfigValue(value: value, quote: originalQuote, suffix: String(rest))
     }
 }
 
@@ -244,4 +238,11 @@ struct SSHConfigValue {
     let value: String
     let quote: Character?
     let suffix: String
+
+    /// Neither the OpenSSH sentinel "none" nor a dynamic template names a specific file.
+    nonisolated var literalFilePath: String? {
+        guard value.lowercased() != "none", !value.contains("${"),
+              !value.replacing("%%", with: "").contains("%") else { return nil }
+        return value.replacing("%%", with: "%")
+    }
 }

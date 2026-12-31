@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 private enum SSHConfigPropertyMoveDirection {
     case up
@@ -8,20 +9,27 @@ private enum SSHConfigPropertyMoveDirection {
 struct SSHConfigHostEditorView: View {
     private let modalHorizontalPadding: CGFloat = 24
     private let propertyPickerWidth: CGFloat = 190
-    private let identityButtonWidth: CGFloat = 64
 
     let mode: SSHConfigHostEditorMode
     let configPath: String
-    let identityFileOptions: [SSHConfigIdentityFileOption]
-    let loadAgentOptions: () async -> [SSHConfigIdentityFileOption]
+    let localKeys: SSHLocalKeySource
+    let loadAgentOptions: ([String]) async -> [SSHAgentSource]
+    let previewIdentitiesOnly: (SSHConfigHostSaveRequest) async -> UUID?
     let onSave: (SSHConfigHostSaveRequest) async throws -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var host: String
     @State private var properties: [SSHConfigHostPropertyValue]
-    @State private var agentOptions: [SSHConfigIdentityFileOption] = []
-    @State private var identityFileMenuSections: [AppFormMenuSection<SSHConfigIdentityFileOption>] = []
+    @State private var sources: [SSHAgentSource] = []
+    @State private var reloadID = UUID()
+    // The row that opened manual mode. Moving or deleting it must not exit that mode.
+    @State private var manualEntryID: UUID?
+    @FocusState private var focusedPropertyID: UUID?
+    @State private var activePicker: UUID?
+    @State private var fileTarget: UUID?
+    @State private var choosingFile = false
+    @State private var keySelectionIssue: LocalizedStringResource?
     @State private var agentSettings: SSHConfigAgentSettings
     @State private var pendingAgentChoice: PendingAgentChoice?
     @State private var pendingAgentSave: SSHConfigHostSaveRequest?
@@ -32,16 +40,18 @@ struct SSHConfigHostEditorView: View {
     init(
         mode: SSHConfigHostEditorMode,
         configPath: String,
-        identityFileOptions: [SSHConfigIdentityFileOption],
-        loadAgentOptions: @escaping () async -> [SSHConfigIdentityFileOption],
+        localKeys: SSHLocalKeySource,
+        loadAgentOptions: @escaping ([String]) async -> [SSHAgentSource],
+        previewIdentitiesOnly: @escaping (SSHConfigHostSaveRequest) async -> UUID?,
         initialHost: String,
         initialProperties: [SSHConfigHostPropertyValue],
         onSave: @escaping (SSHConfigHostSaveRequest) async throws -> Void
     ) {
         self.mode = mode
         self.configPath = configPath
-        self.identityFileOptions = identityFileOptions
+        self.localKeys = localKeys
         self.loadAgentOptions = loadAgentOptions
+        self.previewIdentitiesOnly = previewIdentitiesOnly
         self.onSave = onSave
         _host = State(initialValue: initialHost)
         _properties = State(initialValue: initialProperties)
@@ -68,51 +78,31 @@ struct SSHConfigHostEditorView: View {
                         }
                     }
 
-                    FormHintText(text: validationError == .emptyHost ? L10n.text("Enter a host alias to continue.") : mode.helperText)
+                    FormHintText(
+                        text: validationError == .emptyHost ? L10n.text("Enter a host alias to continue.") : mode.helperText,
+                        color: SSHKeyStyle.detail
+                    )
                 }
 
                 Divider()
 
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(alignment: .center) {
-                        Text("Properties")
-                            .font(.headline)
-
-                        Spacer()
-
-                        AddSSHConfigPropertyMenu(
-                            definitions: availablePropertyDefinitions
-                        ) { definition in
-                            properties.append(.init(name: definition.name))
-                        }
-                        .disabled(submitController.isPerforming || availablePropertyDefinitions.isEmpty)
-                    }
-                    .padding(.horizontal, modalHorizontalPadding)
-
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 12) {
-                            ForEach(properties.enumerated(), id: \.element.id) { index, property in
-                                propertyRow(property, at: index)
-                            }
-                        }
-                        .padding(.horizontal, modalHorizontalPadding)
-                        .padding(.vertical, 2)
-                        .animation(propertyReorderAnimation, value: properties.map(\.id))
-                    }
-                    .frame(minHeight: 220, maxHeight: 320)
-                }
-                .padding(.horizontal, -modalHorizontalPadding)
+                keyAndPropertyEditor
+                    .frame(minHeight: 280, idealHeight: 380, maxHeight: 400)
+                    .padding(.horizontal, -modalHorizontalPadding)
 
                 if agentSettings.resolved(properties) != properties {
                     FormHintText(text: L10n.text(
                         "Saving will undo only the automatic SSH settings for 1Password."
-                    ))
+                    ), color: SSHKeyStyle.detail)
                 } else if agentSettings.leavesUnusedAgent(in: properties) {
                     FormHintText(text: L10n.text(
-                        "IdentityAgent still points to 1Password. Remove that row if this host no longer uses 1Password."
-                    ))
+                        "IdentityAgent still points to 1Password. If this host no longer uses 1Password, remove IdentityAgent in the manual editor."
+                    ), color: SSHKeyStyle.detail)
                 }
 
+                if let keySelectionIssue {
+                    FormErrorText(message: L10n.text(keySelectionIssue))
+                }
                 if let validationError, validationError != .emptyHost {
                     FormErrorText(message: validationError.localizedDescription)
                 } else if let errorMessage = submitController.errorMessage {
@@ -122,16 +112,32 @@ struct SSHConfigHostEditorView: View {
             .padding(.horizontal, modalHorizontalPadding)
             .padding(.vertical, 16)
         }
-        .task {
-            let options = await loadAgentOptions()
+        .task(id: reloadID) {
+            sources = SSHAgentProvider.allCases.map { provider in
+                let previous = sources.first { $0.provider == provider }
+                return SSHAgentSource(
+                    provider: provider, status: .loading, options: [],
+                    savedOptions: previous?.savedOptions ?? [],
+                    savedFileIssues: previous?.savedFileIssues ?? [:]
+                )
+            }
+            let loaded = await loadAgentOptions(properties.compactMap(\.identityFilePath))
             guard !Task.isCancelled else { return }
-            agentOptions = options
+            sources = loaded
         }
-        .onChange(of: [identityFileOptions, agentOptions], initial: true) {
-            identityFileMenuSections = SSHConfigIdentityFileMenuPresentation.sections(
-                fileOptions: identityFileOptions,
-                agentOptions: agentOptions
-            )
+        .onChange(of: properties) { keySelectionIssue = nil }
+        .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.data]) { result in
+            guard let target = fileTarget else { return }
+            fileTarget = nil
+            switch result {
+            case .success(let url):
+                let path = SSHWorkspacePath.identityPath(url.path(percentEncoded: false))
+                let option = localKeys.options.first { $0.value == path }
+                    ?? SSHConfigIdentityFileOption(keyName: url.lastPathComponent, value: path)
+                chooseIdentityFile(option, for: target)
+            case .failure(let error):
+                keySelectionIssue = "Unable to select the SSH key file. \(error.localizedDescription)"
+            }
         }
         .alert(
             L10n.text("Use the 1Password agent for this host?"),
@@ -139,7 +145,7 @@ struct SSHConfigHostEditorView: View {
             presenting: pendingAgentChoice
         ) { choice in
             Button(L10n.text("Use 1Password Agent")) {
-                agentSettings.choose(choice.option, for: choice.propertyID, in: &properties)
+                agentSettings.applyChoice(choice.option, to: choice.propertyID, in: &properties)
             }
             Button(L10n.text("Cancel"), role: .cancel) {}
         } message: { _ in
@@ -182,11 +188,97 @@ struct SSHConfigHostEditorView: View {
     }
 
     private var canSave: Bool {
-        !submitController.isPerforming && validationError == nil
+        !submitController.isPerforming && activePicker == nil && !choosingFile && validationError == nil
     }
 
     private var propertyReorderAnimation: Animation? {
         reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.88)
+    }
+
+    private var keyAndPropertyEditor: some View {
+        ScrollViewReader { reader in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    SSHHostKeySection(
+                        properties: properties, settings: agentSettings,
+                        request: saveRequest, previewIdentitiesOnly: previewIdentitiesOnly,
+                        localKeys: localKeys, sources: sources,
+                        manual: manualEntryID != nil, onToggleManual: toggleManual, activePicker: $activePicker,
+                        onChoose: chooseIdentityFile,
+                        onChooseFile: { id in
+                            fileTarget = id
+                            choosingFile = true
+                        },
+                        onRefreshAgents: { reloadID = UUID() },
+                        onRemove: removeProperty
+                    )
+                    .id("key-section")
+
+                    Divider()
+                    propertyList
+                }
+                .padding(.horizontal, modalHorizontalPadding)
+                .padding(.vertical, 2)
+            }
+            .onChange(of: manualEntryID) {
+                if let manualEntryID {
+                    reader.scrollTo(manualEntryID, anchor: .center)
+                } else {
+                    reader.scrollTo("key-section", anchor: .top)
+                }
+                focusedPropertyID = manualEntryID
+            }
+        }
+    }
+
+    private var visibleProperties: [SSHConfigHostPropertyValue] {
+        guard manualEntryID == nil else { return properties }
+        return properties.filter { !agentSettings.isKeyDetail($0, in: properties) }
+    }
+
+    private func toggleManual() {
+        guard manualEntryID == nil else {
+            manualEntryID = nil
+            return
+        }
+
+        if let row = properties.first(where: { SSHConfigHostPropertyDefinition.isIdentityFilePropertyName($0.name) }) {
+            manualEntryID = row.id
+        } else {
+            addProperty(named: "IdentityFile")
+        }
+    }
+
+    private func addProperty(named name: String) {
+        let row = SSHConfigHostPropertyValue(name: name)
+        properties.append(row)
+        revealKeyProperty(row)
+    }
+
+    private func revealKeyProperty(_ row: SSHConfigHostPropertyValue) {
+        if SSHConfigHostPropertyDefinition.isIdentityFilePropertyName(row.name)
+            || agentSettings.isKeyDetail(row, in: properties) {
+            manualEntryID = row.id
+        }
+    }
+
+    private var propertyList: some View {
+        let visible = visibleProperties
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Properties").font(.headline)
+                Spacer()
+                AddSSHConfigPropertyMenu(definitions: availablePropertyDefinitions) { definition in
+                    addProperty(named: definition.name)
+                }
+                .disabled(submitController.isPerforming || availablePropertyDefinitions.isEmpty)
+            }
+
+            ForEach(visible.enumerated(), id: \.element.id) { index, property in
+                propertyRow(property, at: index, count: visible.count)
+                    .id(property.id)
+            }
+        }
     }
 
     private var availablePropertyDefinitions: [SSHConfigHostPropertyDefinition] {
@@ -229,6 +321,9 @@ struct SSHConfigHostEditorView: View {
                 }
 
                 properties[index] = updatedProperty
+                if manualEntryID == nil {
+                    revealKeyProperty(updatedProperty)
+                }
             }
         )
     }
@@ -240,8 +335,10 @@ struct SSHConfigHostEditorView: View {
     /// Columns stay aligned ACROSS the separate capsules because every
     /// capsule's leading columns have fixed widths (24pt move column,
     /// 190pt picker) and the value column fills the remainder.
-    private func propertyRow(_ property: SSHConfigHostPropertyValue, at index: Int) -> some View {
-        let moveAvailability = moveAvailability(for: property.id, at: index)
+    private func propertyRow(_ property: SSHConfigHostPropertyValue, at index: Int, count: Int) -> some View {
+        let moveAvailability = moveControlSnapshot[property.id] ?? SSHConfigPropertyMoveAvailability(
+            canMoveUp: index > 0, canMoveDown: index + 1 < count
+        )
         let propertyBinding = binding(for: property)
 
         return AppFormCapsule {
@@ -266,28 +363,13 @@ struct SSHConfigHostEditorView: View {
                 .frame(width: propertyPickerWidth, alignment: .leading)
                 .frame(height: AppFormControlMetrics.height, alignment: .center)
 
-                HStack(alignment: .center, spacing: 10) {
-                    AppFormTextField(
-                        L10n.text("Value"),
-                        placeholder: L10n.text(property.definition.comment),
-                        text: propertyBinding.value,
-                        showsLabel: false
-                    )
-
-                    if SSHConfigHostPropertyDefinition.isIdentityFilePropertyName(property.name) {
-                        AppFormIconMenuButton(
-                            leadingSystemImage: "key.horizontal",
-                            sections: identityFileMenuSections,
-                            label: identityFileMenuLabel,
-                            selectionDescription: agentKeyDescription(for: property),
-                            onSelect: { option in
-                                chooseIdentityFile(option, for: property.id)
-                            }
-                        )
-                        .frame(width: identityButtonWidth)
-                        .disabled(identityFileMenuSections.isEmpty)
-                    }
-                }
+                AppFormTextField(
+                    property.name,
+                    placeholder: L10n.text(property.definition.comment),
+                    text: propertyBinding.value,
+                    showsLabel: false
+                )
+                .focused($focusedPropertyID, equals: property.id)
                 .frame(height: AppFormControlMetrics.height, alignment: .center)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -322,38 +404,45 @@ struct SSHConfigHostEditorView: View {
         )
     }
 
-    private func chooseIdentityFile(
-        _ option: SSHConfigIdentityFileOption,
-        for propertyID: SSHConfigHostPropertyValue.ID
-    ) {
-        if agentSettings.needsConfirmation(
-            toChoose: option,
-            for: propertyID,
-            in: properties,
-            agentOptions: agentOptions
-        ) {
-            pendingAgentChoice = PendingAgentChoice(option: option, propertyID: propertyID)
-        } else {
-            agentSettings.choose(option, for: propertyID, in: &properties)
+    static func keySelectionError(
+        for option: SSHConfigIdentityFileOption,
+        usedPaths: Set<String>,
+        sources: [SSHAgentSource]
+    ) -> LocalizedStringResource? {
+        if option.value.contains("${") || option.value.contains(where: \.isNewline) {
+            return "This path contains a line break or an SSH variable. Choose another file."
         }
-    }
-
-    /// The config only shows a file path, so the key's name appears here.
-    private func agentKeyDescription(for property: SSHConfigHostPropertyValue) -> String? {
-        if let path = property.identityFilePath, let option = agentOptions.first(where: { $0.value == path }) {
-            return L10n.text("1Password key: \(option.keyName)")
+        if usedPaths.contains(option.value) {
+            return "This key is already assigned to this host."
+        }
+        // A filename alone cannot authorize an agent change or a public key write.
+        if option.agentKey == nil,
+           let provider = sources.first(where: { source in
+               source.options.contains { $0.value == option.value }
+           })?.provider ?? SSHAgentProvider.savedProvider(for: option.value) {
+            return "Choose this key from \(provider.displayName) in the SSH key picker."
         }
         return nil
     }
 
-    private var identityFileMenuLabel: String {
-        if identityFileMenuSections.isEmpty {
-            return L10n.text("No loaded private keys available")
+    private func chooseIdentityFile(
+        _ option: SSHConfigIdentityFileOption,
+        for propertyID: SSHConfigHostPropertyValue.ID
+    ) {
+        keySelectionIssue = Self.keySelectionError(
+            for: option, usedPaths: properties.identityFilePaths(excluding: propertyID), sources: sources
+        )
+        guard keySelectionIssue == nil else { return }
+        if agentSettings.needsConfirmation(
+            toChoose: option,
+            for: propertyID,
+            in: properties,
+            sources: sources
+        ) {
+            pendingAgentChoice = PendingAgentChoice(option: option, propertyID: propertyID)
+        } else {
+            agentSettings.applyChoice(option, to: propertyID, in: &properties)
         }
-
-        return agentOptions.isEmpty
-            ? L10n.text("Select loaded private key path")
-            : L10n.text("Select private key path or 1Password key")
     }
 
     private func removeProperty(withID id: SSHConfigHostPropertyValue.ID) {
@@ -366,42 +455,21 @@ struct SSHConfigHostEditorView: View {
         }
     }
 
-    private func moveAvailability(
-        for id: SSHConfigHostPropertyValue.ID,
-        at index: Int
-    ) -> SSHConfigPropertyMoveAvailability {
-        moveControlSnapshot[id] ?? SSHConfigPropertyMoveAvailability(
-            canMoveUp: index > 0,
-            canMoveDown: index < properties.index(before: properties.endIndex)
-        )
-    }
-
     private func moveProperty(withID id: SSHConfigHostPropertyValue.ID, direction: SSHConfigPropertyMoveDirection) {
-        guard let sourceIndex = properties.firstIndex(where: { $0.id == id }) else {
-            return
-        }
-
-        let destinationIndex: Int
-        switch direction {
-        case .up:
-            guard sourceIndex > 0 else {
-                return
-            }
-            destinationIndex = properties.index(before: sourceIndex)
-        case .down:
-            guard sourceIndex < properties.index(before: properties.endIndex) else {
-                return
-            }
-            destinationIndex = properties.index(after: sourceIndex)
-        }
+        let visible = visibleProperties
+        guard let position = visible.firstIndex(where: { $0.id == id }) else { return }
+        let neighbor = position + (direction == .up ? -1 : 1)
+        guard visible.indices.contains(neighbor),
+              let sourceIndex = properties.firstIndex(where: { $0.id == id }),
+              let destinationIndex = properties.firstIndex(where: { $0.id == visible[neighbor].id }) else { return }
 
         moveControlSnapshot = Dictionary(
-            uniqueKeysWithValues: properties.enumerated().map { index, property in
+            uniqueKeysWithValues: visible.enumerated().map { index, property in
                 (
                     property.id,
                     SSHConfigPropertyMoveAvailability(
                         canMoveUp: index > 0,
-                        canMoveDown: index < properties.index(before: properties.endIndex)
+                        canMoveDown: index + 1 < visible.count
                     )
                 )
             }
@@ -409,7 +477,7 @@ struct SSHConfigHostEditorView: View {
         moveControlResetTask?.cancel()
 
         withAnimation(propertyReorderAnimation) {
-            properties.swapAt(sourceIndex, destinationIndex)
+            properties.moveProperty(from: sourceIndex, to: destinationIndex)
         }
 
         moveControlResetTask = Task {
@@ -432,6 +500,7 @@ struct SSHConfigHostEditorView: View {
     }
 
     private func submit(_ request: SSHConfigHostSaveRequest) {
+        keySelectionIssue = nil
         submitController.run(
             operation: {
                 try await onSave(request)
@@ -445,6 +514,14 @@ struct SSHConfigHostEditorView: View {
                 pendingAgentSave = confirmed
             }
         )
+    }
+}
+
+extension Array where Element == SSHConfigHostPropertyValue {
+    /// Two adjacent visible rows can have hidden IdentityFile rows between them.
+    mutating func moveProperty(from source: Int, to destination: Int) {
+        let property = remove(at: source)
+        insert(property, at: destination)
     }
 }
 

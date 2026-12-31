@@ -7,11 +7,12 @@ import SwiftUI
 /// `lineLimit` on top.
 struct FormHintText: View {
     let text: String
+    var color: Color = .secondary
 
     var body: some View {
         Text(text)
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

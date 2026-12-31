@@ -256,12 +256,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld хост"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -272,6 +266,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld хостов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld хост"
                 }
               },
               "other" : {
@@ -320,12 +320,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ключ"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -336,6 +330,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld ключей"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ключ"
                 }
               },
               "other" : {
@@ -384,12 +384,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld минута"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -400,6 +394,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld минут"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минута"
                 }
               },
               "other" : {
@@ -470,12 +470,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld секунда"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -486,6 +480,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld секунд"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld секунда"
                 }
               },
               "other" : {
@@ -507,22 +507,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "1Password key: %@" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ключ 1Password: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1Password 密钥：%@"
           }
         }
       }
@@ -736,6 +720,38 @@
         }
       }
     },
+    "Add Another Key…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить ещё один ключ…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加另一个密钥…"
+          }
+        }
+      }
+    },
+    "Add Another…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить ещё…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再添加一个…"
+          }
+        }
+      }
+    },
     "Add Host" : {
       "localizations" : {
         "ru" : {
@@ -940,6 +956,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部（%lld）"
+          }
+        }
+      }
+    },
+    "All Sources" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все источники"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有来源"
           }
         }
       }
@@ -1424,6 +1456,22 @@
         }
       }
     },
+    "Choose a local key or use %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите локальный ключ или ключ из %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选取本地密钥或使用 %@ 中的密钥。"
+          }
+        }
+      }
+    },
     "Choose a valid ssh-keygen executable." : {
       "localizations" : {
         "ru" : {
@@ -1468,6 +1516,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择要保留的配置备份数量"
+          }
+        }
+      }
+    },
+    "Choose Key File…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать файл ключа…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选取密钥文件…"
           }
         }
       }
@@ -1564,6 +1628,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选取 ssh-keygen 可执行文件"
+          }
+        }
+      }
+    },
+    "Choose this key from %@ in the SSH key picker." : {
+      "comment" : "%@ is the SSH key provider’s display name.",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В окне выбора SSH-ключа выберите этот ключ из %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 SSH 密钥选择器中从 %@ 选取此密钥。"
           }
         }
       }
@@ -2157,12 +2238,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Не удалось полностью проверить %lld хост"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2173,6 +2248,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Не удалось полностью проверить %lld хостов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не удалось полностью проверить %lld хост"
                 }
               },
               "other" : {
@@ -2386,6 +2467,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前密码短语"
+          }
+        }
+      }
+    },
+    "Custom path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь задан вручную"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义路径"
           }
         }
       }
@@ -2934,6 +3031,22 @@
         }
       }
     },
+    "Edit Manually…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить вручную…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手动编辑…"
+          }
+        }
+      }
+    },
     "Edit the public key comment." : {
       "localizations" : {
         "ru" : {
@@ -3196,22 +3309,6 @@
         }
       }
     },
-    "ForwardAgent is enabled. While connected, the remote host can request authentication through your 1Password agent. To prevent this, disable agent forwarding in the first matching rule." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Включён ForwardAgent. Во время подключения удалённый хост сможет запрашивать аутентификацию через агент 1Password. Чтобы запретить это, отключите проброс агента в первом подходящем правиле."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已启用 ForwardAgent。连接期间，远程主机可以通过你的 1Password 代理请求身份验证。如需阻止此操作，请在第一条匹配的规则中关闭代理转发。"
-          }
-        }
-      }
-    },
     "Forward X11" : {
       "localizations" : {
         "ru" : {
@@ -3224,6 +3321,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "转发 X11"
+          }
+        }
+      }
+    },
+    "ForwardAgent is enabled. While connected, the remote host can request authentication through your 1Password agent. To prevent this, disable agent forwarding in the first matching rule." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включён ForwardAgent. Во время подключения удалённый хост сможет запрашивать аутентификацию через агент 1Password. Чтобы запретить это, отключите проброс агента в первом подходящем правиле."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已启用 ForwardAgent。连接期间，远程主机可以通过你的 1Password 代理请求身份验证。如需阻止此操作，请在第一条匹配的规则中关闭代理转发。"
           }
         }
       }
@@ -3580,18 +3693,34 @@
         }
       }
     },
-    "IdentityAgent still points to 1Password. Remove that row if this host no longer uses 1Password." : {
+    "IdentityAgent still points to 1Password. If this host no longer uses 1Password, remove IdentityAgent in the manual editor." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "IdentityAgent по-прежнему указывает на 1Password. Удалите эту строку, если хост больше не использует 1Password."
+            "value" : "IdentityAgent по-прежнему указывает на 1Password. Если хост больше не использует 1Password, удалите IdentityAgent в ручном режиме."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "IdentityAgent 仍指向 1Password。如果此主机不再使用 1Password，请移除该行。"
+            "value" : "IdentityAgent 仍指向 1Password。如果此主机不再使用 1Password，请在手动编辑模式下移除 IdentityAgent。"
+          }
+        }
+      }
+    },
+    "In 1Password, open Settings → Developer and turn on Use the SSH Agent." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В 1Password откройте Settings → Developer и включите Use the SSH Agent."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 1Password 中，打开“设置”→“开发者”，然后开启“使用 SSH 代理”。"
           }
         }
       }
@@ -3836,6 +3965,38 @@
         }
       }
     },
+    "Key not found" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ не найден"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到密钥"
+          }
+        }
+      }
+    },
+    "Key Source" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Источник ключа"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥来源"
+          }
+        }
+      }
+    },
     "Key type" : {
       "localizations" : {
         "ru" : {
@@ -4044,6 +4205,22 @@
         }
       }
     },
+    "Local" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локальный"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地"
+          }
+        }
+      }
+    },
     "Local bind address" : {
       "localizations" : {
         "ru" : {
@@ -4072,6 +4249,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本地绑定接口"
+          }
+        }
+      }
+    },
+    "Local Keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локальные ключи"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地密钥"
           }
         }
       }
@@ -4412,22 +4605,6 @@
         }
       }
     },
-    "No loaded private keys available" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нет загруженных закрытых ключей"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "没有可用的已载入私钥"
-          }
-        }
-      }
-    },
     "No Matching Hosts" : {
       "localizations" : {
         "ru" : {
@@ -4520,6 +4697,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在所选文件夹中未找到 SSH 配置文件。请点按详情区域中的“创建配置”来创建文件。"
+          }
+        }
+      }
+    },
+    "No SSH keys available" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет доступных ключей SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可用的 SSH 密钥"
           }
         }
       }
@@ -5004,6 +5197,22 @@
         }
       }
     },
+    "Public key file missing. Select the key again to restore it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл открытого ключа отсутствует. Выберите ключ ещё раз, чтобы восстановить файл."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公钥文件缺失。请重新选取密钥以恢复文件。"
+          }
+        }
+      }
+    },
     "Public Key Path" : {
       "localizations" : {
         "ru" : {
@@ -5112,6 +5321,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "实际 IP 地址或 DNS 名称"
+          }
+        }
+      }
+    },
+    "Refresh" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刷新"
           }
         }
       }
@@ -5292,6 +5517,22 @@
         }
       }
     },
+    "Remove SSH key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать ключ SSH из конфигурации хоста"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从主机配置中移除 SSH 密钥"
+          }
+        }
+      }
+    },
     "Rename" : {
       "localizations" : {
         "ru" : {
@@ -5388,6 +5629,22 @@
         }
       }
     },
+    "Replace…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替换…"
+          }
+        }
+      }
+    },
     "Request a TTY" : {
       "localizations" : {
         "ru" : {
@@ -5432,6 +5689,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "还原为系统默认路径"
+          }
+        }
+      }
+    },
+    "Retry" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
           }
         }
       }
@@ -5628,6 +5901,22 @@
         }
       }
     },
+    "Search SSH keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск ключей SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索 SSH 密钥"
+          }
+        }
+      }
+    },
     "Security Key ECDSA" : {
       "localizations" : {
         "ru" : {
@@ -5724,22 +6013,6 @@
         }
       }
     },
-    "Select loaded private key path" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выбрать путь к загруженному закрытому ключу"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择已载入的私钥路径"
-          }
-        }
-      }
-    },
     "Select None" : {
       "localizations" : {
         "ru" : {
@@ -5756,22 +6029,6 @@
         }
       }
     },
-    "Select private key path or 1Password key" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выбрать путь к закрытому ключу или ключ 1Password"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择私钥路径或 1Password 密钥"
-          }
-        }
-      }
-    },
     "Select SSH config property" : {
       "localizations" : {
         "ru" : {
@@ -5784,6 +6041,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择 SSH 配置参数"
+          }
+        }
+      }
+    },
+    "Select SSH Key…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать ключ SSH…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 SSH 密钥…"
           }
         }
       }
@@ -5970,6 +6243,22 @@
         }
       }
     },
+    "Show Key Picker" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать список ключей"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示密钥选择器"
+          }
+        }
+      }
+    },
     "Show Main Window" : {
       "localizations" : {
         "ru" : {
@@ -6046,6 +6335,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "对 SSH 密钥排序"
+          }
+        }
+      }
+    },
+    "SSH agent unavailable" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH-агент недоступен"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 代理不可用"
           }
         }
       }
@@ -6158,6 +6463,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SSH 转义字符"
+          }
+        }
+      }
+    },
+    "SSH Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 密钥"
+          }
+        }
+      }
+    },
+    "SSH key from %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ SSH из %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 %@ 的 SSH 密钥"
           }
         }
       }
@@ -6292,6 +6629,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SSH 日志级别"
+          }
+        }
+      }
+    },
+    "SSH Parameters" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Параметры SSH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 参数"
           }
         }
       }
@@ -6648,6 +7001,22 @@
         }
       }
     },
+    "The public key file does not match the agent key." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открытый ключ в файле не совпадает с ключом агента."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件中的公钥与代理中的密钥不匹配。"
+          }
+        }
+      }
+    },
     "The public key file is invalid or unreadable." : {
       "localizations" : {
         "ru" : {
@@ -6888,6 +7257,22 @@
         }
       }
     },
+    "This key is already assigned to this host." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот ключ уже добавлен к хосту."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此密钥已添加到该主机。"
+          }
+        }
+      }
+    },
     "This name is reserved for SSH configuration." : {
       "localizations" : {
         "ru" : {
@@ -6900,6 +7285,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此名称保留给 SSH 配置使用。"
+          }
+        }
+      }
+    },
+    "This path contains a line break or an SSH variable. Choose another file." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В пути есть перенос строки или переменная SSH. Выберите другой файл."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "路径包含换行符或 SSH 变量。请选取其他文件。"
           }
         }
       }
@@ -7258,6 +7659,23 @@
         }
       }
     },
+    "Unable to select the SSH key file. %@" : {
+      "comment" : "%@ is the localized error from the file importer.",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось выбрать файл SSH-ключа. %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法选取 SSH 密钥文件。%@"
+          }
+        }
+      }
+    },
     "Unable to update comment for %@: %@" : {
       "localizations" : {
         "en" : {
@@ -7292,6 +7710,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未能更新 SSH 配置中的主机：%@"
+          }
+        }
+      }
+    },
+    "Unable to verify the public key file." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить файл открытого ключа."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法验证公钥文件。"
           }
         }
       }
@@ -7537,6 +7971,7 @@
       }
     },
     "Value" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {

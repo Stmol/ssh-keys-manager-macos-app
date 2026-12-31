@@ -37,15 +37,8 @@ extension AppModel {
         try await saveConfigHost(request, replacing: entry)
     }
 
-    func loadAgentIdentityFileOptions() async -> [SSHConfigIdentityFileOption] {
-        let directoryPath = sshDirectoryPath
-        return await agentKeyProvider.loadKeys().map { key in
-            SSHConfigIdentityFileOption(
-                keyName: key.name,
-                value: OnePasswordAgent.identityFilePath(for: key, inDirectory: directoryPath),
-                agentKey: key
-            )
-        }
+    func loadAgentIdentityFileOptions(savedPaths: [String] = []) async -> [SSHAgentSource] {
+        [await agentKeyProvider.loadKeys(inDirectory: sshDirectoryPath, savedPaths: savedPaths)]
     }
 
     private func saveConfigHost(_ request: SSHConfigHostSaveRequest, replacing entry: SSHConfigEntry?) async throws {

@@ -1,8 +1,8 @@
 import Foundation
 
 nonisolated protocol SSHAgentKeyProviding: Sendable {
-    /// Keys the agent offers now. Empty when the agent is not available.
-    func loadKeys() async -> [SSHAgentKey]
+    /// List public identities and their intended paths without creating files.
+    func loadKeys(inDirectory directoryPath: String, savedPaths: [String]) async -> SSHAgentSource
     /// Saves every key or none, and returns what was created.
     func savePublicKeys(_ keys: [SSHAgentKey], inDirectory directoryPath: String) async throws -> SSHSavedAgentKeys
     /// Takes back one save. Files that existed before it, or that changed

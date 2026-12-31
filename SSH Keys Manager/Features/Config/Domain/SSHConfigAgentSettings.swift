@@ -14,7 +14,8 @@ struct SSHConfigAgentSettings {
 
     private var edits: [Edit] = []
     private var selections: [SSHConfigHostPropertyValue.ID: SSHConfigIdentityFileOption] = [:]
-    private let savedAgentPaths: Set<String>
+    /// Include templates for warnings only. They never authorize a public-key write.
+    private let savedPublicKeyArguments: Set<String>
 
     /// Only this untouched edit may be omitted for an inherited smart card provider.
     func automaticIdentitiesOnlyID(in properties: [SSHConfigHostPropertyValue]) -> UUID? {
@@ -24,30 +25,38 @@ struct SSHConfigAgentSettings {
     }
 
     init(properties: [SSHConfigHostPropertyValue]) {
-        savedAgentPaths = properties.usesOnePasswordAgent
-            ? Set(properties.compactMap(\.identityFilePath).filter { $0.hasSuffix(".pub") })
+        savedPublicKeyArguments = properties.usesOnePasswordAgent
+            ? Set(properties.compactMap(\.publicKeyArgument))
             : []
     }
 
-    /// SSH asks one agent per host, so the 1Password agent can cut off keys
-    /// that come from another one.
+    /// SSH asks one agent per host. A matching filename alone can't prove that
+    /// switching agents will preserve access to another configured public key.
     func needsConfirmation(
         toChoose option: SSHConfigIdentityFileOption,
         for propertyID: SSHConfigHostPropertyValue.ID,
         in properties: [SSHConfigHostPropertyValue],
-        agentOptions: [SSHConfigIdentityFileOption]
+        sources: [SSHAgentSource]
     ) -> Bool {
-        guard option.agentKey != nil else {
-            return false
-        }
+        guard let provider = option.provider else { return false }
         if let agent = properties.property(named: "IdentityAgent"), !agent.isBlank {
-            return !OnePasswordAgent.isSocketValue(agent.value)
+            switch provider {
+            case .onePassword: return !OnePasswordAgent.isSocketValue(agent.value)
+            }
         }
 
-        let agentPaths = Set(agentOptions.map(\.value))
+        let source = sources.first { $0.provider == provider && $0.status == .ready }
         return properties.contains { property in
-            property.id != propertyID && property.isPublicKeyIdentity
-                && !agentPaths.contains(property.identityFilePath ?? "")
+            guard property.id != propertyID, property.publicKeyArgument != nil else { return false }
+            if let selected = selection(for: property) { return selected.provider != provider }
+            guard let source, let path = property.identityFilePath,
+                  source.savedFileIssues[path] == nil,
+                  let fingerprint = source.savedOptions.first(where: { $0.value == path })?.fingerprint else {
+                return true
+            }
+            return !source.options.contains {
+                $0.provider == provider && $0.value == path && $0.fingerprint == fingerprint
+            }
         }
     }
 
@@ -91,9 +100,33 @@ struct SSHConfigAgentSettings {
     }
 
     /// A manually entered .pub path may belong to a different agent.
-    private func selection(for property: SSHConfigHostPropertyValue) -> SSHConfigIdentityFileOption? {
+    func selection(for property: SSHConfigHostPropertyValue) -> SSHConfigIdentityFileOption? {
         guard let option = selections[property.id], option.value == property.identityFilePath else { return nil }
         return option
+    }
+
+    /// Showing existing directives alongside a key never transfers ownership of those rows to the picker.
+    func isKeyDetail(_ property: SSHConfigHostPropertyValue, in properties: [SSHConfigHostPropertyValue]) -> Bool {
+        switch SSHConfigHostPropertyDefinition.normalizedPropertyName(property.name) {
+        case "identityfile":
+            // Leave unfinished arguments in the editor until the picker can represent them.
+            property.isBlank || property.identityFilePath != nil
+        case "identityagent", "identitiesonly":
+            properties.contains { $0.identityFilePath != nil }
+        default:
+            false
+        }
+    }
+
+    /// A cancelled choice never inserts a blank IdentityFile into the form.
+    mutating func applyChoice(
+        _ option: SSHConfigIdentityFileOption, to id: UUID,
+        in properties: inout [SSHConfigHostPropertyValue]
+    ) {
+        if !properties.contains(where: { $0.id == id }) {
+            properties.append(.init(id: id, name: "IdentityFile"))
+        }
+        choose(option, for: id, in: &properties)
     }
 
     mutating func undoUnusedEdits(in properties: inout [SSHConfigHostPropertyValue]) {
@@ -123,10 +156,11 @@ struct SSHConfigAgentSettings {
     /// The host moved away from its 1Password keys, but `IdentityAgent` was
     /// there before this edit, so removing it is up to the user.
     func leavesUnusedAgent(in properties: [SSHConfigHostPropertyValue]) -> Bool {
-        guard !savedAgentPaths.isEmpty else { return false }
+        guard !savedPublicKeyArguments.isEmpty else { return false }
         let stillUsesKey = properties.contains { property in
-            guard let path = property.identityFilePath else { return false }
-            return savedAgentPaths.contains(path) || selection(for: property) != nil
+            if selection(for: property) != nil { return true }
+            guard let argument = property.publicKeyArgument else { return false }
+            return savedPublicKeyArguments.contains(argument)
         }
         return !stillUsesKey && resolved(properties).usesOnePasswordAgent
     }
@@ -169,8 +203,10 @@ private extension SSHConfigHostPropertyValue {
     }
 
     /// SSH can only use a public key file together with an agent.
-    var isPublicKeyIdentity: Bool {
-        identityFilePath?.hasSuffix(".pub") ?? false
+    var publicKeyArgument: String? {
+        guard SSHConfigHostPropertyDefinition.isIdentityFilePropertyName(name),
+              let path = argument?.value, path.hasSuffix(".pub") else { return nil }
+        return SSHWorkspacePath.identityPath(path)
     }
 }
 

@@ -56,6 +56,7 @@ enum SSHConfigMutation: Hashable, Sendable {
 
 nonisolated protocol SSHConfigStorageManaging: Sendable {
     func loadEntries(from directoryPath: String) async throws -> [SSHConfigEntry]
+    func loadAgentContext(from directoryPath: String) async throws -> [SSHConfigEntry]
     func checkAgentSettings(_ mutation: SSHConfigMutation, inDirectory directoryPath: String) async throws
     func apply(
         _ mutation: SSHConfigMutation,
@@ -73,9 +74,26 @@ nonisolated protocol SSHConfigStorageManaging: Sendable {
 }
 
 extension SSHConfigStorageManaging {
+    nonisolated func loadAgentContext(from directoryPath: String) async throws -> [SSHConfigEntry] {
+        try await loadEntries(from: directoryPath)
+    }
+
     nonisolated func checkAgentSettings(_ mutation: SSHConfigMutation, inDirectory directoryPath: String) async throws {
-        let entries = try await loadEntries(from: directoryPath)
+        let entries = try await loadAgentContext(from: directoryPath)
         _ = try mutation.resolvingAgentSettings(in: entries)
+    }
+
+    /// Advisory only. Saving rechecks the policy against the latest document.
+    @concurrent
+    nonisolated func previewIdentitiesOnly(
+        _ request: SSHConfigHostSaveRequest, inDirectory directoryPath: String, editingLine: Int?
+    ) async -> UUID? {
+        guard let id = request.automaticIdentitiesOnlyID,
+              let entries = try? await loadAgentContext(from: directoryPath) else { return nil }
+        let policy = SSHConfigAgentPolicy(
+            host: request.trimmedHost, properties: request.writableProperties, entries: entries, editingLine: editingLine
+        )
+        return policy.usesPKCS11Provider ? nil : id
     }
 
     nonisolated func renameIdentityFileReferences(
@@ -87,9 +105,8 @@ extension SSHConfigStorageManaging {
 }
 
 actor SSHConfigStorage: SSHConfigStorageManaging {
-    func checkAgentSettings(_ mutation: SSHConfigMutation, inDirectory directoryPath: String) async throws {
-        let document = try SSHConfigDocument.loadIfPresent(fromDirectory: directoryPath)
-        _ = try mutation.resolvingAgentSettings(in: document?.agentContext ?? [])
+    func loadAgentContext(from directoryPath: String) async throws -> [SSHConfigEntry] {
+        try SSHConfigDocument.loadIfPresent(fromDirectory: directoryPath)?.agentContext ?? []
     }
 
     func loadEntries(from directoryPath: String) async throws -> [SSHConfigEntry] {
