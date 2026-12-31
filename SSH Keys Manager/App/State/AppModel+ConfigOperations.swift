@@ -37,6 +37,10 @@ extension AppModel {
         try await saveConfigHost(request, replacing: entry)
     }
 
+    func loadAgentIdentityFileOptions(savedPaths: [String] = []) async -> [SSHAgentSource] {
+        [await agentKeyProvider.loadKeys(inDirectory: sshDirectoryPath, savedPaths: savedPaths)]
+    }
+
     private func saveConfigHost(_ request: SSHConfigHostSaveRequest, replacing entry: SSHConfigEntry?) async throws {
         let runner = WorkspaceMutationRunner(model: self)
         let mutation = entry.map { SSHConfigMutation.update(entry: $0, request: request) } ?? .add(request)
@@ -45,15 +49,33 @@ extension AppModel {
             : "Updated SSH config host \(request.trimmedHost)"
 
         try await runner.runConfigMutation { directoryPath in
+            // Existing hosts without new keys only need the check inside configStorage.apply.
+            if !request.agentKeys.isEmpty || (entry == nil && mutation.needsAgentCheck) {
+                try await configStorage.checkAgentSettings(mutation, inDirectory: directoryPath)
+                try Task.checkCancellation()
+                try runner.guardWriteAccess()
+            }
+            let savedKeys: SSHSavedAgentKeys
             do {
-                try await configStorage.apply(
-                    mutation,
-                    inDirectory: directoryPath,
-                    propertyIndentation: hostPropertyIndentation,
-                    backupLimit: configBackupLimit
-                )
+                savedKeys = try await agentKeyProvider.savePublicKeys(request.agentKeys, inDirectory: directoryPath)
+                do {
+                    try runner.guardWriteAccess()
+                    try await configStorage.apply(
+                        mutation,
+                        inDirectory: directoryPath,
+                        propertyIndentation: hostPropertyIndentation,
+                        backupLimit: configBackupLimit
+                    )
+                } catch {
+                    await agentKeyProvider.removePublicKeys(savedKeys)
+                    throw error
+                }
             } catch SSHConfigWriterError.hostBlockNotFound {
                 throw SSHConfigWriterError.hostBlockNotFound
+            } catch let error as ReadOnlyModeRestrictionError {
+                throw error
+            } catch let warnings as SSHConfigAgentWarnings {
+                throw warnings
             } catch {
                 if runner.isCurrentWorkspace(directoryPath) {
                     configErrorDescription = { [isNew = entry == nil] in
@@ -72,6 +94,12 @@ extension AppModel {
                 preferLastHostMatch: entry == nil
             )
             showNotification(message, kind: .success)
+
+            // Use the normal refresh path for selection and load errors.
+            if !savedKeys.files.isEmpty, includeSubfolders, loadedKeysDirectoryPath == directoryPath {
+                loadedKeysDirectoryPath = nil
+                await loadKeysIfNeeded()
+            }
         }
     }
 

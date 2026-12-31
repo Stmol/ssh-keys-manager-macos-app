@@ -3,14 +3,18 @@ import SwiftUI
 struct EditSSHConfigHostView: View {
     let entry: SSHConfigEntry
     let configPath: String
-    let identityFileOptions: [SSHConfigIdentityFileOption]
+    let localKeys: SSHLocalKeySource
+    let loadAgentOptions: ([String]) async -> [SSHAgentSource]
+    let previewIdentitiesOnly: (SSHConfigHostSaveRequest) async -> UUID?
     let onSave: (SSHConfigHostSaveRequest) async throws -> Void
 
     var body: some View {
         SSHConfigHostEditorView(
             mode: .edit,
             configPath: configPath,
-            identityFileOptions: identityFileOptions,
+            localKeys: localKeys,
+            loadAgentOptions: loadAgentOptions,
+            previewIdentitiesOnly: previewIdentitiesOnly,
             initialHost: entry.host,
             initialProperties: entry.editableProperties,
             onSave: onSave

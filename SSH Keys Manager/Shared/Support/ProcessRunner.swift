@@ -17,6 +17,7 @@ nonisolated enum ProcessRunner {
     nonisolated static func run(
         executableURL: URL,
         arguments: [String],
+        environment: [String: String] = [:],
         timeout: TimeInterval = 60
     ) async throws -> Result {
         let process = Process()
@@ -27,6 +28,9 @@ nonisolated enum ProcessRunner {
 
         process.executableURL = executableURL
         process.arguments = arguments
+        if !environment.isEmpty {
+            process.environment = ProcessInfo.processInfo.environment.merging(environment) { $1 }
+        }
         process.standardOutput = outputPipe
         process.standardError = errorPipe
 

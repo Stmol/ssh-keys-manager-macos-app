@@ -36,6 +36,17 @@ struct WorkspaceMutationRunner {
         }
     }
 
+    /// Read-only mode can be turned on while an operation waits. Call this
+    /// again before a later write in the same operation.
+    func guardWriteAccess() throws {
+        guard model.isReadOnlyModeEnabled else {
+            return
+        }
+
+        model.rejectReadOnlyModeMutation()
+        throw ReadOnlyModeRestrictionError.unavailable
+    }
+
     func isCurrentWorkspace(_ directoryPath: String) -> Bool {
         directoryPath == model.sshDirectoryPath
     }
@@ -107,11 +118,8 @@ struct WorkspaceMutationRunner {
     }
 
     private func guardWriteAccessIfNeeded(_ requiresWriteAccess: Bool) throws {
-        guard requiresWriteAccess, model.isReadOnlyModeEnabled else {
-            return
+        if requiresWriteAccess {
+            try guardWriteAccess()
         }
-
-        model.rejectReadOnlyModeMutation()
-        throw ReadOnlyModeRestrictionError.unavailable
     }
 }

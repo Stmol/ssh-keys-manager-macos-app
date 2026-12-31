@@ -147,6 +147,7 @@ final class AppModel {
     var originalConfigEntries: [SSHConfigEntry]
     let keyStorage: any SSHKeyStorageManaging
     let configStorage: any SSHConfigStorageManaging
+    let agentKeyProvider: any SSHAgentKeyProviding
     let hostReachabilityChecker: any SSHHostReachabilityChecking
     let keyActions: any SSHKeyActionHandling
     let preferences: any AppPreferencesManaging
@@ -179,6 +180,7 @@ final class AppModel {
         self.originalConfigEntries = configEntries
         self.keyStorage = resolvedDependencies.keyStorage
         self.configStorage = resolvedDependencies.configStorage
+        self.agentKeyProvider = resolvedDependencies.agentKeyProvider
         self.hostReachabilityChecker = resolvedDependencies.hostReachabilityChecker
         self.keyActions = resolvedDependencies.keyActions
         self.preferences = resolvedDependencies.preferences

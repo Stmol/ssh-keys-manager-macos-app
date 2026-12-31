@@ -53,12 +53,18 @@
 		A0000000000000000000102E /* AppModel+ConfigOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000002E /* AppModel+ConfigOperations.swift */; };
 		A0000000000000000000102F /* SSHKeyStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000002F /* SSHKeyStorage.swift */; };
 		A00000000000000000001030 /* SSHConfigStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000030 /* SSHConfigStorage.swift */; };
+		A00000000000000000007004 /* OnePasswordAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000006004 /* OnePasswordAgent.swift */; };
+		A00000000000000000007003 /* SSHAgentKeyError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000006003 /* SSHAgentKeyError.swift */; };
+		A00000000000000000007002 /* SSHAgentKeyProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000006002 /* SSHAgentKeyProviding.swift */; };
 		A00000000000000000001031 /* SSHConfigParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000031 /* SSHConfigParser.swift */; };
 		A00000000000000000001032 /* SSHKeyInventory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000032 /* SSHKeyInventory.swift */; };
 		A00000000000000000001033 /* SSHKeyGenerationRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000033 /* SSHKeyGenerationRequest.swift */; };
 		A00000000000000000001034 /* SSHConfigField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000034 /* SSHConfigField.swift */; };
 		A00000000000000000001035 /* SSHConfigHostProperty.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000035 /* SSHConfigHostProperty.swift */; };
 		A00000000000000000001036 /* SSHConfigHostSaveRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000036 /* SSHConfigHostSaveRequest.swift */; };
+		A00000000000000000007001 /* SSHAgentKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000006001 /* SSHAgentKey.swift */; };
+		A00000000000000000007008 /* SSHConfigAgentSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000006008 /* SSHConfigAgentSettings.swift */; };
+		A00000000000000000007007 /* SSHSavedAgentKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000006007 /* SSHSavedAgentKeys.swift */; };
 		A00000000000000000001037 /* SSHConfigSortOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000037 /* SSHConfigSortOrder.swift */; };
 		A00000000000000000001038 /* SSHConfigWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000038 /* SSHConfigWriter.swift */; };
 		A00000000000000000001039 /* AppPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000039 /* AppPreferences.swift */; };
@@ -85,6 +91,7 @@
 		A00000000000000000001043 /* SSHConfigHostEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000043 /* SSHConfigHostEditorView.swift */; };
 		A00000000000000000001044 /* SSHConfigDeleteHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000044 /* SSHConfigDeleteHostView.swift */; };
 		A00000000000000000001045 /* SSHKeyFileActionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000045 /* SSHKeyFileActionsTests.swift */; };
+		A00000000000000000007006 /* OnePasswordAgentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000006006 /* OnePasswordAgentTests.swift */; };
 		A00000000000000000001046 /* PrivateKeyCopyConfirmationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000046 /* PrivateKeyCopyConfirmationTests.swift */; };
 		A00000000000000000001047 /* PrivateKeyCopyConfirming.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000047 /* PrivateKeyCopyConfirming.swift */; };
 		A00000000000000000001053 /* HIGParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000053 /* HIGParityTests.swift */; };
@@ -135,7 +142,8 @@
 		A0000000000000000000108B /* AddSSHConfigHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000008B /* AddSSHConfigHostView.swift */; };
 		A0000000000000000000108C /* EditSSHConfigHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000008C /* EditSSHConfigHostView.swift */; };
 		A0000000000000000000108D /* SSHConfigHostEditorMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000008D /* SSHConfigHostEditorMode.swift */; };
-		A0000000000000000000108E /* SSHConfigIdentityFileMenuPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000008E /* SSHConfigIdentityFileMenuPresentation.swift */; };
+		A0000000000000000000108E /* SSHHostKeySection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000008E /* SSHHostKeySection.swift */; };
+		A0000000000000000000908E /* SSHKeyPickerPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000808E /* SSHKeyPickerPopover.swift */; };
 		A0000000000000000000108F /* SSHConfigLoadError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000008F /* SSHConfigLoadError.swift */; };
 		A00000000000000000001090 /* SSHConfigDocumentSegment.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000090 /* SSHConfigDocumentSegment.swift */; };
 		A00000000000000000001091 /* SSHConfigHostBlockSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000091 /* SSHConfigHostBlockSnapshot.swift */; };
@@ -154,7 +162,6 @@
 		A0000000000000000000109E /* AppFormMenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000009E /* AppFormMenuItem.swift */; };
 		A0000000000000000000109F /* AppFormMenuPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000009F /* AppFormMenuPicker.swift */; };
 		A000000000000000000010A0 /* AppFormMenuButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A0 /* AppFormMenuButton.swift */; };
-		A000000000000000000010A1 /* AppFormIconMenuButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A1 /* AppFormIconMenuButton.swift */; };
 		A000000000000000000010A2 /* AsyncActionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A2 /* AsyncActionController.swift */; };
 		A000000000000000000010A3 /* AppFormFieldLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A3 /* AppFormFieldLabel.swift */; };
 		A000000000000000000010A4 /* AppFormCapsuleMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A4 /* AppFormCapsuleMetrics.swift */; };
@@ -264,12 +271,18 @@
 		A0000000000000000000002E /* AppModel+ConfigOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+ConfigOperations.swift"; sourceTree = "<group>"; };
 		A0000000000000000000002F /* SSHKeyStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyStorage.swift; sourceTree = "<group>"; };
 		A00000000000000000000030 /* SSHConfigStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigStorage.swift; sourceTree = "<group>"; };
+		A00000000000000000006004 /* OnePasswordAgent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnePasswordAgent.swift; sourceTree = "<group>"; };
+		A00000000000000000006003 /* SSHAgentKeyError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHAgentKeyError.swift; sourceTree = "<group>"; };
+		A00000000000000000006002 /* SSHAgentKeyProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHAgentKeyProviding.swift; sourceTree = "<group>"; };
 		A00000000000000000000031 /* SSHConfigParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigParser.swift; sourceTree = "<group>"; };
 		A00000000000000000000032 /* SSHKeyInventory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyInventory.swift; sourceTree = "<group>"; };
 		A00000000000000000000033 /* SSHKeyGenerationRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyGenerationRequest.swift; sourceTree = "<group>"; };
 		A00000000000000000000034 /* SSHConfigField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigField.swift; sourceTree = "<group>"; };
 		A00000000000000000000035 /* SSHConfigHostProperty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigHostProperty.swift; sourceTree = "<group>"; };
 		A00000000000000000000036 /* SSHConfigHostSaveRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigHostSaveRequest.swift; sourceTree = "<group>"; };
+		A00000000000000000006001 /* SSHAgentKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHAgentKey.swift; sourceTree = "<group>"; };
+		A00000000000000000006008 /* SSHConfigAgentSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigAgentSettings.swift; sourceTree = "<group>"; };
+		A00000000000000000006007 /* SSHSavedAgentKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHSavedAgentKeys.swift; sourceTree = "<group>"; };
 		A00000000000000000000037 /* SSHConfigSortOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigSortOrder.swift; sourceTree = "<group>"; };
 		A00000000000000000000038 /* SSHConfigWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigWriter.swift; sourceTree = "<group>"; };
 		A00000000000000000000039 /* AppPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferences.swift; sourceTree = "<group>"; };
@@ -296,6 +309,7 @@
 		A00000000000000000000043 /* SSHConfigHostEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigHostEditorView.swift; sourceTree = "<group>"; };
 		A00000000000000000000044 /* SSHConfigDeleteHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigDeleteHostView.swift; sourceTree = "<group>"; };
 		A00000000000000000000045 /* SSHKeyFileActionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyFileActionsTests.swift; sourceTree = "<group>"; };
+		A00000000000000000006006 /* OnePasswordAgentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnePasswordAgentTests.swift; sourceTree = "<group>"; };
 		A00000000000000000000046 /* PrivateKeyCopyConfirmationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateKeyCopyConfirmationTests.swift; sourceTree = "<group>"; };
 		A00000000000000000000047 /* PrivateKeyCopyConfirming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateKeyCopyConfirming.swift; sourceTree = "<group>"; };
 		A00000000000000000000053 /* HIGParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HIGParityTests.swift; sourceTree = "<group>"; };
@@ -346,7 +360,8 @@
 		A0000000000000000000008B /* AddSSHConfigHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddSSHConfigHostView.swift; sourceTree = "<group>"; };
 		A0000000000000000000008C /* EditSSHConfigHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditSSHConfigHostView.swift; sourceTree = "<group>"; };
 		A0000000000000000000008D /* SSHConfigHostEditorMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigHostEditorMode.swift; sourceTree = "<group>"; };
-		A0000000000000000000008E /* SSHConfigIdentityFileMenuPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigIdentityFileMenuPresentation.swift; sourceTree = "<group>"; };
+		A0000000000000000000008E /* SSHHostKeySection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHHostKeySection.swift; sourceTree = "<group>"; };
+		A0000000000000000000808E /* SSHKeyPickerPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyPickerPopover.swift; sourceTree = "<group>"; };
 		A0000000000000000000008F /* SSHConfigLoadError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigLoadError.swift; sourceTree = "<group>"; };
 		A00000000000000000000090 /* SSHConfigDocumentSegment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigDocumentSegment.swift; sourceTree = "<group>"; };
 		A00000000000000000000091 /* SSHConfigHostBlockSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigHostBlockSnapshot.swift; sourceTree = "<group>"; };
@@ -365,7 +380,6 @@
 		A0000000000000000000009E /* AppFormMenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFormMenuItem.swift; sourceTree = "<group>"; };
 		A0000000000000000000009F /* AppFormMenuPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFormMenuPicker.swift; sourceTree = "<group>"; };
 		A000000000000000000000A0 /* AppFormMenuButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFormMenuButton.swift; sourceTree = "<group>"; };
-		A000000000000000000000A1 /* AppFormIconMenuButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFormIconMenuButton.swift; sourceTree = "<group>"; };
 		A000000000000000000000A2 /* AsyncActionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsyncActionController.swift; sourceTree = "<group>"; };
 		A000000000000000000000A3 /* AppFormFieldLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFormFieldLabel.swift; sourceTree = "<group>"; };
 		A000000000000000000000A4 /* AppFormCapsuleMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFormCapsuleMetrics.swift; sourceTree = "<group>"; };
@@ -562,6 +576,7 @@
 			isa = PBXGroup;
 			children = (
 				A00000000000000000000045 /* SSHKeyFileActionsTests.swift */,
+				A00000000000000000006006 /* OnePasswordAgentTests.swift */,
 				A00000000000000000000046 /* PrivateKeyCopyConfirmationTests.swift */,
 				A00000000000000000000024 /* SSHKeyStoreTests.swift */,
 				A00000000000000000000053 /* HIGParityTests.swift */,
@@ -577,6 +592,9 @@
 				A00000000000000000000034 /* SSHConfigField.swift */,
 				A00000000000000000000035 /* SSHConfigHostProperty.swift */,
 				A00000000000000000000036 /* SSHConfigHostSaveRequest.swift */,
+				A00000000000000000006001 /* SSHAgentKey.swift */,
+				A00000000000000000006008 /* SSHConfigAgentSettings.swift */,
+				A00000000000000000006007 /* SSHSavedAgentKeys.swift */,
 				A00000000000000000000037 /* SSHConfigSortOrder.swift */,
 			);
 			path = Domain;
@@ -589,7 +607,8 @@
 				A0000000000000000000008B /* AddSSHConfigHostView.swift */,
 				A0000000000000000000008C /* EditSSHConfigHostView.swift */,
 				A0000000000000000000008D /* SSHConfigHostEditorMode.swift */,
-				A0000000000000000000008E /* SSHConfigIdentityFileMenuPresentation.swift */,
+				A0000000000000000000008E /* SSHHostKeySection.swift */,
+				A0000000000000000000808E /* SSHKeyPickerPopover.swift */,
 				A0000000000000000000000F /* SSHConfigDetailView.swift */,
 				A00000000000000000000043 /* SSHConfigHostEditorView.swift */,
 				A00000000000000000000044 /* SSHConfigDeleteHostView.swift */,
@@ -612,6 +631,9 @@
 				A00000000000000000000065 /* SSHConfigDocumentSnapshot.swift */,
 				A00000000000000000000031 /* SSHConfigParser.swift */,
 				A00000000000000000000030 /* SSHConfigStorage.swift */,
+				A00000000000000000006004 /* OnePasswordAgent.swift */,
+				A00000000000000000006003 /* SSHAgentKeyError.swift */,
+				A00000000000000000006002 /* SSHAgentKeyProviding.swift */,
 				A0000000000000000000004C /* SSHConfigDocument.swift */,
 				A00000000000000000000049 /* SSHHostReachabilityChecker.swift */,
 				A00000000000000000000038 /* SSHConfigWriter.swift */,
@@ -718,7 +740,6 @@
 				A0000000000000000000009F /* AppFormMenuPicker.swift */,
 				A000000000000000000000C5 /* AppFormPopUpButton.swift */,
 				A000000000000000000000A0 /* AppFormMenuButton.swift */,
-				A000000000000000000000A1 /* AppFormIconMenuButton.swift */,
 				A000000000000000000000A2 /* AsyncActionController.swift */,
 				A000000000000000000000A3 /* AppFormFieldLabel.swift */,
 				A000000000000000000000A4 /* AppFormCapsuleMetrics.swift */,
@@ -951,6 +972,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A00000000000000000001045 /* SSHKeyFileActionsTests.swift in Sources */,
+				A00000000000000000007006 /* OnePasswordAgentTests.swift in Sources */,
 				A00000000000000000001046 /* PrivateKeyCopyConfirmationTests.swift in Sources */,
 				A00000000000000000001024 /* SSHKeyStoreTests.swift in Sources */,
 				A00000000000000000001053 /* HIGParityTests.swift in Sources */,
@@ -996,8 +1018,14 @@
 				A00000000000000000001034 /* SSHConfigField.swift in Sources */,
 				A00000000000000000001035 /* SSHConfigHostProperty.swift in Sources */,
 				A00000000000000000001036 /* SSHConfigHostSaveRequest.swift in Sources */,
+				A00000000000000000007001 /* SSHAgentKey.swift in Sources */,
+				A00000000000000000007008 /* SSHConfigAgentSettings.swift in Sources */,
+				A00000000000000000007007 /* SSHSavedAgentKeys.swift in Sources */,
 				A00000000000000000001037 /* SSHConfigSortOrder.swift in Sources */,
 				A00000000000000000001030 /* SSHConfigStorage.swift in Sources */,
+				A00000000000000000007004 /* OnePasswordAgent.swift in Sources */,
+				A00000000000000000007003 /* SSHAgentKeyError.swift in Sources */,
+				A00000000000000000007002 /* SSHAgentKeyProviding.swift in Sources */,
 				A0000000000000000000104C /* SSHConfigDocument.swift in Sources */,
 				A00000000000000000001031 /* SSHConfigParser.swift in Sources */,
 				A00000000000000000001049 /* SSHHostReachabilityChecker.swift in Sources */,
@@ -1059,7 +1087,8 @@
 				A0000000000000000000108B /* AddSSHConfigHostView.swift in Sources */,
 				A0000000000000000000108C /* EditSSHConfigHostView.swift in Sources */,
 				A0000000000000000000108D /* SSHConfigHostEditorMode.swift in Sources */,
-				A0000000000000000000108E /* SSHConfigIdentityFileMenuPresentation.swift in Sources */,
+				A0000000000000000000108E /* SSHHostKeySection.swift in Sources */,
+				A0000000000000000000908E /* SSHKeyPickerPopover.swift in Sources */,
 				A0000000000000000000108F /* SSHConfigLoadError.swift in Sources */,
 				A00000000000000000001090 /* SSHConfigDocumentSegment.swift in Sources */,
 				A00000000000000000001091 /* SSHConfigHostBlockSnapshot.swift in Sources */,
@@ -1078,7 +1107,6 @@
 				A0000000000000000000109E /* AppFormMenuItem.swift in Sources */,
 				A0000000000000000000109F /* AppFormMenuPicker.swift in Sources */,
 				A000000000000000000010A0 /* AppFormMenuButton.swift in Sources */,
-				A000000000000000000010A1 /* AppFormIconMenuButton.swift in Sources */,
 				A000000000000000000010A2 /* AsyncActionController.swift in Sources */,
 				A000000000000000000010A3 /* AppFormFieldLabel.swift in Sources */,
 				A000000000000000000010A4 /* AppFormCapsuleMetrics.swift in Sources */,

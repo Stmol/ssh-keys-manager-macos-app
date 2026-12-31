@@ -3,6 +3,7 @@ import Foundation
 struct AppModelDependencies {
     let keyStorage: any SSHKeyStorageManaging
     let configStorage: any SSHConfigStorageManaging
+    let agentKeyProvider: any SSHAgentKeyProviding
     let hostReachabilityChecker: any SSHHostReachabilityChecking
     let keyActions: any SSHKeyActionHandling
     let preferences: any AppPreferencesManaging
@@ -14,6 +15,7 @@ struct AppModelDependencies {
     init(
         keyStorage: any SSHKeyStorageManaging,
         configStorage: any SSHConfigStorageManaging,
+        agentKeyProvider: any SSHAgentKeyProviding = OnePasswordAgent(),
         hostReachabilityChecker: any SSHHostReachabilityChecking = SSHHostReachabilityChecker(),
         keyActions: any SSHKeyActionHandling,
         preferences: any AppPreferencesManaging = AppPreferences(),
@@ -23,6 +25,7 @@ struct AppModelDependencies {
     ) {
         self.keyStorage = keyStorage
         self.configStorage = configStorage
+        self.agentKeyProvider = agentKeyProvider
         self.hostReachabilityChecker = hostReachabilityChecker
         self.keyActions = keyActions
         self.preferences = preferences

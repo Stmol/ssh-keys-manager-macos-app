@@ -793,15 +793,14 @@ struct SSHKeyStore: @unchecked Sendable {
 
         // Keep malformed records manageable, but only expose the line if
         // the SSH blob starts with the advertised algorithm (RFC 4253 §6.6).
-        var offset = 0
-        let matchesType = readOpenSSHString(from: keyData, offset: &offset) == Data(parts[0].utf8)
+        let matchesType = Self.matchesAlgorithm(parts[0], in: keyData)
         let containsPrivateHeader = line.contains("PRIVATE KEY-----")
         let comment = containsPrivateHeader ? "" : parts.dropFirst(2).joined(separator: " ")
         return PublicKey(
             type: String(parts[0]),
             line: matchesType && !containsPrivateHeader ? String(line) : nil,
             comment: comment,
-            fingerprint: fingerprint(forPublicKeyData: keyData)
+            fingerprint: Self.fingerprint(forPublicKeyData: keyData)
         )
     }
 
@@ -864,18 +863,23 @@ struct SSHKeyStore: @unchecked Sendable {
         }
 
         var offset = authMagic.count
-        return readOpenSSHString(from: data, offset: &offset).flatMap {
+        return Self.readOpenSSHString(from: data, offset: &offset).flatMap {
             String(data: $0, encoding: .utf8)
         }
     }
 
-    nonisolated private func fingerprint(forPublicKeyData data: Data) -> String {
+    nonisolated static func fingerprint(forPublicKeyData data: Data) -> String {
         let digest = SHA256.hash(data: data)
         let base64Digest = Data(digest).base64EncodedString().trimmingCharacters(in: CharacterSet(charactersIn: "="))
         return "SHA256:\(base64Digest)"
     }
 
-    nonisolated private func readOpenSSHString(from data: Data, offset: inout Int) -> Data? {
+    nonisolated static func matchesAlgorithm(_ algorithm: Substring, in data: Data) -> Bool {
+        var offset = 0
+        return readOpenSSHString(from: data, offset: &offset) == Data(algorithm.utf8)
+    }
+
+    nonisolated private static func readOpenSSHString(from data: Data, offset: inout Int) -> Data? {
         guard offset + 4 <= data.count else {
             return nil
         }
