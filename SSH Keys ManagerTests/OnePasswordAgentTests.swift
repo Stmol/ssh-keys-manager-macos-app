@@ -1,3 +1,4 @@
+import Darwin
 import XCTest
 @testable import SSH_Keys_Manager
 
@@ -151,6 +152,42 @@ final class OnePasswordAgentTests: XCTestCase {
         XCTAssertEqual(try fileManager.contentsOfDirectory(atPath: folder.path), [])
     }
 
+    func testRollbackRechecksMovedEntryAndNeverOverwritesANewerFile() throws {
+        let folder = Darwin.open(directory.path, O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+        guard folder >= 0 else { return XCTFail("Could not open test directory") }
+        defer { Darwin.close(folder) }
+
+        for reuseName in [false, true] {
+            let name = reuseName ? "reused.pub" : "restored.pub"
+            let url = try makeFile(name, contents: "original")
+            var movedURL: URL?
+            OnePasswordAgent.removeIfUnchanged(named: name, in: folder) { candidate in
+                do {
+                    if candidate == name {
+                        // Simulate a replacement just after the initial check.
+                        try Data("changed".utf8).write(to: url, options: .atomic)
+                        return true
+                    }
+                    movedURL = directory.appending(path: candidate)
+                    if reuseName {
+                        try Data("new".utf8).write(to: url, options: .withoutOverwriting)
+                    }
+                } catch {
+                    XCTFail("Could not simulate concurrent edit: \(error)")
+                }
+                return false
+            }
+
+            let moved = try XCTUnwrap(movedURL)
+            XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), reuseName ? "new" : "changed")
+            if reuseName {
+                XCTAssertEqual(try String(contentsOf: moved, encoding: .utf8), "changed")
+            } else {
+                XCTAssertFalse(fileManager.fileExists(atPath: moved.path))
+            }
+        }
+    }
+
     func testChoosingAgentKeyAddsOnlyMissingSettings() {
         let row = SSHConfigHostPropertyValue(name: "IdentityFile")
         let cases: [(before: [SSHConfigHostPropertyValue], after: [String])] = [
@@ -158,6 +195,7 @@ final class OnePasswordAgentTests: XCTestCase {
             ([.init(name: "identitiesonly", value: "no")], ["no", agentValue]),
             ([.init(name: "IdentityAgent"), .init(name: "IdentitiesOnly")], [agentValue, "yes"]),
             ([.init(name: "IdentityAgent", value: agentValue + " # work")], [agentValue + " # work", "yes"]),
+            ([.init(name: "PKCS11Provider", value: "none # disabled")], ["none # disabled", agentValue, "yes"]),
             ([.init(name: "PKCS11Provider", value: "/lib/card.so")], ["/lib/card.so", agentValue])
         ]
 
@@ -171,6 +209,44 @@ final class OnePasswordAgentTests: XCTestCase {
             settings.choose(fileOption, for: row.id, in: &properties)
             XCTAssertEqual(properties.map(\.name), ["IdentityFile"] + before.map(\.name))
             XCTAssertEqual(properties.map(\.value), ["~/.ssh/id"] + before.map(\.value))
+        }
+    }
+
+    func testAddingProviderAfterKeySelectionOnlyRevertsAutomaticIdentitiesOnly() throws {
+        let row = SSHConfigHostPropertyValue(name: "IdentityFile")
+        let provider = SSHConfigHostPropertyValue(name: "PKCS11Provider", value: "\"/lib/work card.so\" # work")
+        var properties = [row]
+        var settings = SSHConfigAgentSettings(properties: properties)
+        settings.choose(agentOption, for: row.id, in: &properties)
+        properties.append(provider)
+
+        XCTAssertEqual(settings.resolved(properties).map(\.value), [agentOption.value, agentValue, provider.value])
+        let index = try XCTUnwrap(properties.firstIndex { $0.name == "IdentitiesOnly" })
+        properties[index].value = "yes # keep"
+        XCTAssertEqual(settings.resolved(properties), properties)
+    }
+
+    func testSwitchingAgentsPreservesInlineCommentAndRestoresOriginalValue() {
+        let row = SSHConfigHostPropertyValue(name: "IdentityFile")
+        let original = SSHConfigHostPropertyValue(name: "IdentityAgent", value: "\"~/work #1.sock\"  # production")
+        var properties = [row, original]
+        var settings = SSHConfigAgentSettings(properties: properties)
+        settings.choose(agentOption, for: row.id, in: &properties)
+        XCTAssertEqual(settings.resolved(properties)[1].value, agentValue + "  # production")
+
+        settings.choose(fileOption, for: row.id, in: &properties)
+        XCTAssertEqual(properties[1], original)
+    }
+
+    func testReselectingAndSwitchingIdentityFilesPreservesInlineComment() {
+        let comment = "\t# production"
+        let row = SSHConfigHostPropertyValue(name: "IdentityFile", value: "\"~/work #1.pub\"" + comment)
+        var properties = [row]
+        var settings = SSHConfigAgentSettings(properties: properties)
+
+        for option in [agentOption, agentOption, fileOption] {
+            settings.choose(option, for: row.id, in: &properties)
+            XCTAssertEqual(settings.resolved(properties).first?.value, option.configValue + comment)
         }
     }
 
@@ -279,6 +355,11 @@ final class OnePasswordAgentTests: XCTestCase {
 
         XCTAssertTrue(OnePasswordAgent.isSocketValue("\"\(link.path)\" # short", socketPath: socket.path))
         XCTAssertFalse(OnePasswordAgent.isSocketValue("SSH_AUTH_SOCK", socketPath: socket.path))
+        for token in ["%d", "${HOME}"] {
+            let value = agentValue.replacing("~/", with: token + "/")
+            XCTAssertTrue(OnePasswordAgent.isSocketValue(value))
+            XCTAssertFalse(OnePasswordAgent.isSocketValue(value, forForwarding: true))
+        }
     }
 
     func testLeavingAgentKeyOfSavedHostKeepsItsSettingsAndSaysSo() {
@@ -421,6 +502,188 @@ final class OnePasswordAgentTests: XCTestCase {
         XCTAssertTrue(fileManager.fileExists(atPath: workspace.appending(path: "agent-keys/\(serverKey.fileName)").path))
     }
 
+    func testAgentWarningsRespectHostPatternsAndFirstValuesPerAlias() {
+        let entries = SSHConfigParser.parseDocument("""
+        Host "web-?" backup !web-2 # production
+            IdentityAgent none
+        Host *
+            IdentityAgent \(agentValue) # same socket
+            ForwardAgent YES
+        Host *
+            IdentityAgent ~/ignored.sock
+            ForwardAgent no
+        """, configPath: directory.appending(path: "config").path).entries
+        let properties = [SSHConfigHostPropertyValue(name: "IdentityAgent", value: agentValue)]
+
+        let conflict = SSHConfigAgentPolicy(host: "web-1", properties: properties, entries: entries).warnings
+        XCTAssertTrue(conflict.shadowsAgent)
+        XCTAssertFalse(conflict.forwardsAgent)
+
+        let excluded = SSHConfigAgentPolicy(host: "web-2 # backup", properties: properties, entries: entries).warnings
+        XCTAssertFalse(excluded.shadowsAgent)
+        XCTAssertTrue(excluded.forwardsAgent)
+
+        // Deleting a redundant local IdentityAgent still forwards the inherited socket.
+        let inherited = SSHConfigAgentPolicy(host: "web-2", properties: [], entries: entries).warnings
+        XCTAssertEqual(inherited, .init(forwardsAgent: true))
+
+        let aliases = SSHConfigAgentPolicy(host: "backup web-2", properties: properties, entries: entries).warnings
+        XCTAssertTrue(aliases.shadowsAgent)
+        XCTAssertTrue(aliases.forwardsAgent)
+    }
+
+    func testAgentWarningsReplaceEditedBlockAndInheritForwardingInFileOrder() throws {
+        let entries = SSHConfigParser.parseDocument("""
+        Host demo
+            IdentityAgent none
+            ForwardAgent no
+        Host *
+            IdentityAgent ~/other.sock
+            ForwardAgent "yes" # inherited
+        """, configPath: directory.appending(path: "config").path).entries
+        let editingLine = try XCTUnwrap(entries.first?.lineNumber)
+        let agent = SSHConfigHostPropertyValue(name: "IdentityAgent", value: agentValue)
+        let inherited = SSHConfigAgentPolicy(host: "demo", properties: [agent], entries: entries, editingLine: editingLine).warnings
+        XCTAssertFalse(inherited.shadowsAgent)
+        XCTAssertTrue(inherited.forwardsAgent)
+
+        let disabled = SSHConfigAgentPolicy(
+            host: "demo", properties: [agent, .init(name: "ForwardAgent", value: "no")],
+            entries: entries, editingLine: editingLine
+        ).warnings
+        XCTAssertFalse(disabled.forwardsAgent)
+        let local = SSHConfigAgentPolicy(
+            host: "demo", properties: [agent, .init(name: "forwardagent", value: "  yes # local")], entries: []
+        ).warnings
+        XCTAssertTrue(local.forwardsAgent)
+        let manual = SSHConfigAgentPolicy(
+            host: "demo", properties: [.init(name: "IdentityAgent", value: "~/manual.sock")], entries: entries
+        ).warnings
+        XCTAssertFalse(manual.shadowsAgent)
+        XCTAssertFalse(manual.forwardsAgent)
+    }
+
+    func testWildcardSelectionChecksSpecificHostsAndExplicitForwardingSocket() {
+        let entries = SSHConfigParser.parseDocument("""
+        Host web-prod
+            ForwardAgent yes
+        Host web-ci
+            IdentityAgent none
+            ForwardAgent \(agentValue) # explicit socket
+        """, configPath: directory.appending(path: "config").path).entries
+        let agent = SSHConfigHostPropertyValue(name: "IdentityAgent", value: agentValue)
+        func warnings(_ host: String) -> SSHConfigAgentWarnings {
+            SSHConfigAgentPolicy(host: host, properties: [agent], entries: entries).warnings
+        }
+        XCTAssertEqual(warnings("web-* !web-ci"), .init(forwardsAgent: true))
+        XCTAssertEqual(warnings("web-ci"), .init(shadowsAgent: true, forwardsAgent: true))
+        XCTAssertEqual(warnings("web-* !web-ci !web-prod"), .init())
+    }
+
+    func testInheritedProviderOnlySuppressesAutomaticIdentitiesOnly() async throws {
+        let config = try makeFile("config", contents: """
+        Host dev
+            PKCS11Provider none
+        Host *
+            PKCS11Provider "/lib/work card.so" # inherited
+
+        """)
+        let row = SSHConfigHostPropertyValue(name: "IdentityFile")
+        var properties = [row]
+        var settings = SSHConfigAgentSettings(properties: properties)
+        settings.choose(agentOption, for: row.id, in: &properties)
+        func request(_ host: String) -> SSHConfigHostSaveRequest {
+            SSHConfigHostSaveRequest(
+                host: host, properties: properties, agentKeys: settings.selectedKeys(in: properties),
+                automaticIdentitiesOnlyID: settings.automaticIdentitiesOnlyID(in: properties)
+            )
+        }
+        let model = try makeModel(readOnly: false)
+        try await model.addConfigHost(request("prod"))
+        var content = try String(contentsOf: config, encoding: .utf8)
+        XCTAssertFalse(content.contains("IdentitiesOnly"))
+        XCTAssertTrue(content.contains("IdentityAgent"))
+        let document = try SSHConfigDocument.load(fromDirectory: directory.path)
+        XCTAssertFalse(SSHConfigAgentPolicy(host: "dev", properties: properties, entries: document.agentContext).usesPKCS11Provider)
+
+        let index = try XCTUnwrap(properties.firstIndex { $0.name == "IdentitiesOnly" })
+        properties[index].value = "yes # intentional"
+        try await model.addConfigHost(request("manual"))
+        content = try String(contentsOf: config, encoding: .utf8)
+        XCTAssertTrue(content.contains("IdentitiesOnly yes # intentional"))
+    }
+
+    func testEnablingForwardingOnSavedHostRequiresConfirmationWithoutRecreatingKey() async throws {
+        let tokenPath = agentValue.replacing("~/", with: "%d/")
+        let original = """
+        IdentityAgent \(tokenPath)
+        Host demo
+            IdentityFile ~/missing.pub
+            IdentityAgent \(agentValue)
+        Host prod
+            ForwardAgent yes
+
+        """
+        let config = try makeFile("config", contents: original)
+        let model = try makeModel(readOnly: false)
+        let entry = try XCTUnwrap(SSHConfigDocument.load(fromDirectory: directory.path).entries.first)
+        let properties = entry.editableProperties
+        var request = SSHConfigHostSaveRequest(host: "demo", properties: properties)
+        XCTAssertFalse(SSHConfigMutation.update(entry: entry, request: request).needsAgentCheck)
+        for rename in [true, false] {
+            request = SSHConfigHostSaveRequest(host: rename ? "prod" : "demo", properties: properties)
+            if !rename { request.properties.append(.init(name: "ForwardAgent", value: "yes")) }
+            do {
+                try await model.updateConfigHost(entry, with: request)
+                XCTFail("Expected a warning without a new key selection")
+            } catch let warnings as SSHConfigAgentWarnings {
+                XCTAssertEqual(warnings, .init(forwardsAgent: true))
+                request.confirmedAgentWarnings = warnings
+            }
+            XCTAssertEqual(try String(contentsOf: config, encoding: .utf8), original)
+        }
+        try await model.updateConfigHost(entry, with: request)
+        let saved = try XCTUnwrap(SSHConfigDocument.load(fromDirectory: directory.path).entries.first)
+        XCTAssertTrue(saved.fields.contains { $0.normalizedName == "forwardagent" && $0.value == "yes" })
+        XCTAssertFalse(fileManager.fileExists(atPath: directory.appending(path: "agent-keys").path))
+    }
+
+    func testWarningRequiresConfirmationBeforeWritingAndIsRecheckedOnRetry() async throws {
+        let provider = PausingAgent()
+        var saves = 0
+        provider.afterSave = { saves += 1 }
+        let model = try makeModel(readOnly: false, agentKeyProvider: provider)
+        let config = try makeFile("config", contents: "Host *\n    IdentityAgent none\n")
+        var request = SSHConfigHostSaveRequest(host: "demo", properties: [
+            .init(name: "IdentityFile", value: OnePasswordAgent.identityFilePath(for: serverKey, inDirectory: directory.path)),
+            .init(name: "IdentityAgent", value: agentValue)
+        ], agentKeys: [serverKey])
+
+        for forwarding in [false, true] {
+            if forwarding {
+                try Data("ForwardAgent yes\n".utf8).write(to: config)
+            }
+            let original = try Data(contentsOf: config)
+            do {
+                try await model.addConfigHost(request)
+                XCTFail("Expected an agent warning before any write")
+            } catch let warnings as SSHConfigAgentWarnings {
+                XCTAssertEqual(warnings.forwardsAgent, forwarding)
+                XCTAssertEqual(warnings.shadowsAgent, !forwarding)
+                request.confirmedAgentWarnings = warnings
+            }
+            XCTAssertEqual(saves, 0)
+            XCTAssertEqual(try Data(contentsOf: config), original)
+            XCTAssertEqual(try fileManager.contentsOfDirectory(atPath: directory.path), ["config"])
+            XCTAssertNil(model.configErrorMessage)
+        }
+
+        try await model.addConfigHost(request)
+        XCTAssertEqual(saves, 1)
+        XCTAssertTrue(try String(contentsOf: config, encoding: .utf8).contains("Host demo"))
+        XCTAssertTrue(fileManager.fileExists(atPath: publicKeyURL(serverKey).path))
+    }
+
     func testNewTextIsTranslated() throws {
         let suite = "OnePasswordAgentTests-\(UUID().uuidString)"
         addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
@@ -430,6 +693,10 @@ final class OnePasswordAgentTests: XCTestCase {
             "1Password key: \("x")",
             "Use the 1Password agent for this host?",
             "Use 1Password Agent",
+            "Save these SSH agent settings?",
+            "Save Anyway",
+            "An earlier IdentityAgent setting takes precedence. Change the first matching rule to use 1Password.",
+            "ForwardAgent is enabled. While connected, the remote host can request authentication through your 1Password agent. To prevent this, disable agent forwarding in the first matching rule.",
             "Saving will undo only the automatic SSH settings for 1Password.",
             "SSH uses one agent per host. This replaces the current agent setting, and keys on this host that come from another agent will stop working.",
             "IdentityAgent still points to 1Password. Remove that row if this host no longer uses 1Password.",

@@ -16,6 +16,13 @@ struct SSHConfigAgentSettings {
     private var selections: [SSHConfigHostPropertyValue.ID: SSHConfigIdentityFileOption] = [:]
     private let savedAgentPaths: Set<String>
 
+    /// Only this untouched edit may be omitted for an inherited smart card provider.
+    func automaticIdentitiesOnlyID(in properties: [SSHConfigHostPropertyValue]) -> UUID? {
+        edits.last {
+            $0.row.name.lowercased() == "identitiesonly" && properties.contains($0.row)
+        }?.row.id
+    }
+
     init(properties: [SSHConfigHostPropertyValue]) {
         savedAgentPaths = properties.usesOnePasswordAgent
             ? Set(properties.compactMap(\.identityFilePath).filter { $0.hasSuffix(".pub") })
@@ -54,7 +61,7 @@ struct SSHConfigAgentSettings {
             return
         }
 
-        properties[index].value = option.configValue
+        properties[index].replaceArgument(with: option.configValue)
         guard option.agentKey != nil else {
             selections[propertyID] = nil
             undoUnusedEdits(in: &properties)
@@ -69,8 +76,7 @@ struct SSHConfigAgentSettings {
         // SSH tries the configured keys first either way, so the user's own
         // value stays. "yes" also keeps every other IdentityFile of this
         // host, but it would switch off keys from a smart card provider.
-        let hasProvider = properties.property(named: "PKCS11Provider").map { !$0.isBlank } ?? false
-        if !hasProvider, properties.property(named: "IdentitiesOnly")?.isBlank ?? true {
+        if !properties.usesPKCS11Provider, properties.property(named: "IdentitiesOnly")?.isBlank ?? true {
             write("yes", to: "IdentitiesOnly", in: &properties)
         }
     }
@@ -91,12 +97,18 @@ struct SSHConfigAgentSettings {
     }
 
     mutating func undoUnusedEdits(in properties: inout [SSHConfigHostPropertyValue]) {
-        guard !edits.isEmpty, !properties.contains(where: { selection(for: $0) != nil }) else {
-            return
-        }
+        guard !edits.isEmpty else { return }
+        let hasSelection = properties.contains { selection(for: $0) != nil }
+        // A smart card provider may have been added after the key was chosen.
+        guard !hasSelection || properties.usesPKCS11Provider else { return }
 
         // Newest first, because a row can be written twice.
-        for edit in edits.reversed() {
+        for editIndex in edits.indices.reversed() {
+            let edit = edits[editIndex]
+            if hasSelection, SSHConfigHostPropertyDefinition.normalizedPropertyName(edit.row.name) != "identitiesonly" {
+                continue
+            }
+            edits.remove(at: editIndex)
             guard let index = properties.firstIndex(of: edit.row) else {
                 continue
             }
@@ -106,7 +118,6 @@ struct SSHConfigAgentSettings {
                 properties.remove(at: index)
             }
         }
-        edits = []
     }
 
     /// The host moved away from its 1Password keys, but `IdentityAgent` was
@@ -138,12 +149,21 @@ struct SSHConfigAgentSettings {
             return
         }
 
-        properties[index].value = value
+        properties[index].replaceArgument(with: value)
         edits.append(Edit(row: properties[index], previousValue: existing.value))
     }
 }
 
 private extension SSHConfigHostPropertyValue {
+    var argument: SSHConfigValue? {
+        SSHConfigDocument.sshConfigValue(in: value.drop(while: \.isWhitespace))
+    }
+
+    mutating func replaceArgument(with replacement: String) {
+        let suffix = argument?.suffix ?? ""
+        value = suffix.drop(while: \.isWhitespace).first == "#" ? replacement + suffix : replacement
+    }
+
     var isBlank: Bool {
         value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
@@ -155,6 +175,11 @@ private extension SSHConfigHostPropertyValue {
 }
 
 private extension [SSHConfigHostPropertyValue] {
+    var usesPKCS11Provider: Bool {
+        guard let provider = property(named: "PKCS11Provider")?.argument?.value else { return false }
+        return !provider.isEmpty && provider.lowercased() != "none"
+    }
+
     var usesOnePasswordAgent: Bool {
         property(named: "IdentityAgent").map { OnePasswordAgent.isSocketValue($0.value) } ?? false
     }

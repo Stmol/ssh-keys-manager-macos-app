@@ -40,4 +40,8 @@ final class AsyncActionController {
         task?.cancel()
         task = nil
     }
+
+    func clearError() {
+        failure = nil
+    }
 }

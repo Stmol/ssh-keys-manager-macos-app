@@ -1072,6 +1072,22 @@
         }
       }
     },
+    "An earlier IdentityAgent setting takes precedence. Change the first matching rule to use 1Password." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала применяется другая настройка IdentityAgent. Чтобы использовать 1Password, измените первое подходящее правило."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "较早的 IdentityAgent 设置优先。要使用 1Password，请修改第一条匹配的规则。"
+          }
+        }
+      }
+    },
     "Append a Host block to SSH config" : {
       "localizations" : {
         "ru" : {
@@ -3176,6 +3192,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "转发 ssh-agent"
+          }
+        }
+      }
+    },
+    "ForwardAgent is enabled. While connected, the remote host can request authentication through your 1Password agent. To prevent this, disable agent forwarding in the first matching rule." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включён ForwardAgent. Во время подключения удалённый хост сможет запрашивать аутентификацию через агент 1Password. Чтобы запретить это, отключите проброс агента в первом подходящем правиле."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已启用 ForwardAgent。连接期间，远程主机可以通过你的 1Password 代理请求身份验证。如需阻止此操作，请在第一条匹配的规则中关闭代理转发。"
           }
         }
       }
@@ -5516,6 +5548,22 @@
         }
       }
     },
+    "Save Anyway" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё равно сохранить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍然保存"
+          }
+        }
+      }
+    },
     "Save Changes" : {
       "localizations" : {
         "ru" : {
@@ -5528,6 +5576,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "存储更改"
+          }
+        }
+      }
+    },
+    "Save these SSH agent settings?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить эти настройки SSH-агента?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要保存这些 SSH 代理设置吗？"
           }
         }
       }

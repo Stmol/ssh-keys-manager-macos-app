@@ -24,6 +24,7 @@ struct SSHConfigHostEditorView: View {
     @State private var identityFileMenuSections: [AppFormMenuSection<SSHConfigIdentityFileOption>] = []
     @State private var agentSettings: SSHConfigAgentSettings
     @State private var pendingAgentChoice: PendingAgentChoice?
+    @State private var pendingAgentSave: SSHConfigHostSaveRequest?
     @State private var submitController = AsyncActionController()
     @State private var moveControlSnapshot: [SSHConfigHostPropertyValue.ID: SSHConfigPropertyMoveAvailability] = [:]
     @State private var moveControlResetTask: Task<Void, Never>?
@@ -134,7 +135,7 @@ struct SSHConfigHostEditorView: View {
         }
         .alert(
             L10n.text("Use the 1Password agent for this host?"),
-            isPresented: isConfirmingAgentChoice,
+            isPresented: isPresenting($pendingAgentChoice),
             presenting: pendingAgentChoice
         ) { choice in
             Button(L10n.text("Use 1Password Agent")) {
@@ -145,6 +146,20 @@ struct SSHConfigHostEditorView: View {
             Text(L10n.text(
                 "SSH uses one agent per host. This replaces the current agent setting, and keys on this host that come from another agent will stop working."
             ))
+        }
+        .alert(
+            L10n.text("Save these SSH agent settings?"),
+            isPresented: isPresenting($pendingAgentSave),
+            presenting: pendingAgentSave
+        ) { request in
+            Button(L10n.text("Save Anyway"), role: .destructive) {
+                submit(request)
+            }
+            Button(L10n.text("Cancel"), role: .cancel) {}
+        } message: { request in
+            if let warnings = request.confirmedAgentWarnings {
+                Text(warnings.message)
+            }
         }
         .onDisappear {
             moveControlResetTask?.cancel()
@@ -157,7 +172,8 @@ struct SSHConfigHostEditorView: View {
         return SSHConfigHostSaveRequest(
             host: host,
             properties: properties,
-            agentKeys: agentSettings.selectedKeys(in: properties)
+            agentKeys: agentSettings.selectedKeys(in: properties),
+            automaticIdentitiesOnlyID: agentSettings.automaticIdentitiesOnlyID(in: properties)
         )
     }
 
@@ -295,12 +311,12 @@ struct SSHConfigHostEditorView: View {
         }
     }
 
-    private var isConfirmingAgentChoice: Binding<Bool> {
+    private func isPresenting<Value>(_ pending: Binding<Value?>) -> Binding<Bool> {
         Binding(
-            get: { pendingAgentChoice != nil },
+            get: { pending.wrappedValue != nil },
             set: { isPresented in
                 if !isPresented {
-                    pendingAgentChoice = nil
+                    pending.wrappedValue = nil
                 }
             }
         )
@@ -412,14 +428,40 @@ struct SSHConfigHostEditorView: View {
             return
         }
 
-        let request = saveRequest
+        submit(saveRequest)
+    }
 
+    private func submit(_ request: SSHConfigHostSaveRequest) {
         submitController.run(
             operation: {
                 try await onSave(request)
             },
-            onSuccess: dismiss.callAsFunction
+            onSuccess: dismiss.callAsFunction,
+            onFailure: { error in
+                guard let warnings = error as? SSHConfigAgentWarnings else { return }
+                submitController.clearError()
+                var confirmed = request
+                confirmed.confirmedAgentWarnings = warnings
+                pendingAgentSave = confirmed
+            }
         )
+    }
+}
+
+private extension SSHConfigAgentWarnings {
+    var message: String {
+        var messages: [String] = []
+        if shadowsAgent {
+            messages.append(L10n.text(
+                "An earlier IdentityAgent setting takes precedence. Change the first matching rule to use 1Password."
+            ))
+        }
+        if forwardsAgent {
+            messages.append(L10n.text(
+                "ForwardAgent is enabled. While connected, the remote host can request authentication through your 1Password agent. To prevent this, disable agent forwarding in the first matching rule."
+            ))
+        }
+        return messages.joined(separator: "\n\n")
     }
 }
 

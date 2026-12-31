@@ -56,6 +56,12 @@ extension AppModel {
             : "Updated SSH config host \(request.trimmedHost)"
 
         try await runner.runConfigMutation { directoryPath in
+            // Existing hosts without new keys only need the check inside configStorage.apply.
+            if !request.agentKeys.isEmpty || (entry == nil && mutation.needsAgentCheck) {
+                try await configStorage.checkAgentSettings(mutation, inDirectory: directoryPath)
+                try Task.checkCancellation()
+                try runner.guardWriteAccess()
+            }
             let savedKeys: SSHSavedAgentKeys
             do {
                 savedKeys = try await agentKeyProvider.savePublicKeys(request.agentKeys, inDirectory: directoryPath)
@@ -75,6 +81,8 @@ extension AppModel {
                 throw SSHConfigWriterError.hostBlockNotFound
             } catch let error as ReadOnlyModeRestrictionError {
                 throw error
+            } catch let warnings as SSHConfigAgentWarnings {
+                throw warnings
             } catch {
                 if runner.isCurrentWorkspace(directoryPath) {
                     configErrorDescription = { [isNew = entry == nil] in

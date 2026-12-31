@@ -34,9 +34,15 @@ nonisolated struct OnePasswordAgent: SSHAgentKeyProviding {
 
     /// Follows links, because 1Password suggests `~/.1password/agent.sock` as
     /// a shorter path to the same socket.
-    static func isSocketValue(_ value: String, socketPath: String = Self.socketPath) -> Bool {
-        guard let path = SSHConfigDocument.sshConfigValue(in: value.trimmingCharacters(in: .whitespacesAndNewlines)[...])?.value else {
+    static func isSocketValue(_ value: String, socketPath: String = Self.socketPath, forForwarding: Bool = false) -> Bool {
+        guard var path = SSHConfigDocument.sshConfigValue(in: value.trimmingCharacters(in: .whitespacesAndNewlines)[...])?.value else {
             return false
+        }
+        // IdentityAgent supports home directory tokens. ForwardAgent uses a literal socket path.
+        if !forForwarding {
+            for token in ["%d", "${HOME}"] where path.hasPrefix(token + "/") {
+                path = "~" + path.dropFirst(token.count)
+            }
         }
         return SSHWorkspacePath.physicalPath(for: (path as NSString).expandingTildeInPath)
             == SSHWorkspacePath.physicalPath(for: (socketPath as NSString).expandingTildeInPath)
@@ -119,9 +125,31 @@ nonisolated struct OnePasswordAgent: SSHAgentKeyProviding {
             Self.removeUnchangedFile(file, named: name, in: folder)
         }
 
-        if savedKeys.didCreateFolder, Self.matches(folderID, named: Self.publicKeyFolderName, in: workspace) {
-            // Fails, as it should, when the folder holds anything else.
-            unlinkat(workspace, Self.publicKeyFolderName, AT_REMOVEDIR)
+        if savedKeys.didCreateFolder, Self.isEmptyDirectory(folder) {
+            Self.removeIfUnchanged(named: Self.publicKeyFolderName, in: workspace, isDirectory: true) { name in
+                Self.matches(folderID, named: name, in: workspace)
+            }
+        }
+    }
+
+    /// Claim the entry before removing it. A writer may have replaced it since
+    /// the first check, or may reuse its original name while we verify it.
+    static func removeIfUnchanged(
+        named name: String,
+        in folder: Int32,
+        isDirectory: Bool = false,
+        matchesSavedEntry: (String) -> Bool
+    ) {
+        guard matchesSavedEntry(name) else { return }
+        let temporaryName = ".\(name).rollback-\(UUID().uuidString)"
+        let exclusive = UInt32(RENAME_EXCL)
+        guard renameatx_np(folder, name, folder, temporaryName, exclusive) == 0 else { return }
+
+        guard matchesSavedEntry(temporaryName),
+              unlinkat(folder, temporaryName, isDirectory ? AT_REMOVEDIR : 0) == 0 else {
+            // If the original name is taken, preserve both entries.
+            renameatx_np(folder, temporaryName, folder, name, exclusive)
+            return
         }
     }
 }
@@ -144,11 +172,29 @@ private extension OnePasswordAgent {
 
     static func removeUnchangedFile(_ file: SSHSavedAgentKeys.File, named name: String, in folder: Int32) {
         // An in-place edit keeps the inode. Compare every byte, including comments.
-        guard readFile(named: name, in: folder, limit: file.contents.count) == file,
-              matches(file.id, named: name, in: folder) else {
-            return
+        removeIfUnchanged(named: name, in: folder) { candidate in
+            readFile(named: candidate, in: folder, limit: file.contents.count) == file
+                && matches(file.id, named: candidate, in: folder)
         }
-        unlinkat(folder, name, 0)
+    }
+
+    /// Avoid even temporarily moving a directory that contains unrelated files.
+    static func isEmptyDirectory(_ folder: Int32) -> Bool {
+        let descriptor = dup(folder)
+        guard descriptor >= 0 else { return false }
+        guard let stream = fdopendir(descriptor) else {
+            Darwin.close(descriptor)
+            return false
+        }
+        defer { closedir(stream) }
+        while true {
+            errno = 0
+            guard let entry = readdir(stream) else { return errno == 0 }
+            let name = withUnsafeBytes(of: entry.pointee.d_name) {
+                String(decoding: $0.prefix(Int(entry.pointee.d_namlen)), as: UTF8.self)
+            }
+            if name != "." && name != ".." { return false }
+        }
     }
 
     static func openWorkspace(at path: String) throws -> Int32 {

@@ -11,6 +11,23 @@ struct SSHConfigDocument: Equatable {
         snapshot.entries
     }
 
+    /// Global options precede every Host. Keep them out of the editable host list.
+    nonisolated var agentContext: [SSHConfigEntry] {
+        guard case .text(let prefix) = snapshot.segments.first else { return entries }
+        var defaults: [SSHConfigField] = []
+        for line in SSHConfigLineRecord.split(prefix) {
+            guard let directive = SSHConfigDirective(line.content) else { continue }
+            if directive.key == "match" { break }
+            guard ["identityagent", "forwardagent", "pkcs11provider"].contains(directive.key) else { continue }
+            defaults.append(SSHConfigField(
+                id: "global-\(line.number)", name: directive.name,
+                value: directive.value, normalizedName: directive.key
+            ))
+        }
+        guard !defaults.isEmpty else { return entries }
+        return [SSHConfigEntry(id: "global", host: "*", fields: defaults)] + entries
+    }
+
     nonisolated static func load(fromDirectory directoryPath: String) throws -> Self {
         let configURL = sshConfigURL(for: directoryPath)
         guard FileManager.default.fileExists(atPath: configURL.path) else {
