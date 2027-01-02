@@ -14,8 +14,8 @@ import SwiftUI
 /// ⌘N and ⌘R act on the ACTIVE area, matching the menu items that display
 /// them on both areas: ⌘N opens the active area's "New" command — Generate
 /// New Key on the Keys tab, Add Host Entry on the Config tab — and never
-/// switches tabs; in read-only mode the key-area sheet still opens (creating
-/// a new key file is allowed), while the config command is inert because
+/// switches tabs; in read-only mode the key-area sheet still opens (submission
+/// is disabled), while the config command is inert because
 /// adding a host writes to the existing config file. ⌘R reloads the active
 /// area's data; both loads are read-only-safe. ⇧⌘R reveals the SSH directory.
 final class KeysShortcutRouter {

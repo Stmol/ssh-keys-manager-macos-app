@@ -106,7 +106,7 @@ struct WorkspaceMutationRunner {
         model.selectedConfigEntryID = model.configEntries[nextIndex].id
     }
 
-    private func guardWriteAccessIfNeeded(_ requiresWriteAccess: Bool) throws {
+    func guardWriteAccessIfNeeded(_ requiresWriteAccess: Bool = true) throws {
         guard requiresWriteAccess, model.isReadOnlyModeEnabled else {
             return
         }

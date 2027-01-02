@@ -1,16 +1,21 @@
 import Foundation
 
 enum ExternalToolStatus: Sendable {
-    case available(String)
+    case available(String, keyTypes: [SSHKeyGenerationType]? = nil)
     case missing(String)
     case notExecutable(String)
     case invalidBinary(String)
 
     nonisolated var path: String {
         switch self {
-        case .available(let path), .missing(let path), .notExecutable(let path), .invalidBinary(let path):
+        case .available(let path, _), .missing(let path), .notExecutable(let path), .invalidBinary(let path):
             path
         }
+    }
+
+    nonisolated var keyTypes: [SSHKeyGenerationType]? {
+        guard case .available(_, let types) = self else { return nil }
+        return types
     }
 
     nonisolated var isAvailable: Bool {

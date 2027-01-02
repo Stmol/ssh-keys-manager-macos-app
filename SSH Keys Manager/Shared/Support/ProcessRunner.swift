@@ -17,6 +17,7 @@ nonisolated enum ProcessRunner {
     nonisolated static func run(
         executableURL: URL,
         arguments: [String],
+        standardInput: FileHandle? = nil,
         timeout: TimeInterval = 60
     ) async throws -> Result {
         let process = Process()
@@ -27,6 +28,7 @@ nonisolated enum ProcessRunner {
 
         process.executableURL = executableURL
         process.arguments = arguments
+        if let standardInput { process.standardInput = standardInput }
         process.standardOutput = outputPipe
         process.standardError = errorPipe
 
@@ -75,6 +77,7 @@ nonisolated enum ProcessRunner {
         executableURL: URL,
         arguments: [String],
         responses: [String],
+        separateStandardOutput: Bool = false,
         timeout: TimeInterval = 60
     ) async throws -> Result {
         var masterFileDescriptor: Int32 = -1
@@ -94,7 +97,17 @@ nonisolated enum ProcessRunner {
         process.executableURL = executableURL
         process.arguments = arguments
         process.standardInput = inputHandle
-        process.standardOutput = outputHandle
+        // Keep machine-readable output separate from prompts and terminal echo.
+        let stdout = separateStandardOutput ? Pipe() : nil
+        let stdoutBuffer = LockedPipeBuffer()
+        if let stdout {
+            process.standardOutput = stdout
+            stdout.fileHandleForReading.readabilityHandler = { handle in
+                stdoutBuffer.append(handle.availableData)
+            }
+        } else {
+            process.standardOutput = outputHandle
+        }
         process.standardError = errorHandle
 
         masterHandle.readabilityHandler = { handle in
@@ -102,6 +115,7 @@ nonisolated enum ProcessRunner {
         }
 
         defer {
+            stdout?.fileHandleForReading.readabilityHandler = nil
             masterHandle.readabilityHandler = nil
             try? masterHandle.close()
             process.terminationHandler = nil
@@ -123,9 +137,15 @@ nonisolated enum ProcessRunner {
             outputBuffer.append(remaining)
         }
 
+        if let stdout {
+            stdout.fileHandleForReading.readabilityHandler = nil
+            if let remaining = try stdout.fileHandleForReading.readToEnd() {
+                stdoutBuffer.append(remaining)
+            }
+        }
         return Result(
             terminationStatus: process.terminationStatus,
-            standardOutput: outputBuffer.stringValue,
+            standardOutput: separateStandardOutput ? stdoutBuffer.stringValue : outputBuffer.stringValue,
             standardError: ""
         )
     }

@@ -359,9 +359,15 @@ extension AppModel {
     func generateKey(_ request: SSHKeyGenerationRequest) async throws {
         let runner = WorkspaceMutationRunner(model: self)
 
-        try await runner.runKeyMutation(requiresWriteAccess: false) { directoryPath in
+        try await runner.runKeyMutation { directoryPath in
             do {
-                let generatedKeyID = try await keyStorage.generateKey(request, in: directoryPath)
+                guard !isCheckingSSHKeygen, sshKeygenStatus.keyTypes?.contains(request.keyType) == true else {
+                    throw SSHKeyStoreError.unavailableKeyType
+                }
+                let generatedKeyID = try await keyStorage.generateKey(request, in: directoryPath) {
+                    try runner.guardWriteAccessIfNeeded()
+                    guard runner.isCurrentWorkspace(directoryPath) else { throw CancellationError() }
+                }
                 guard runner.isCurrentWorkspace(directoryPath) else {
                     return
                 }
@@ -374,6 +380,14 @@ extension AppModel {
                 runner.restoreSelectedKey(generatedKeyID)
                 showNotification("Generated \(request.fileName)", kind: .success)
             } catch {
+                if let failure = error as? SSHKeyStoreError, !isCheckingSSHKeygen {
+                    switch failure {
+                    case .unavailableKeyType, .sshKeygenUnavailable:
+                        refreshSSHKeygenStatus()
+                    default:
+                        break
+                    }
+                }
                 keyErrorDescription = { error.localizedDescription }
                 throw error
             }

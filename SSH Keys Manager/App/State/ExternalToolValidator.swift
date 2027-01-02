@@ -17,11 +17,20 @@ struct ExternalToolValidator: Sendable {
             return quick
         }
 
-        guard await probeSSHKeygenBinary(at: quick.path) else {
-            return .invalidBinary(quick.path)
-        }
+        return await validatedStatus(at: quick.path)
+    }
 
-        return quick
+    // Only the first synopsis describes generation. Later modes reuse -t.
+    nonisolated private func generationTypes(in help: String) -> [SSHKeyGenerationType]? {
+        guard let start = help.range(of: "usage: ssh-keygen") else { return nil }
+        let synopsis = help[start.upperBound...].components(separatedBy: "ssh-keygen").first ?? ""
+        guard let match = synopsis.firstMatch(of: #/\[-t\s+([^\]]+)\]/#) else { return nil }
+        let tokens = match.1.split(separator: "|", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard tokens.allSatisfy({ $0.wholeMatch(of: #/[a-zA-Z0-9][a-zA-Z0-9._@+-]*/#) != nil }) else {
+            return nil
+        }
+        return SSHKeyGenerationType.allCases.filter { tokens.contains($0.sshKeygenType) }
     }
 
     /// Cheap status without the subprocess probe: path normalization,
@@ -44,7 +53,7 @@ struct ExternalToolValidator: Sendable {
         return .available(normalizedPath)
     }
 
-    nonisolated private func probeSSHKeygenBinary(at path: String) async -> Bool {
+    nonisolated private func validatedStatus(at path: String) async -> ExternalToolStatus {
         let executableURL = URL(filePath: path)
 
         do {
@@ -55,30 +64,60 @@ struct ExternalToolValidator: Sendable {
             )
 
             guard isValidSSHKeygenHelpOutput(helpResult.combinedOutput) else {
-                return false
+                return .invalidBinary(path)
             }
 
-            // macOS ssh-keygen does not support the OpenSSH `-Q protocol -t ssh` probe shape.
-            let functionalResult = try await ProcessRunner.run(
-                executableURL: executableURL,
-                arguments: ["-l", "-f", "/dev/null"],
-                timeout: 5
-            )
-
-            return isValidSSHKeygenPublicKeyFailure(functionalResult)
+            var types = generationTypes(in: helpResult.combinedOutput)
+            if types?.contains(.mldsa44) == true {
+                // Both OpenSSH 10.5 and 10.6 advertise the same -t option.
+                // Reuse the functional probe to check the stable wire format.
+                guard let stable = try await supportsStableMLDSA(at: executableURL) else {
+                    return .invalidBinary(path)
+                }
+                if !stable { types?.removeAll { $0 == .mldsa44 } }
+            } else {
+                let result = try await ProcessRunner.run(
+                    executableURL: executableURL, arguments: ["-l", "-f", "/dev/null"], timeout: 5
+                )
+                guard isValidSSHKeygenPublicKeyFailure(result) else { return .invalidBinary(path) }
+            }
+            return .available(path, keyTypes: types)
         } catch {
-            return false
+            return .invalidBinary(path)
         }
+    }
+
+    nonisolated private func supportsStableMLDSA(at url: URL) async throws -> Bool? {
+        // Zero-filled public records for fingerprinting only. The Ed25519
+        // control distinguishes unsupported ML-DSA from a failed probe.
+        func record(_ type: SSHKeyGenerationType, bytes: Int) -> Data {
+            let name = Data(type.publicKeyAlgorithm.utf8)
+            return Data([0, 0, 0, UInt8(name.count)]) + name
+                + Data([0, 0, UInt8(bytes >> 8), UInt8(bytes & 255)]) + Data(count: bytes)
+        }
+        let control = record(.ed25519, bytes: 32)
+        let hybrid = record(.mldsa44, bytes: 1344)
+        let input = "ssh-ed25519 \(control.base64EncodedString())\nssh-mldsa44-ed25519 \(hybrid.base64EncodedString())\n"
+        // The fixed input is under 2 KiB and fits in an empty macOS pipe.
+        let pipe = Pipe()
+        try pipe.fileHandleForWriting.write(contentsOf: Data(input.utf8))
+        try pipe.fileHandleForWriting.close()
+        let result = try await ProcessRunner.run(
+            executableURL: url, arguments: ["-l", "-E", "sha256", "-f", "-"],
+            standardInput: pipe.fileHandleForReading, timeout: 5
+        )
+        let fingerprints = result.standardOutput.split(whereSeparator: \.isWhitespace).map(String.init)
+        // Some builds fail the entire command after printing the valid control.
+        guard fingerprints.contains(SSHKeyStore.fingerprint(forPublicKeyData: control)) else { return nil }
+        return result.terminationStatus == 0
+            && fingerprints.contains(SSHKeyStore.fingerprint(forPublicKeyData: hybrid))
     }
 
     nonisolated private func isValidSSHKeygenHelpOutput(_ output: String) -> Bool {
         let lowercasedOutput = output.lowercased()
         let requiredSignatures = [
             "usage: ssh-keygen",
-            "ed25519",
-            "ecdsa",
-            "rsa",
-            "[-t"
+            "[-f"
         ]
         let optionFlags = ["-f", "-N", "-p", "-y", "-l", "-B", "-F", "-R", "-Y"]
         let matchedOptionFlagCount = optionFlags.filter { output.contains($0) }.count

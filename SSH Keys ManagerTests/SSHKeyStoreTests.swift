@@ -1972,7 +1972,7 @@ final class SSHKeyStoreTests: XCTestCase {
             fileName: "id_ed25519",
             keyType: .ed25519,
             comment: "work laptop",
-            passphrase: nil
+            passphrase: "fixture passphrase"
         )
 
         let generatedID = try await SSHKeyStore().generateKey(request, in: directory.path)
@@ -1989,6 +1989,140 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertEqual(generatedKey.kind, .completePair)
         XCTAssertEqual(generatedKey.type, "ED25519")
         XCTAssertEqual(generatedKey.comment, "work laptop")
+    }
+
+    func testGenerationRechecksAdvertisedTypesBeforeInvokingTheTool() async throws {
+        let directory = try makeTemporaryDirectory()
+        let arguments = directory.appending(path: "arguments")
+        let tool = try writeGeneratingSSHKeygenScript(
+            in: directory, argumentsURL: arguments, inputURL: directory.appending(path: "input")
+        )
+        let store = SSHKeyStore(sshKeygenURL: tool)
+        let before = try fileManager.contentsOfDirectory(atPath: directory.path).sorted()
+        let request = SSHKeyGenerationRequest(fileName: "hybrid", keyType: .mldsa87, comment: "", passphrase: nil)
+        do {
+            _ = try await store.generateKey(request, in: directory.path)
+            XCTFail("An unadvertised algorithm must never reach generation")
+        } catch SSHKeyStoreError.unavailableKeyType {}
+        XCTAssertEqual(try fileManager.contentsOfDirectory(atPath: directory.path).sorted(), before)
+
+        let updated = try String(contentsOf: tool, encoding: .utf8)
+            .replacingOccurrences(of: "[-t ecdsa |", with: "[-t mldsa87-p384 |")
+        try updated.write(to: tool, atomically: false, encoding: .utf8)
+        // The fixture only emits Ed25519, even when it advertises ML-DSA.
+        do {
+            _ = try await store.generateKey(request, in: directory.path)
+            XCTFail("The generator ignored the requested type")
+        } catch SSHKeyStoreError.invalidPublicKey {}
+        let flags = try String(contentsOf: arguments, encoding: .utf8).components(separatedBy: .newlines)
+        XCTAssertEqual(Array(flags.prefix(3)), ["-q", "-t", "mldsa87-p384"])
+        XCTAssertFalse(flags.contains("-b"))
+    }
+
+    @MainActor
+    func testGenerationRefreshesTypesAfterToolReplacementAtSamePath() async throws {
+        let directory = try makeTemporaryDirectory()
+        let tool = try writeValidSSHKeygenScript(named: "tool", in: directory, permissions: 0o755)
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = AppPreferences(userDefaults: defaults)
+        preferences.setSSHDirectoryPath(directory.path)
+        preferences.setSSHKeygenPath(tool.path)
+        let model = AppModel(dependencies: .live(keyStore: SSHKeyStore(sshKeygenURL: tool), preferences: preferences))
+        await model.refreshSSHKeygenStatus().value
+        XCTAssertTrue(model.sshKeygenStatus.keyTypes?.contains(.ed25519) == true)
+        _ = try writeValidSSHKeygenScript(named: "tool", in: directory, permissions: 0o755, types: "rsa")
+        do {
+            try await model.generateKey(.init(fileName: "deploy", keyType: .ed25519, comment: "", passphrase: nil))
+            XCTFail("Stale selection was accepted")
+        } catch SSHKeyStoreError.unavailableKeyType {}
+        try await waitUntil { @MainActor in !model.isCheckingSSHKeygen }
+        XCTAssertEqual(model.sshKeygenStatus.keyTypes, [.rsa])
+    }
+
+    func testWrongGeneratedAlgorithmOrBlobNeverReachesDestination() async throws {
+        let directory = try makeTemporaryDirectory()
+        let tool = try writeGeneratingSSHKeygenScript(
+            in: directory, argumentsURL: directory.appending(path: "args"), inputURL: directory.appending(path: "input")
+        )
+        let script = try String(contentsOf: tool, encoding: .utf8)
+        let store = SSHKeyStore(sshKeygenURL: tool)
+        let request = SSHKeyGenerationRequest(fileName: "deploy", keyType: .ed25519, comment: "", passphrase: nil)
+        for mutation in [
+            #"echo 'ssh-rsa AAAAB3NzaC1yc2E=' > "$output_path.pub""#,
+            #"echo 'ssh-ed25519 AAAAB3NzaC1yc2E=' > "$output_path.pub""#,
+            #"echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5' > "$output_path.pub""#,
+            #": > "$output_path""#
+        ] {
+            let wrong = script.replacingOccurrences(of: "# fixture output", with: mutation)
+            try wrong.write(to: tool, atomically: false, encoding: .utf8)
+            do {
+                _ = try await store.generateKey(request, in: directory.path)
+                XCTFail("Unexpected key accepted")
+            } catch SSHKeyStoreError.invalidPublicKey {}
+            let names = try fileManager.contentsOfDirectory(atPath: directory.path)
+            XCTAssertFalse(names.contains { $0.hasPrefix("deploy") || $0.hasPrefix(".keygen-") })
+        }
+    }
+
+    @MainActor
+    func testReadOnlyEnabledDuringGenerationPreventsPublication() async throws {
+        try await checkReadOnlyDuringGeneration(duringProbe: false)
+    }
+
+    @MainActor
+    func testReadOnlyEnabledDuringProbePreventsStagingAndLaunch() async throws {
+        try await checkReadOnlyDuringGeneration(duringProbe: true)
+    }
+
+    @MainActor
+    private func checkReadOnlyDuringGeneration(duringProbe: Bool) async throws {
+        let directory = try makeTemporaryDirectory()
+        let marker = directory.appending(path: "started")
+        let release = directory.appending(path: "release")
+        let tool = try writeGeneratingSSHKeygenScript(
+            in: directory, argumentsURL: marker, inputURL: directory.appending(path: "input")
+        )
+        let probe = directory.appending(path: "probe")
+        let hook = duringProbe ? #"if [ "$1" = "-?" ]; then"# : #"key_type="$3""#
+        let script = try String(contentsOf: tool, encoding: .utf8).replacingOccurrences(
+            of: hook, with: """
+            \(hook)
+            touch '\(probe.path)'
+            attempt=0
+            while [ "$attempt" -lt 100 ]; do
+                attempt=$((attempt + 1))
+                [ -f '\(release.path)' ] && break
+                sleep 0.05
+            done
+            """
+        )
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = AppPreferences(userDefaults: defaults)
+        preferences.setSSHDirectoryPath(directory.path)
+        preferences.setSSHKeygenPath(tool.path)
+        let model = AppModel(dependencies: .live(keyStore: SSHKeyStore(sshKeygenURL: tool), preferences: preferences))
+        await model.refreshSSHKeygenStatus().value
+        try script.write(to: tool, atomically: false, encoding: .utf8)
+        let generation = Task {
+            try await model.generateKey(.init(fileName: "deploy", keyType: .ed25519, comment: "", passphrase: nil))
+        }
+        try await waitUntil { @MainActor in FileManager.default.fileExists(atPath: probe.path) }
+        if duringProbe {
+            XCTAssertFalse(try fileManager.contentsOfDirectory(atPath: directory.path).contains { $0.hasPrefix(".keygen-") })
+        }
+        model.isReadOnlyModeEnabled = true
+        try Data().write(to: release)
+        do {
+            try await generation.value
+            XCTFail("Published after read-only was enabled")
+        } catch ReadOnlyModeRestrictionError.unavailable {}
+        XCTAssertEqual(fileManager.fileExists(atPath: marker.path), !duringProbe)
+        let names = try fileManager.contentsOfDirectory(atPath: directory.path)
+        XCTAssertFalse(names.contains { $0.hasPrefix("deploy") || $0.hasPrefix(".keygen-") })
     }
 
     func testGenerateKeyPassphraseIsSentViaPseudoTerminalInsteadOfArguments() async throws {
@@ -2127,7 +2261,7 @@ final class SSHKeyStoreTests: XCTestCase {
     }
 
     @MainActor
-    func testReadOnlyGenerationFailurePreservesFileCreatedDuringKeygen() async throws {
+    func testReadOnlyBlocksGenerationAndWritableFailurePreservesConcurrentFile() async throws {
         let directory = try makeTemporaryDirectory()
         let tool = try writeFailingSSHKeygenScript(in: directory, createConcurrentFile: true)
         let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
@@ -2136,9 +2270,18 @@ final class SSHKeyStoreTests: XCTestCase {
         let preferences = AppPreferences(userDefaults: defaults)
         preferences.setSSHDirectoryPath(directory.path)
         preferences.setReadOnlyModeEnabled(true)
+        preferences.setSSHKeygenPath(tool.path)
         let model = AppModel(dependencies: .live(keyStore: SSHKeyStore(sshKeygenURL: tool), preferences: preferences))
+        await model.refreshSSHKeygenStatus().value
+        let request = SSHKeyGenerationRequest(fileName: "concurrent", keyType: .ed25519, comment: "", passphrase: nil)
         do {
-            try await model.generateKey(.init(fileName: "concurrent", keyType: .ed25519, comment: "", passphrase: nil))
+            try await model.generateKey(request)
+            XCTFail("Read-only mode must reject generation")
+        } catch ReadOnlyModeRestrictionError.unavailable {}
+        XCTAssertFalse(fileManager.fileExists(atPath: directory.appending(path: "concurrent").path))
+        model.isReadOnlyModeEnabled = false
+        do {
+            try await model.generateKey(request)
             XCTFail("Expected generation failure")
         } catch SSHKeyStoreError.keyGenerationFailed {}
         XCTAssertEqual(try String(contentsOf: directory.appending(path: "concurrent"), encoding: .utf8), "independent")
@@ -3488,6 +3631,76 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertFalse(model.isConfigFileMissing)
     }
 
+    func testGenerationChoicesFollowOnlyTheGenerationSynopsis() async throws {
+        let directory = try makeTemporaryDirectory()
+        let cases: [(String, [SSHKeyGenerationType]?)] = [
+            ("rsa|ed25519-sk|ecdsa-sk|future", [.rsa]),
+            ("mldsa44-ed25519 |\n  ed25519 | rsa | mldsa87-p384", [.ed25519, .rsa, .mldsa44, .mldsa87]),
+            ("mldsa87-p384", [.mldsa87]),
+            ("ecdsa-sk|ed25519-sk|future", []),
+            ("ed25519||rsa", nil),
+            ("key type", nil)
+        ]
+        for (index, example) in cases.enumerated() {
+            let tool = try writeValidSSHKeygenScript(
+                named: "tool-\(index)", in: directory, permissions: 0o755, types: example.0
+            )
+            let result = await ExternalToolValidator().status(for: .sshKeygen, path: tool.path)
+            XCTAssertTrue(result.isAvailable)
+            XCTAssertEqual(result.keyTypes, example.1, example.0)
+        }
+    }
+
+    func testExperimentalMLDSAIsFilteredWithoutLosingClassicalTypes() async throws {
+        let directory = try makeTemporaryDirectory()
+        let tool = try writeValidSSHKeygenScript(
+            named: "experimental", in: directory, permissions: 0o755,
+            types: "ed25519|mldsa44-ed25519|rsa", stableMLDSA: false
+        )
+        let status = await ExternalToolValidator().status(for: .sshKeygen, path: tool.path)
+        XCTAssertEqual(status.keyTypes, [.ed25519, .rsa])
+    }
+
+    @MainActor
+    func testSystemHybridGenerationMatchesIndependentClientInventory() async throws {
+        let directory = try makeTemporaryDirectory()
+        // The paired system client gives an expectation independent of our help parser.
+        let client = try await ProcessRunner.run(
+            executableURL: URL(filePath: "/usr/bin/ssh"), arguments: ["-F", "/dev/null", "-Q", "key-plain"]
+        )
+        XCTAssertEqual(client.terminationStatus, 0)
+        let algorithms = client.standardOutput.split(whereSeparator: \.isNewline).map(String.init)
+        let status = await ExternalToolValidator().status(for: .sshKeygen, path: "/usr/bin/ssh-keygen")
+        let types = try XCTUnwrap(status.keyTypes)
+        let store = SSHKeyStore()
+        for type in [SSHKeyGenerationType.mldsa44, .mldsa87] {
+            let algorithm = "ssh-\(type.sshKeygenType)"
+            XCTAssertEqual(types.contains(type), algorithms.contains(algorithm))
+            guard algorithms.contains(algorithm) else { continue }
+            let request = SSHKeyGenerationRequest(fileName: type.defaultFileName, keyType: type, comment: "test", passphrase: nil)
+            let id = try await store.generateKey(request, in: directory.path)
+            let pair = try XCTUnwrap(store.loadKeys(from: directory.path).completePairs.first { $0.id == id })
+            XCTAssertEqual(pair.type, type.title)
+            XCTAssertEqual(pair.comment, "test")
+            XCTAssertTrue(try XCTUnwrap(pair.publicKeyLine).hasPrefix(algorithm + " "))
+        }
+    }
+
+    @MainActor
+    func testHybridPublicRecordsReloadIndependentlyOfGenerator() throws {
+        let directory = try makeTemporaryDirectory()
+        let store = SSHKeyStore(sshKeygenURL: directory.appending(path: "missing"))
+        for type in [SSHKeyGenerationType.mldsa44, .mldsa87] {
+            let algorithm = "ssh-\(type.sshKeygenType)"
+            let header = Data([0, 0, 0, UInt8(algorithm.utf8.count)]) + Data(algorithm.utf8)
+            try "\(algorithm) \(header.base64EncodedString()) test".write(
+                to: directory.appending(path: type.defaultFileName + ".pub"), atomically: true, encoding: .utf8
+            )
+            let inventory = try store.loadKeys(from: directory.path)
+            XCTAssertTrue(inventory.otherKeys.contains { $0.type == type.title && $0.comment == "test" })
+        }
+    }
+
     func testExternalToolValidatorReportsRealSSHKeygenAvailableWhenPresent() async throws {
         let sshKeygenPath = "/usr/bin/ssh-keygen"
         try XCTSkipIf(
@@ -3626,6 +3839,35 @@ final class SSHKeyStoreTests: XCTestCase {
     }
 
     @MainActor
+    func testRefreshSupersedesPendingSelectionOfTheSameExecutable() async throws {
+        let directory = try makeTemporaryDirectory()
+        let tool = try writeValidSSHKeygenScript(named: "tool", in: directory, permissions: 0o755)
+        let suite = "SSHKeyStoreTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = AppPreferences(userDefaults: defaults)
+        preferences.setSSHDirectoryPath(directory.path)
+        preferences.setSSHKeygenPath(tool.path)
+        let storage = RecordingSSHKeyStorage()
+        let model = AppModel(dependencies: AppModelDependencies(
+            keyStorage: storage, configStorage: RecordingSSHConfigStorage(),
+            keyActions: SSHKeyFileActions(), preferences: preferences
+        ))
+        await model.refreshSSHKeygenStatus().value
+        XCTAssertFalse(model.isCheckingSSHKeygen)
+
+        let selection = Task.immediate { await model.setSSHKeygenPath(tool.path) }
+        XCTAssertTrue(model.isCheckingSSHKeygen)
+        let refresh = model.refreshSSHKeygenStatus()
+        _ = await selection.value
+        await refresh.value
+        let updates = await storage.sshKeygenPathUpdatesSnapshot()
+        XCTAssertTrue(updates.isEmpty)
+        XCTAssertFalse(model.isCheckingSSHKeygen)
+        XCTAssertEqual(model.sshKeygenStatus.keyTypes, [.ed25519, .rsa, .ecdsa])
+    }
+
+    @MainActor
     func testSetSSHKeygenPathPersistsStatusAndUpdatesKeyStorage() async throws {
         let directory = try makeTemporaryDirectory()
         let executableURL = try writeValidSSHKeygenScript(named: "custom-ssh-keygen", in: directory, permissions: 0o755)
@@ -3654,6 +3896,12 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertEqual(model.sshKeygenPath, normalizedPath)
         XCTAssertEqual(preferences.sshKeygenPath, normalizedPath)
         assertExternalToolStatus(model.sshKeygenStatus, is: .available, path: executableURL.path)
+        XCTAssertEqual(model.sshKeygenStatus.keyTypes, [.ed25519, .rsa, .ecdsa])
+        do {
+            try await model.generateKey(.init(fileName: "unsupported", keyType: .mldsa44, comment: "", passphrase: nil))
+            XCTFail("An unavailable type must be rejected before generation")
+        } catch SSHKeyStoreError.unavailableKeyType {}
+        XCTAssertFalse(fileManager.fileExists(atPath: directory.appending(path: "unsupported").path))
         let updates = await keyStorage.sshKeygenPathUpdatesSnapshot()
         XCTAssertEqual(updates, [normalizedPath])
     }
@@ -4175,7 +4423,7 @@ final class SSHKeyStoreTests: XCTestCase {
         let expectedPath = normalizedExternalToolPath(path)
 
         switch (status, expectedStatus) {
-        case (.available(let path), .available),
+        case (.available(let path, _), .available),
              (.missing(let path), .missing),
              (.notExecutable(let path), .notExecutable),
              (.invalidBinary(let path), .invalidBinary):
@@ -4301,7 +4549,11 @@ final class SSHKeyStoreTests: XCTestCase {
         return scriptURL
     }
 
-    private func writeValidSSHKeygenScript(named name: String, in directory: URL, permissions: Int) throws -> URL {
+    private func writeValidSSHKeygenScript(
+        named name: String, in directory: URL, permissions: Int,
+        types: String = "ecdsa | ecdsa-sk | ed25519 | ed25519-sk | rsa",
+        stableMLDSA: Bool = true
+    ) throws -> URL {
         let scriptURL = directory.appendingPathComponent(name)
         try """
         #!/bin/sh
@@ -4309,16 +4561,26 @@ final class SSHKeyStoreTests: XCTestCase {
             cat >&2 <<'EOF'
         usage: ssh-keygen [-q] [-a rounds] [-b bits] [-C comment] [-f output_keyfile]
                           [-m format] [-N new_passphrase] [-O option]
-                          [-t ecdsa | ecdsa-sk | ed25519 | ed25519-sk | rsa]
+                          [-t \(types)]
                ssh-keygen -p [-a rounds] [-f keyfile] [-m format] [-N new_passphrase]
                ssh-keygen -y [-f input_keyfile]
                ssh-keygen -l [-v] [-f input_keyfile]
                ssh-keygen -B [-f input_keyfile]
                ssh-keygen -F hostname [-lv] [-f known_hosts_file]
                ssh-keygen -R hostname [-f known_hosts_file]
-               ssh-keygen -Y sign -f key_file -n namespace file
+               ssh-keygen -Y sign [-t ecdsa] -f key_file -n namespace file
         EOF
             exit 1
+        fi
+        if [ "$1" = "-l" ] && [ "$2" = "-E" ]; then
+            cat >/dev/null
+            echo '256 SHA256:kmYcvdi2GkPeWxB6XLjrZB8JHsy2Hm8luHMFp9GMvqk no comment (ED25519)'
+            if \(stableMLDSA); then
+                echo '512 SHA256:K0exrTXTlrARMpWvW1gwoXm5qjg6raT7wj/FkryWUps no comment (MLDSA44-ED25519)'
+            else
+                exit 1
+            fi
+            exit 0
         fi
         if [ "$1" = "-l" ] && [ "$2" = "-f" ] && [ "$3" = "/dev/null" ]; then
             echo '/dev/null is not a public key file.' >&2
@@ -4466,7 +4728,9 @@ final class SSHKeyStoreTests: XCTestCase {
             echo '/dev/null is not a public key file.' >&2
             exit 255
         fi
+        if [ "$1" = "-y" ]; then exec /usr/bin/ssh-keygen "$@"; fi
         printf '%s\\n' "$@" > '\(argumentsURL.path)'
+        key_type="$3"
         output_path=''
         while [ "$#" -gt 0 ]; do
             if [ "$1" = "-f" ]; then
@@ -4479,8 +4743,8 @@ final class SSHKeyStoreTests: XCTestCase {
         IFS= read -r passphrase || passphrase=''
         IFS= read -r confirm_passphrase || confirm_passphrase=''
         printf '%s\\n%s\\n' "$passphrase" "$confirm_passphrase" > '\(inputURL.path)'
-        touch "$output_path"
-        touch "$output_path.pub"
+        /usr/bin/ssh-keygen -q -t ed25519 -N '' -f "$output_path" || exit 1
+        # fixture output
         exit 0
         """.write(to: scriptURL, atomically: true, encoding: .utf8)
         try fileManager.setAttributes(
@@ -4764,7 +5028,11 @@ private actor FakeSSHKeyStorage: SSHKeyStorageManaging {
         return "/tmp/\(newName)"
     }
 
-    func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) async throws -> SSHKeyItem.ID {
+    func generateKey(
+        _ request: SSHKeyGenerationRequest,
+        in directoryPath: String,
+        authorizeWrite: @MainActor @Sendable () throws -> Void
+    ) async throws -> SSHKeyItem.ID {
         XCTFail("generateKey should not be called")
         return ""
     }
@@ -5017,7 +5285,11 @@ private actor RecordingSSHKeyStorage: SSHKeyStorageManaging {
         return ""
     }
 
-    func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) async throws -> SSHKeyItem.ID {
+    func generateKey(
+        _ request: SSHKeyGenerationRequest,
+        in directoryPath: String,
+        authorizeWrite: @MainActor @Sendable () throws -> Void
+    ) async throws -> SSHKeyItem.ID {
         XCTFail("generateKey should not be called")
         return ""
     }
@@ -5093,7 +5365,11 @@ private actor FlakySSHKeyStorage: SSHKeyStorageManaging {
         return ""
     }
 
-    func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) async throws -> SSHKeyItem.ID {
+    func generateKey(
+        _ request: SSHKeyGenerationRequest,
+        in directoryPath: String,
+        authorizeWrite: @MainActor @Sendable () throws -> Void
+    ) async throws -> SSHKeyItem.ID {
         XCTFail("generateKey should not be called")
         return ""
     }

@@ -2,6 +2,10 @@ import SwiftUI
 
 struct GenerateSSHKeyView: View {
     let sshDirectoryPath: String
+    let isReadOnly: Bool
+    let toolStatus: ExternalToolStatus
+    let isCheckingTool: Bool
+    let recheck: () -> Void
     let availableKeyName: (String) async -> String?
     let onGenerate: (SSHKeyGenerationRequest) async throws -> Void
 
@@ -21,6 +25,18 @@ struct GenerateSSHKeyView: View {
     /// input shares one leading x and one trailing edge across the
     /// blocks (owner decision; overrides round 13's per-capsule columns).
     @State private var labelColumnWidth: CGFloat = 0
+
+    private var options: [SSHKeyGenerationType] {
+        isCheckingTool ? [] : toolStatus.keyTypes ?? []
+    }
+
+    private var capabilityError: String {
+        if let warning = toolStatus.warningMessage { return warning }
+        if toolStatus.keyTypes == nil {
+            return L10n.text("Cannot read key types from ssh-keygen. Check External Tools in Settings.")
+        }
+        return L10n.text("No compatible key types found. Check External Tools in Settings.")
+    }
 
     var body: some View {
         AppSheetScaffold(
@@ -67,9 +83,17 @@ struct GenerateSSHKeyView: View {
                         GridRow {
                             AppFormFieldLabel(title: L10n.text("Key type"))
                                 .frame(minWidth: labelColumnWidth, alignment: .leading)
-                            AppFormPopUpButton(selection: $keyType, title: \.title)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .fixedSize(horizontal: false, vertical: true)
+                            if isCheckingTool {
+                                ProgressView().controlSize(.small)
+                                    .accessibilityLabel("Checking ssh-keygen")
+                            } else if options.isEmpty {
+                                Button("Check Again", action: recheck)
+                            } else {
+                                AppFormPopUpButton(selection: $keyType, options: options, title: \.title)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityLabel("Key type")
+                            }
                         }
 
                         AppFormCapsuleDivider()
@@ -79,6 +103,19 @@ struct GenerateSSHKeyView: View {
                                 .frame(minWidth: labelColumnWidth, alignment: .leading)
                             AppFormTextField(L10n.text("Key file name"), text: fileNameBinding, showsLabel: false)
                         }
+                    }
+
+                    if !isCheckingTool && options.isEmpty {
+                        FormErrorText(message: capabilityError)
+                    } else if options.contains(keyType), keyType.isHybrid {
+                        Text("Post-quantum hybrid key. Check that the server and any SSH agent support this key type.")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if isReadOnly {
+                        FormErrorText(message: ReadOnlyModeRestrictionError.unavailable.localizedDescription)
                     }
 
                     if SSHKeyItem.isReservedFileName(trimmedFileName) {
@@ -159,6 +196,11 @@ struct GenerateSSHKeyView: View {
         .task(id: sshDirectoryPath) {
             queueSuggestedFileNameRefresh()
         }
+        .onChange(of: options, initial: true) { _, choices in
+            if !choices.contains(keyType), let first = choices.first {
+                keyType = first
+            }
+        }
         .onChange(of: keyType) { _, newType in
             if !hasEditedFileName {
                 fileName = newType.defaultFileName
@@ -204,7 +246,9 @@ struct GenerateSSHKeyView: View {
     }
 
     private var canGenerate: Bool {
-        isFileNameValid
+        !isReadOnly
+            && options.contains(keyType)
+            && isFileNameValid
             && passphrasesMatch
             && suggestedFileName == nil
             && !isCheckingFileNames

@@ -17,7 +17,11 @@ nonisolated protocol SSHKeyStorageManaging: Sendable {
     func changePassphrase(for key: SSHKeyItem, oldPassphrase: String, newPassphrase: String) async throws
     func rename(_ key: SSHKeyItem, to newName: String) async throws -> SSHKeyRenameResult
     func duplicate(_ key: SSHKeyItem, to newName: String) async throws -> SSHKeyItem.ID
-    func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) async throws -> SSHKeyItem.ID
+    func generateKey(
+        _ request: SSHKeyGenerationRequest,
+        in directoryPath: String,
+        authorizeWrite: @MainActor @Sendable () throws -> Void
+    ) async throws -> SSHKeyItem.ID
     func availableKeyName(for baseName: String, in directoryPath: String) async throws -> String
     func existingKeyFileNames(in directoryPath: String) async throws -> Set<String>
 }
@@ -97,8 +101,12 @@ actor SSHKeyStorage: SSHKeyStorageManaging {
         try keyStore.duplicate(key, to: newName)
     }
 
-    func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) async throws -> SSHKeyItem.ID {
-        try await keyStore.generateKey(request, in: directoryPath)
+    func generateKey(
+        _ request: SSHKeyGenerationRequest,
+        in directoryPath: String,
+        authorizeWrite: @MainActor @Sendable () throws -> Void
+    ) async throws -> SSHKeyItem.ID {
+        try await keyStore.generateKey(request, in: directoryPath, authorizeWrite: authorizeWrite)
     }
 
     func availableKeyName(for baseName: String, in directoryPath: String) async throws -> String {

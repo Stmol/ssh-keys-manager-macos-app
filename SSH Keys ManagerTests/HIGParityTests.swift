@@ -580,7 +580,11 @@ private actor RecordingDeleteKeySSHKeyStorage: SSHKeyStorageManaging {
         throw TestError.unsupportedOperation
     }
 
-    func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) async throws -> SSHKeyItem.ID {
+    func generateKey(
+        _ request: SSHKeyGenerationRequest,
+        in directoryPath: String,
+        authorizeWrite: @MainActor @Sendable () throws -> Void
+    ) async throws -> SSHKeyItem.ID {
         throw TestError.unsupportedOperation
     }
 

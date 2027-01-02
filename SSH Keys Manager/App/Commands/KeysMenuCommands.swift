@@ -6,7 +6,7 @@ import SwiftUI
 /// the-menu-bar.md / context-menus.md: the menu bar lists all of the app's
 /// commands), with identical enable states and read-only gating: mutations
 /// of existing files (rename, edit comment, passphrase, delete) disable in
-/// read-only mode; copying, duplicating (creates new files), generating
+/// read-only mode; copying, duplicating (creates new files), opening the generation form
 /// (creates new files), refreshing, and revealing stay available. Titles
 /// are STABLE (the-menu-bar.md): one "Change Passphrase…" item even though
 /// the toolbar menu switches between Add/Change labels — the presented

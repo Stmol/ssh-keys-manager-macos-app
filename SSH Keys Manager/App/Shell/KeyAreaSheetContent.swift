@@ -9,6 +9,10 @@ struct KeyAreaSheetContent: View {
         case .generateKey:
             GenerateSSHKeyView(
                 sshDirectoryPath: model.sshDirectoryPath,
+                isReadOnly: model.isReadOnlyModeEnabled,
+                toolStatus: model.sshKeygenStatus,
+                isCheckingTool: model.isCheckingSSHKeygen,
+                recheck: { model.refreshSSHKeygenStatus() },
                 availableKeyName: { baseName in
                     await model.availableKeyName(for: baseName)
                 },

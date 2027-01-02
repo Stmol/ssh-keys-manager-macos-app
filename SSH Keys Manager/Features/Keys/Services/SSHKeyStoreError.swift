@@ -29,6 +29,7 @@ enum SSHKeyStoreError: LocalizedError {
     case keyFileMissing(String)
     case keyNameAlreadyExists(String)
     case keyGenerationFailed(FailureReason)
+    case unavailableKeyType
     case passphraseChangeRequiresPrivateKey
     case passphraseChangeFailed(FailureReason)
     case noKeyFilesToRename
@@ -42,6 +43,8 @@ enum SSHKeyStoreError: LocalizedError {
 
     nonisolated func message(using localization: L10n) -> String {
         switch self {
+        case .unavailableKeyType:
+            return localization.resolve("The selected key type is unavailable. Check External Tools in Settings.")
         case .commentRequiresPublicKey:
             return localization.resolve("A public key is required to edit the comment.")
         case .emptyKeyName:

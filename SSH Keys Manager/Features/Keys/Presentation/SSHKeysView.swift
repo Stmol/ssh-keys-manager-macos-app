@@ -114,13 +114,9 @@ extension AppSidebarToolbar {
         .accessibilityLabel("Generate New Key")
         .font(.body.weight(.medium))
         .disabled(model.isLoadingKeys)
-        // State-aware help (owner decision, PR #17 review round 7): the
-        // button deliberately STAYS enabled in read-only mode — generating
-        // creates brand-new files, which read-only allows — so the tooltip
-        // states the policy instead of leaving the enabled button reading
-        // as an oversight.
+        // The form remains available for inspecting types in read-only mode.
         .help(model.isReadOnlyModeEnabled
-            ? L10n.text("Read-only mode blocks changes to existing files. Creating new files stays allowed.")
+            ? ReadOnlyModeRestrictionError.unavailable.localizedDescription
             : L10n.text("Generate a new private and public SSH key pair"))
     }
 }
