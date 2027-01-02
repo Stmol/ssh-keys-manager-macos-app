@@ -64,7 +64,7 @@ In Settings, choose two or four spaces for indentation and keep up to five backu
 
 ### Read-only safety mode
 
-Enable **Settings → File Protection → Read-only** to block edits, overwrites, renames and deletion of existing SSH files. You can still inspect and copy keys, generate or duplicate keys into new files and create a missing empty `config`. Click the **Read-only** toolbar badge to turn protection off.
+Enable **Settings → File Protection → Read-only** to block key generation and edits, overwrites, renames and deletion of existing SSH files. You can still inspect, copy or duplicate keys into new files and create a missing empty `config`. Click the **Read-only** toolbar badge to turn protection off.
 
 **Clipboard Safety** controls private key copy confirmation and timed clearing. If you pause confirmation until restart, you can re-enable it immediately in Settings. The timer leaves newer clipboard contents alone. Keep the app running until the timer expires.
 

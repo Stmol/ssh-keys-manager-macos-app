@@ -3,8 +3,7 @@ import SwiftUI
 /// Selects the keys sidebar's empty-state content (HIG M2), a pure function
 /// of the workspace's key count so it is unit-testable: call when the
 /// displayed list is empty. A workspace with no keys at all invites the
-/// next action (Generate — creating files, so it stays available in
-/// read-only mode); keys that exist but are filtered out get a filter
+/// next action (open the generation form). Filtered-out keys get a filter
 /// hint only.
 enum SSHKeysSidebarEmptyState {
     static func content(

@@ -8,8 +8,8 @@ struct ReadOnlyModeSection: View {
         Section {
             SettingsToggleRow(
                 title: L10n.text("Read-only"),
-                description: L10n.text("Prevents editing, overwriting, renaming, or deleting existing SSH files."),
-                help: L10n.text("Allow viewing, copying, and creating new key files while blocking destructive file changes."),
+                description: L10n.text("Prevents key generation and changes to existing SSH files."),
+                help: L10n.text("Allow viewing, copying, and duplicating keys. Block key generation and changes to existing files."),
                 isOn: $model.isReadOnlyModeEnabled
             )
         } header: {

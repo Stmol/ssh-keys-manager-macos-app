@@ -121,8 +121,16 @@ extension AppModel {
             path,
             defaultPath: ExternalTool.sshKeygen.defaultPath
         )
+        let selection = UUID()
+        pendingSSHKeygenSelection = (selection, normalizedPath)
+        defer {
+            if pendingSSHKeygenSelection?.id == selection {
+                pendingSSHKeygenSelection = nil
+            }
+        }
         let status = await externalToolValidator.status(for: .sshKeygen, path: normalizedPath)
 
+        guard pendingSSHKeygenSelection?.id == selection else { return nil }
         guard status.isAvailable else {
             return .invalidSSHKeygen(status)
         }

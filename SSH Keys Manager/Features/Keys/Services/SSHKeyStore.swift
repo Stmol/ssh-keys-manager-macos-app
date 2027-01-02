@@ -209,19 +209,27 @@ struct SSHKeyStore: @unchecked Sendable {
         }
     }
 
-    nonisolated func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) async throws -> String {
+    nonisolated func generateKey(
+        _ request: SSHKeyGenerationRequest,
+        in directoryPath: String,
+        authorizeWrite: @MainActor @Sendable () throws -> Void = {}
+    ) async throws -> String {
         let normalizedName = try normalizedGeneratedKeyName(request.fileName)
-        let directory = try preparedSSHDirectoryURL(for: directoryPath)
-        let privateKey = directory.appending(path: normalizedName)
-        let publicKey = privateKey.appendingPathExtension("pub")
-        try validateGeneratedKeyTargets(privateKeyURL: privateKey, publicKeyURL: publicKey)
-
-        // Never pass a destination path to ssh-keygen. Both names can become
-        // occupied while the tool is being validated or running.
-        let staging = directory.appending(path: ".keygen-\(UUID().uuidString)", directoryHint: .isDirectory)
-        try fileManager.createDirectory(
-            at: staging, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700]
-        )
+        let executable = try await validatedSSHKeygenURL(for: request.keyType)
+        // Recheck after the asynchronous probe, before creating any files.
+        let (privateKey, publicKey, staging) = try await MainActor.run {
+            try authorizeWrite()
+            try Task.checkCancellation()
+            let directory = try preparedSSHDirectoryURL(for: directoryPath)
+            let privateKey = directory.appending(path: normalizedName)
+            let publicKey = privateKey.appendingPathExtension("pub")
+            try validateGeneratedKeyTargets(privateKeyURL: privateKey, publicKeyURL: publicKey)
+            let staging = directory.appending(path: ".keygen-\(UUID().uuidString)", directoryHint: .isDirectory)
+            try fileManager.createDirectory(
+                at: staging, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700]
+            )
+            return (privateKey, publicKey, staging)
+        }
         let stagedPrivate = staging.appending(path: "key")
         let stagedPublic = stagedPrivate.appendingPathExtension("pub")
         defer {
@@ -230,10 +238,45 @@ struct SSHKeyStore: @unchecked Sendable {
             Darwin.rmdir(staging.path)
         }
 
-        try await runSSHKeygen(request: request, privateKeyURL: stagedPrivate)
-        try setGeneratedKeyPermissions(privateKeyURL: stagedPrivate, publicKeyURL: stagedPublic)
-        try Task.checkCancellation()
+        try await runSSHKeygen(at: executable, request: request, privateKeyURL: stagedPrivate)
+        try validateGeneratedFiles([stagedPrivate, stagedPublic])
+        guard let generated = readPublicKey(at: stagedPublic),
+              let line = generated.line,
+              generated.type == request.keyType.publicKeyAlgorithm,
+              readPrivateKeyMetadata(at: stagedPrivate) != nil
+        else {
+            throw SSHKeyStoreError.invalidPublicKey
+        }
+        // Derive the public half with the same tool. Never expose its terminal
+        // transcript, which can include the passphrase or a prompt.
+        let derived = try await ProcessRunner.runWithPseudoTerminal(
+            executableURL: executable, arguments: ["-y", "-f", stagedPrivate.path],
+            responses: [request.passphrase ?? ""], separateStandardOutput: true
+        )
+        let expected = line.split(separator: " ").prefix(2)
+        guard derived.terminationStatus == 0,
+              let lastLine = derived.standardOutput.split(whereSeparator: \.isNewline).last,
+              lastLine.split(separator: " ").prefix(2).elementsEqual(expected)
+        else {
+            throw SSHKeyStoreError.invalidPublicKey
+        }
+        // Keep authorization and both exclusive renames in one main-actor turn.
+        try await MainActor.run {
+            try authorizeWrite()
+            try Task.checkCancellation()
+            try fileManager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: stagedPrivate.path)
+            try fileManager.setAttributes([.posixPermissions: 0o644], ofItemAtPath: stagedPublic.path)
+            try publishGeneratedPair(
+                stagedPrivate: stagedPrivate, stagedPublic: stagedPublic,
+                privateKey: privateKey, publicKey: publicKey
+            )
+        }
+        return privateKey.path
+    }
 
+    nonisolated private func publishGeneratedPair(
+        stagedPrivate: URL, stagedPublic: URL, privateKey: URL, publicKey: URL
+    ) throws {
         // Publish the public half first. If the private name was taken, only
         // roll back our own public file, never a replacement at that path.
         var published = stat()
@@ -251,7 +294,6 @@ struct SSHKeyStore: @unchecked Sendable {
             }
             throw error
         }
-        return privateKey.path
     }
 
     nonisolated private func publishGeneratedFile(_ source: URL, at destination: URL) throws {
@@ -431,9 +473,8 @@ struct SSHKeyStore: @unchecked Sendable {
         existingFileNames.contains(name) || existingFileNames.contains("\(name).pub")
     }
 
-    nonisolated private func runSSHKeygen(request: SSHKeyGenerationRequest, privateKeyURL: URL) async throws {
+    nonisolated private func runSSHKeygen(at sshKeygenURL: URL, request: SSHKeyGenerationRequest, privateKeyURL: URL) async throws {
         do {
-            let sshKeygenURL = try await validatedSSHKeygenURL()
             let result = try await ProcessRunner.runWithPseudoTerminal(
                 executableURL: sshKeygenURL,
                 arguments: sshKeygenArguments(for: request, privateKeyURL: privateKeyURL),
@@ -478,7 +519,7 @@ struct SSHKeyStore: @unchecked Sendable {
         }
     }
 
-    nonisolated private func validatedSSHKeygenURL() async throws -> URL {
+    nonisolated private func validatedSSHKeygenURL(for type: SSHKeyGenerationType? = nil) async throws -> URL {
         let status = await ExternalToolValidator(fileManager: fileManager).status(
             for: .sshKeygen,
             path: sshKeygenURL.path
@@ -488,6 +529,9 @@ struct SSHKeyStore: @unchecked Sendable {
             throw SSHKeyStoreError.sshKeygenUnavailable(status)
         }
 
+        if let type, status.keyTypes?.contains(type) != true {
+            throw SSHKeyStoreError.unavailableKeyType
+        }
         return URL(filePath: status.path)
     }
 
@@ -535,14 +579,13 @@ struct SSHKeyStore: @unchecked Sendable {
         return [oldPassphrase, newPassphrase, newPassphrase]
     }
 
-    nonisolated private func setGeneratedKeyPermissions(privateKeyURL: URL, publicKeyURL: URL) throws {
-        for (file, permissions) in [(privateKeyURL, 0o600), (publicKeyURL, 0o644)] {
+    nonisolated private func validateGeneratedFiles(_ files: [URL]) throws {
+        for file in files {
             let attributes = try fileManager.attributesOfItem(atPath: file.path)
             guard attributes[.type] as? FileAttributeType == .typeRegular,
                   attributes[.referenceCount] as? Int == 1 else {
                 throw SSHKeyStoreError.keyGenerationFailed(.expectedRegularFile)
             }
-            try fileManager.setAttributes([.posixPermissions: permissions], ofItemAtPath: file.path)
         }
     }
 
@@ -801,7 +844,7 @@ struct SSHKeyStore: @unchecked Sendable {
             type: String(parts[0]),
             line: matchesType && !containsPrivateHeader ? String(line) : nil,
             comment: comment,
-            fingerprint: fingerprint(forPublicKeyData: keyData)
+            fingerprint: Self.fingerprint(forPublicKeyData: keyData)
         )
     }
 
@@ -869,7 +912,7 @@ struct SSHKeyStore: @unchecked Sendable {
         }
     }
 
-    nonisolated private func fingerprint(forPublicKeyData data: Data) -> String {
+    nonisolated static func fingerprint(forPublicKeyData data: Data) -> String {
         let digest = SHA256.hash(data: data)
         let base64Digest = Data(digest).base64EncodedString().trimmingCharacters(in: CharacterSet(charactersIn: "="))
         return "SHA256:\(base64Digest)"
@@ -898,6 +941,8 @@ struct SSHKeyStore: @unchecked Sendable {
     nonisolated private func isSupportedPublicKeyType(_ type: String) -> Bool {
         type == "ssh-ed25519"
             || type == "ssh-rsa"
+            || type == "ssh-mldsa44-ed25519"
+            || type == "ssh-mldsa87-p384"
             || type.hasPrefix("ecdsa-")
             || type.hasPrefix("sk-")
     }
@@ -906,6 +951,10 @@ struct SSHKeyStore: @unchecked Sendable {
         switch type {
         case "ssh-ed25519":
             return "ED25519"
+        case "ssh-mldsa44-ed25519":
+            return SSHKeyGenerationType.mldsa44.title
+        case "ssh-mldsa87-p384":
+            return SSHKeyGenerationType.mldsa87.title
         case "ssh-rsa":
             return "RSA"
         case let value where value.hasPrefix("ecdsa-"):

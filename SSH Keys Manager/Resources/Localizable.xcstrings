@@ -944,18 +944,18 @@
         }
       }
     },
-    "Allow viewing, copying, and creating new key files while blocking destructive file changes." : {
+    "Allow viewing, copying, and duplicating keys. Block key generation and changes to existing files." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Можно просматривать и копировать ключи, а также создавать новые файлы ключей. Изменять и удалять существующие файлы нельзя."
+            "value" : "Можно просматривать, копировать и дублировать ключи. Генерация ключей и изменение существующих файлов запрещены."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "允许查看、复制和新建密钥文件，禁止修改或删除现有文件。"
+            "value" : "允许查看、复制和创建密钥副本。禁止生成密钥或更改现有文件。"
           }
         }
       }
@@ -1136,6 +1136,22 @@
         }
       }
     },
+    "Cannot read key types from ssh-keygen. Check External Tools in Settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось получить типы ключей от ssh-keygen. Проверьте раздел «Внешние утилиты» в настройках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法从 ssh-keygen 读取密钥类型。请检查设置中的外部工具。"
+          }
+        }
+      }
+    },
     "Change" : {
       "localizations" : {
         "ru" : {
@@ -1248,6 +1264,22 @@
         }
       }
     },
+    "Check Again" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить снова"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新检查"
+          }
+        }
+      }
+    },
     "Check Host Reachability" : {
       "localizations" : {
         "ru" : {
@@ -1324,6 +1356,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在检查 SSH 主机连通性"
+          }
+        }
+      }
+    },
+    "Checking ssh-keygen" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка ssh-keygen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查 ssh-keygen"
           }
         }
       }
@@ -4204,6 +4252,22 @@
         }
       }
     },
+    "No compatible key types found. Check External Tools in Settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Совместимые типы ключей не найдены. Проверьте раздел «Внешние утилиты» в настройках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到兼容的密钥类型。请检查设置中的外部工具。"
+          }
+        }
+      }
+    },
     "no" : {
       "localizations" : {
         "ru" : {
@@ -4764,18 +4828,34 @@
         }
       }
     },
-    "Prevents editing, overwriting, renaming, or deleting existing SSH files." : {
+    "Post-quantum hybrid key. Check that the server and any SSH agent support this key type." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запрещает редактировать, перезаписывать, переименовывать и удалять существующие файлы SSH."
+            "value" : "Гибридный постквантовый ключ. Убедитесь, что сервер и используемый SSH-агент поддерживают этот тип ключа."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "禁止编辑、覆盖、重命名或删除现有 SSH 文件。"
+            "value" : "混合后量子密钥。请确认服务器和所用的 SSH 代理支持此密钥类型。"
+          }
+        }
+      }
+    },
+    "Prevents key generation and changes to existing SSH files." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрещает генерировать ключи и изменять существующие файлы SSH."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "禁止生成密钥和更改现有 SSH 文件。"
           }
         }
       }
@@ -4968,22 +5048,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "只读"
-          }
-        }
-      }
-    },
-    "Read-only mode blocks changes to existing files. Creating new files stays allowed." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В режиме «Только чтение» нельзя изменять существующие файлы, но можно создавать новые."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "只读模式下无法更改现有文件，但仍可创建新文件。"
           }
         }
       }
@@ -6516,6 +6580,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将重命名公钥文件。如果未指定 .pub 扩展名，将自动添加。"
+          }
+        }
+      }
+    },
+    "The selected key type is unavailable. Check External Tools in Settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранный тип ключа недоступен. Проверьте раздел «Внешние утилиты» в настройках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选密钥类型不可用。请检查设置中的外部工具。"
           }
         }
       }

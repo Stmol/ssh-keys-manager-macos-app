@@ -6,7 +6,7 @@ The app has one main window. The toolbar acts on the selection. A sidebar contex
 
 | Keys menu | Other entrypoints | Availability |
 | --- | --- | --- |
-| Generate New Key… (⌘N) | Toolbar +, empty sidebar | Creates new files, allowed in read-only mode |
+| Generate New Key… (⌘N) | Toolbar +, empty sidebar | The form opens in read-only mode, but generation is disabled |
 | Copy Public Key / Copy Private Key | Detail buttons, row menu, menu bar icon | Requires the corresponding key. Private copies use the same confirmation and cleanup rules everywhere |
 | Copy Fingerprint | Detail value, row menu | Requires a fingerprint |
 | Copy Public Key Path / Copy Private Key Path | Detail values | Requires the corresponding path |

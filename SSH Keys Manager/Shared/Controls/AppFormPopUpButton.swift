@@ -4,12 +4,14 @@ import SwiftUI
 /// stretch to fill a form column without changing its native height.
 struct AppFormPopUpButton<Value: CaseIterable & Equatable>: NSViewRepresentable {
     @Binding var selection: Value
+    private let options: [Value]
     private let titles: [String]
 
-    init(selection: Binding<Value>, title: KeyPath<Value, String>) {
+    init(selection: Binding<Value>, options: [Value] = Array(Value.allCases), title: KeyPath<Value, String>) {
         _selection = selection
         // Resolve labels while SwiftUI is tracking the parent view's language.
-        titles = Value.allCases.map { $0[keyPath: title] }
+        self.options = options
+        titles = options.map { $0[keyPath: title] }
     }
 
     func makeCoordinator() -> Coordinator {
@@ -26,6 +28,7 @@ struct AppFormPopUpButton<Value: CaseIterable & Equatable>: NSViewRepresentable 
     func updateNSView(_ popUp: NSPopUpButton, context: Context) {
         // Refresh the binding and read the committed value from this render pass.
         context.coordinator.selection = $selection
+        context.coordinator.options = options
         if popUp.itemTitles != titles {
             popUp.removeAllItems()
             popUp.addItems(withTitles: titles)
@@ -38,7 +41,7 @@ struct AppFormPopUpButton<Value: CaseIterable & Equatable>: NSViewRepresentable 
     }
 
     final class Coordinator: NSObject {
-        let options = Array(Value.allCases)
+        var options: [Value] = []
         var selection: Binding<Value>
 
         init(selection: Binding<Value>) {

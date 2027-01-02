@@ -94,6 +94,12 @@ final class AppModel {
         }
     }
     private(set) var sshKeygenStatus: ExternalToolStatus
+    private var isRefreshingSSHKeygen = false
+    var pendingSSHKeygenSelection: (id: UUID, path: String)?
+    var isCheckingSSHKeygen: Bool {
+        isRefreshingSSHKeygen || pendingSSHKeygenSelection != nil
+    }
+
     private var sshKeygenStatusRefreshGeneration = 0
 
     var keys: [SSHKeyItem] {
@@ -213,6 +219,7 @@ final class AppModel {
     func applyValidatedSSHKeygenStatus(_ status: ExternalToolStatus) {
         // A newly validated choice supersedes earlier probes even for the same path.
         sshKeygenStatusRefreshGeneration += 1
+        isRefreshingSSHKeygen = false
         sshKeygenPath = status.path
         sshKeygenStatus = status
     }
@@ -224,6 +231,11 @@ final class AppModel {
     /// the generation and the selected path.
     @discardableResult
     func refreshSSHKeygenStatus() -> Task<Void, Never> {
+        // A refresh supersedes a pending check of the same executable only.
+        if pendingSSHKeygenSelection?.path == sshKeygenPath {
+            pendingSSHKeygenSelection = nil
+        }
+        isRefreshingSSHKeygen = true
         let validator = externalToolValidator
         let path = sshKeygenPath
         sshKeygenStatusRefreshGeneration += 1
@@ -234,6 +246,7 @@ final class AppModel {
             guard generation == sshKeygenStatusRefreshGeneration, path == sshKeygenPath else {
                 return
             }
+            isRefreshingSSHKeygen = false
             sshKeygenStatus = status
         }
     }

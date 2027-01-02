@@ -264,7 +264,11 @@ private struct TestSSHKeyStorage: SSHKeyStorageManaging {
         return ""
     }
 
-    func generateKey(_ request: SSHKeyGenerationRequest, in directoryPath: String) async throws -> SSHKeyItem.ID {
+    func generateKey(
+        _ request: SSHKeyGenerationRequest,
+        in directoryPath: String,
+        authorizeWrite: @MainActor @Sendable () throws -> Void
+    ) async throws -> SSHKeyItem.ID {
         XCTFail("generateKey should not be called")
         return ""
     }
